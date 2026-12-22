@@ -83,6 +83,29 @@
     --sidebar-ring: oklch(0.708 0 0);
 }
 
+:root {
+    /* System Tracker design tokens (modules/01-access-administration/design.html) */
+    --background: #F6F7F9;
+    --foreground: #161A20;
+    --card: #FFFFFF;
+    --popover: #FFFFFF;
+    --primary: #2952CC;
+    --primary-hover: #1F3FA3;
+    --primary-foreground: #FFFFFF;
+    --muted: #EEF0F3;
+    --muted-foreground: #555E6C;
+    --border: #DDE1E7;
+    /* Inputs and secondary-button borders need >= 3:1 against white (UX-ADM-08). */
+    --input: #7A8494;
+    --ring: #2952CC;
+    --destructive: #8A1C12;
+    --sev1-t: #8A1C12; --sev1-b: #FDE7E4; --sev1-br: #F2B8B0;
+    --sev2-t: #7A3E00; --sev2-b: #FEF0D9; --sev2-br: #F5CD8A;
+    --sev3-t: #1B4C99; --sev3-b: #E3EEFD; --sev3-br: #A9C6F2;
+    --sev4-t: #3D4654; --sev4-b: #EEF0F3; --sev4-br: #CDD2D9;
+    --info: #E3EEFD; --warn: #FEF0D9; --err: #FDE7E4; --ok: #E6F4EA;
+}
+
 .dark {
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
@@ -127,4 +150,16 @@
   html {
     @apply font-sans;
     }
+}
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+  /* NFR-08 / UX-ADM-03: 44 px touch targets on phones. */
+  @media (max-width: 639px) {
+    button, select, input:not([type='checkbox']):not([type='radio']), textarea, .touch {
+      min-height: 44px;
+    }
+  }
 }

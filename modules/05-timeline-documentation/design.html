@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Tracker — Timeline &amp; Documentation — Design</title>
+<style>
+:root{
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --bg:#F6F7F9;--surface:#FFFFFF;--border:#DDE1E7;--text:#161A20;--muted:#555E6C;
+  --primary:#2952CC;--primary-hover:#1F3FA3;--radius:8px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --sev1-t:#8A1C12;--sev1-b:#FDE7E4;--sev1-br:#F2B8B0;
+  --sev2-t:#7A3E00;--sev2-b:#FEF0D9;--sev2-br:#F5CD8A;
+  --sev3-t:#1B4C99;--sev3-b:#E3EEFD;--sev3-br:#A9C6F2;
+  --sev4-t:#3D4654;--sev4-b:#EEF0F3;--sev4-br:#CDD2D9;
+  --chip-b:#EEF0F3;--chip-t:#3D4654;
+  --info:#E3EEFD;--warn:#FEF0D9;--err:#FDE7E4;
+  --ann-b:#FFFBE6;--ann-br:#E8D97A;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+:focus-visible{outline:3px solid #2952CC;outline-offset:2px}
+.mono{font-family:var(--mono)}
+.page{max-width:1280px;margin:0 auto;padding:var(--s6) var(--s5)}
+.page-head h1{margin:0 0 var(--s1);font-size:24px}
+.page-head p{margin:0 0 var(--s3);color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3)}
+.legend b{margin-right:var(--s1)}
+section.screen{margin-top:var(--s6)}
+section.screen>h2{font-size:18px;margin:0 0 var(--s3)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--s4);align-items:start}
+.frame{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.browser-bar{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);background:#EEF0F3;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#CDD2D9;display:block}
+.url{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2px var(--s2);font-family:var(--mono)}
+.topbar{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-weight:700;margin-right:var(--s2)}
+.nav{display:flex;gap:2px;flex-wrap:wrap}
+.nav a{color:var(--muted);text-decoration:none;padding:var(--s1) var(--s2);border-radius:var(--radius);font-size:13px}
+.nav a.on{background:#E3EEFD;color:#1B3A8C;font-weight:600}
+.spacer{flex:1}
+.btn{font:inherit;font-size:13px;border-radius:var(--radius);padding:6px var(--s3);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn.sm{padding:2px var(--s2);font-size:12px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.bell{position:relative;font-size:16px}
+.bell span{position:absolute;top:-6px;right:-8px;background:#B42318;color:#fff;border-radius:10px;font-size:10px;padding:0 4px}
+.avatar{display:flex;align-items:center;gap:var(--s2);font-size:13px}
+.avatar i{width:26px;height:26px;border-radius:50%;background:#DDE1E7;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+.app{padding:var(--s4)}
+.badge{display:inline-flex;align-items:center;gap:4px;border:1px solid;border-radius:999px;padding:1px var(--s2);font-size:12px;font-weight:600;white-space:nowrap}
+.sev1{color:var(--sev1-t);background:var(--sev1-b);border-color:var(--sev1-br)}
+.sev2{color:var(--sev2-t);background:var(--sev2-b);border-color:var(--sev2-br)}
+.sev3{color:var(--sev3-t);background:var(--sev3-b);border-color:var(--sev3-br)}
+.sev4{color:var(--sev4-t);background:var(--sev4-b);border-color:var(--sev4-br)}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px var(--s2);font-size:12px;background:var(--chip-b);color:var(--chip-t);font-weight:600;white-space:nowrap}
+.ovd{color:#8A1C12;background:#FDE7E4}
+.svc-maj{background:#B42318;color:#fff}.svc-deg{background:#FEF0D9;color:#7A3E00}
+.inc-head{border-bottom:1px solid var(--border);padding-bottom:var(--s3);margin-bottom:var(--s3)}
+.inc-head h3{margin:0 0 var(--s2);font-size:18px}
+.meta{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:var(--s4);border-bottom:1px solid var(--border);margin-bottom:var(--s3);font-size:13px}
+.tabs span{padding:var(--s2) 0;color:var(--muted)}
+.tabs span.on{color:var(--text);font-weight:600;border-bottom:2px solid var(--primary)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:var(--s4)}
+.composer{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);margin-bottom:var(--s3);background:#FAFBFC}
+.composer label{display:block;font-size:12px;font-weight:600;margin-bottom:var(--s1)}
+.field{width:100%;font:inherit;border:1px solid #8A93A3;border-radius:var(--radius);padding:6px var(--s2);background:#fff;color:var(--text)}
+.field.err{border:2px solid #B42318}
+.inline{display:flex;gap:var(--s3);align-items:end;flex-wrap:wrap;margin-top:var(--s2)}
+.hint{font-size:12px;color:var(--muted)}
+.errmsg{font-size:12px;color:#8A1C12;font-weight:600;margin-top:var(--s1)}
+ol.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--border);margin-left:6px}
+ol.tl li{position:relative;padding:0 0 var(--s3) var(--s4)}
+ol.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid #8A93A3}
+.entry{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s2) var(--s3);background:var(--surface)}
+.entry.new{border-color:#2952CC;box-shadow:0 0 0 2px #E3EEFD}
+.entry.hidden-e{background:#F3F4F6;border-style:dashed}
+.eh{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;font-size:12px;color:var(--muted)}
+.eh .t{font-family:var(--mono);color:var(--text);font-weight:600}
+.type{font-size:11px;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--border);border-radius:4px;padding:0 4px;color:var(--muted)}
+.mark{display:inline-flex;gap:3px;align-items:center;font-size:11px;font-weight:600;border-radius:4px;padding:0 6px;border:1px solid}
+.m-back{color:#1B4C99;background:#E3EEFD;border-color:#A9C6F2}
+.m-corr{color:#7A3E00;background:#FEF0D9;border-color:#F5CD8A}
+.m-key{color:#3D2C8D;background:#EFEBFF;border-color:#C9BEF5}
+.m-hid{color:#3D4654;background:#EEF0F3;border-color:#CDD2D9}
+.m-new{color:#fff;background:#2952CC;border-color:#2952CC}
+.eb{margin:var(--s1) 0 0}
+.ea{display:flex;gap:var(--s2);margin-top:var(--s2);flex-wrap:wrap}
+.link{color:#2952CC;text-decoration:underline;background:none;border:0;font:inherit;font-size:12px;padding:0;cursor:pointer}
+.side{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3)}
+.side h4{margin:0 0 var(--s2);font-size:13px}
+.metric{display:flex;justify-content:space-between;padding:var(--s1) 0;border-bottom:1px solid #EEF0F3;font-size:13px}
+.metric b{font-family:var(--mono)}
+.p{display:inline-block;font-size:10px;font-weight:700;border:1px solid #8A93A3;color:#3D4654;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:middle;background:#fff}
+.banner{display:flex;gap:var(--s2);align-items:flex-start;border-radius:var(--radius);padding:var(--s2) var(--s3);margin-bottom:var(--s3);font-size:13px}
+.banner.info{background:var(--info)}.banner.warn{background:var(--warn)}.banner.error{background:var(--err)}
+.ann{background:var(--ann-b);border:1px solid var(--ann-br);border-radius:var(--radius);padding:var(--s3);font-size:12px}
+.ann h3{margin:0 0 var(--s2);font-size:13px}
+.ann ul{margin:0;padding-left:18px}
+.ann li{margin-bottom:var(--s1)}
+.ann code,.ann .id{font-family:var(--mono);font-size:11px;background:#fff;border:1px solid var(--ann-br);border-radius:3px;padding:0 3px}
+.dialog{border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.12);background:var(--surface);padding:var(--s4);max-width:480px;margin:var(--s3) auto}
+.dialog h4{margin:0 0 var(--s3);font-size:16px}
+.dialog .foot{display:flex;justify-content:flex-end;gap:var(--s2);margin-top:var(--s4)}
+.menu{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);box-shadow:0 4px 12px rgba(0,0,0,.1);width:240px;padding:var(--s1) 0;font-size:13px}
+.menu div{padding:6px var(--s3)}
+.menu div.h{font-size:11px;color:var(--muted);text-transform:uppercase}
+.menu div.sel{background:#E3EEFD}
+.radio{display:flex;gap:var(--s2);align-items:center;margin:var(--s1) 0}
+.mobile{width:360px;border:1px solid var(--border);border-radius:20px;overflow:hidden;background:var(--surface)}
+.mobile .mtop{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-bottom:1px solid var(--border)}
+.mobile .app{padding:var(--s3)}
+.empty{text-align:center;color:var(--muted);padding:var(--s5);border:1px dashed var(--border);border-radius:var(--radius)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+@media (max-width:1000px){.row{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="page-head">
+  <h1>System Tracker — Timeline &amp; Documentation (module 05)</h1>
+  <p>Design v1.0 — 2026-12-22 · Static, pre-implementation mockup. Traces to <span class="mono">modules/05-timeline-documentation/Spec.md</span>.</p>
+  <div class="legend" aria-label="Legend">
+    <b>Legend:</b>
+    <span class="badge sev1">◆ SEV1</span><span class="badge sev2">▲ SEV2</span><span class="badge sev3">● SEV3</span><span class="badge sev4">○ SEV4</span>
+    <span class="chip">🎯 Identified</span>
+    <span class="mark m-back">↶ Back-dated</span><span class="mark m-corr">✎ Corrected</span><span class="mark m-key">★ Key event</span><span class="mark m-hid">⊘ Hidden</span><span class="mark m-new">● New</span>
+    <span class="p">P1</span> = v1 element (not in MVP)
+    <span class="ann" style="padding:2px 8px">Yellow panel = annotation (FR/AC IDs)</span>
+    <span>Viewer time zone: IST (UTC+5:30)</span>
+  </div>
+</header>
+
+<!-- SCREEN 1 -->
+<section class="screen" id="s1" aria-labelledby="s1h">
+<h2 id="s1h">Screen 1 — Incident timeline (Responder, desktop)</h2>
+<div class="row">
+<div class="frame">
+  <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">tracker.example.com/incidents/INC-2026-0042/timeline</div></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#s1">Home</a><a href="#s1" class="on" aria-current="page">Incidents</a><a href="#s1">Status</a><a href="#s1">On-call</a><a href="#s1">Services</a><a href="#s1">My actions</a><a href="#s1">Reports</a></nav>
+    <span class="spacer"></span>
+    <button class="btn primary">Declare incident</button>
+    <span class="bell" aria-label="Notifications, 2 unread">🔔<span>2</span></span>
+    <span class="avatar"><i>AC</i>Alex Chen</span>
+  </div>
+  <div class="app">
+    <div class="inc-head">
+      <h3><span class="mono">INC-2026-0042</span> · Card payments failing at checkout</h3>
+      <div class="meta">
+        <span class="badge sev1">◆ SEV1</span><span class="chip">🎯 Identified</span>
+        <span class="chip svc-maj">✕ Major Outage</span> Payments API
+        <span class="chip svc-deg">◐ Degraded</span> Checkout Web
+        <span>IC Alex Chen</span>
+      </div>
+    </div>
+    <div class="tabs" role="tablist"><span>Overview</span><span class="on" role="tab" aria-selected="true">Timeline</span><span>Updates</span><span>Actions</span><span>People</span></div>
+    <div class="cols">
+      <div>
+        <div class="composer">
+          <label for="n1">Add note</label>
+          <textarea id="n1" class="field" rows="2" placeholder="What happened? e.g. deploy at 14:28 caused the spike"></textarea>
+          <div class="inline">
+            <div><label for="t1">Event time (IST)</label><input id="t1" class="field mono" value="Now — 15:30 IST" style="width:170px"></div>
+            <span class="hint">Set an earlier time to back-date. Can't be in the future.</span>
+            <span class="spacer"></span>
+            <button class="btn primary">Add note</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="hint">Oldest first, by event time · 7 entries</span><a class="link" href="#s1">↓ Jump to latest</a></div>
+        <ol class="tl" aria-label="Timeline, oldest first by event time">
+          <li><div class="entry">
+            <div class="eh"><span class="t">14:28 IST</span><span class="type">Note</span><span>Mei Tanaka</span><span class="mark m-back">↶ Back-dated · recorded 14:51 IST</span><span class="mark m-key">★ Key event: root cause found</span><span class="p">P1</span><span class="mark m-corr">✎ Corrected — see 15:05 IST</span></div>
+            <p class="eb">Deploy of payments-api v4.12 caused card auth errors.</p>
+            <div class="ea"><button class="link">Add correction</button><button class="link">Key event ▾</button></div>
+          </div></li>
+          <li><div class="entry">
+            <div class="eh"><span class="t">14:44 IST</span><span class="type">System</span><span>Alex Chen</span><span class="mark m-key">★ Key event: detection</span><span class="p">P1</span></div>
+            <p class="eb">Incident declared — <span class="badge sev1">◆ SEV1</span> · Payments API. Alex Chen is Incident Commander.</p>
+            <div class="ea"><button class="link">Add correction</button><button class="link">Key event ▾</button></div>
+          </div></li>
+          <li><div class="entry">
+            <div class="eh"><span class="t">14:46 IST</span><span class="type">System</span><span>Mei Tanaka</span></div>
+            <p class="eb">Page acknowledged by Mei Tanaka (Payments primary on-call).</p>
+            <div class="ea"><button class="link">Add correction</button><button class="link">Key event ▾</button></div>
+          </div></li>
+          <li><div class="entry">
+            <div class="eh"><span class="t">15:05 IST</span><span class="type">Note</span><span>Mei Tanaka</span><span>Corrects 14:28 IST note</span></div>
+            <p class="eb">Correction: the faulty deploy was v4.13, not v4.12.</p>
+            <div class="ea"><button class="link">Add correction</button><button class="link">Key event ▾</button></div>
+          </div></li>
+          <li><div class="entry">
+            <div class="eh"><span class="t">15:10 IST</span><span class="type">System</span><span>Alex Chen</span></div>
+            <p class="eb">Status changed <span class="chip">🔍 Investigating</span> → <span class="chip">🎯 Identified</span></p>
+            <div class="ea"><button class="link">Add correction</button><button class="link">Key event ▾</button></div>
+          </div></li>
+          <li><div class="entry">
+            <div class="eh"><span class="t">15:15 IST</span><span class="type">Update</span><span>Sam Ortiz</span></div>
+            <p class="eb">Stakeholder update: card payments failing for most customers; rollback in progress. Next update 15:45 IST.</p>
+            <div class="ea"><button class="link">Add correction</button><button class="link">Key event ▾</button></div>
+          </div></li>
+          <li><div class="entry new" role="status" aria-live="polite">
+            <div class="eh"><span class="t">15:17 IST</span><span class="type">Action</span><span>Alex Chen</span><span class="mark m-new">● New</span></div>
+            <p class="eb">Action item created: "Roll back payments-api to v4.11" — owner Mei Tanaka, Mitigation.</p>
+            <div class="ea"><button class="link">Add correction</button><button class="link">Key event ▾</button></div>
+          </div></li>
+        </ol>
+      </div>
+      <aside class="side" aria-label="Incident metrics">
+        <h4>Metrics <span class="p">P1</span></h4>
+        <div class="metric"><span>Time to detect</span><b>6 min</b></div>
+        <div class="metric"><span>Time to acknowledge</span><b>2 min</b></div>
+        <div class="metric"><span>Time to mitigate</span><b aria-label="not available yet">—</b></div>
+        <div class="metric"><span>Time to resolve</span><b aria-label="not available yet">—</b></div>
+        <p class="hint">“—” = timestamp not recorded yet. Formulas provisional (OP-1).</p>
+        <hr style="border:0;border-top:1px solid var(--border)">
+        <button class="btn" style="width:100%">⤓ Export… <span class="p">P1</span></button>
+        <p class="hint">All times in IST (UTC+5:30). Hover a time to see UTC.</p>
+      </aside>
+    </div>
+  </div>
+</div>
+<div class="ann" aria-label="Annotations for screen 1">
+  <h3>Screen 1 annotations</h3>
+  <ul>
+    <li>Entries of every type, created automatically — <span class="id">FR-DOC-01</span> <span class="id">AC-01.1</span>, type label shown — <span class="id">AC-01.2</span></li>
+    <li>Ordered by event time; the back-dated 14:28 note sits first — <span class="id">AC-01.3</span> <span class="id">AC-02.3</span></li>
+    <li>“↓ Jump to latest” keeps the chronological order but reaches the newest entry in one click — <span class="id">AC-01.3</span> (UX-DOC-01)</li>
+    <li>“● New” highlight + live region: new entry pushed in ≤ 2 s, no refresh — <span class="id">AC-01.4</span> <span class="id">NFR-03</span></li>
+    <li>No Edit/Delete anywhere; only “Add correction” — <span class="id">AC-01.5</span> <span class="id">AC-04.1</span> <span class="id">AC-04.2</span></li>
+    <li>Composer on the timeline tab: incident → type → “Add note” = ≤ 3 clicks — <span class="id">AC-02.1</span> <span class="id">AC-02.4</span> <span class="id">NFR-08</span></li>
+    <li>“↶ Back-dated · recorded 14:51 IST” keeps both times — <span class="id">AC-02.2</span> <span class="id">AC-02.3</span></li>
+    <li>“✎ Corrected — see 15:05 IST” and “Corrects 14:28 IST note” link both ways — <span class="id">AC-04.2</span></li>
+    <li>“★ Key event” marker and menu — <span class="id">AC-03.1</span> (P1)</li>
+    <li>Times in viewer zone with “IST” — <span class="id">AC-05.2</span>; stored in UTC — <span class="id">AC-05.1</span></li>
+    <li>Metrics panel, “—” for missing — <span class="id">AC-06.1</span> <span class="id">AC-06.3</span> (P1, <span class="id">OP-1</span>)</li>
+    <li>Export entry point — <span class="id">FR-DOC-07</span> (P1)</li>
+    <li>Markers use glyph + text, never colour alone — <span class="id">NFR-09</span></li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- SCREEN 2 -->
+<section class="screen" id="s2" aria-labelledby="s2h">
+<h2 id="s2h">Screen 2 — Add a back-dated note (validation error)</h2>
+<div class="row">
+<div class="frame">
+  <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">tracker.example.com/incidents/INC-2026-0042/timeline</div></div>
+  <div class="app">
+    <div class="composer" style="background:#fff">
+      <label for="n2">Add note</label>
+      <textarea id="n2" class="field" rows="2" aria-describedby="e2">Error rate dropped after rollback started</textarea>
+      <div class="inline">
+        <div>
+          <label for="t2">Event time (IST)</label>
+          <input id="t2" class="field mono err" value="2026-12-22 16:10" style="width:190px" aria-invalid="true" aria-describedby="e2">
+        </div>
+        <button class="btn">Use now</button>
+        <span class="spacer"></span>
+        <button class="btn primary">Add note</button>
+      </div>
+      <div id="e2" class="errmsg" role="alert">⚠ Event time can't be in the future. It is now 15:30 IST (10:00 UTC). Choose 15:30 IST or earlier.</div>
+      <p class="hint">Your note is saved with the real time it was recorded; the event time decides where it appears in the timeline.</p>
+    </div>
+    <div class="composer" style="background:#fff">
+      <label for="n3">Add note</label>
+      <textarea id="n3" class="field" rows="2">Deploy of payments-api v4.12 caused card auth errors</textarea>
+      <div class="inline">
+        <div><label for="t3">Event time (IST)</label><input id="t3" class="field mono" value="2026-12-22 14:28" style="width:190px"></div>
+        <span class="mark m-back">↶ Will be back-dated</span>
+        <span class="spacer"></span>
+        <button class="btn primary">Add note</button>
+      </div>
+      <p class="hint">Saved as 08:58 UTC.</p>
+    </div>
+  </div>
+</div>
+<div class="ann">
+  <h3>Screen 2 annotations</h3>
+  <ul>
+    <li>Event time defaults to now and can be set earlier — <span class="id">AC-02.1</span></li>
+    <li>Future time blocked with an inline, text-based error linked to the field — <span class="id">BR-2</span>; server also rejects (<span class="id">TC-DOC-015</span>)</li>
+    <li>Explains recorded vs event time — <span class="id">AC-02.2</span></li>
+    <li>Preview “↶ Will be back-dated” and UTC equivalent — <span class="id">AC-02.3</span> <span class="id">AC-05.1</span> <span class="id">AC-05.2</span></li>
+    <li>Error is not colour-only (⚠ icon, text, thicker border) — <span class="id">NFR-09</span></li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- SCREEN 3 -->
+<section class="screen" id="s3" aria-labelledby="s3h">
+<h2 id="s3h">Screen 3 — Correct and hide entries (Admin view)</h2>
+<div class="row">
+<div class="frame">
+  <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">tracker.example.com/incidents/INC-2026-0042/timeline</div></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#s3">Home</a><a href="#s3" class="on" aria-current="page">Incidents</a><a href="#s3">Status</a><a href="#s3">On-call</a><a href="#s3">Services</a><a href="#s3">My actions</a><a href="#s3">Reports</a><a href="#s3">Admin</a></nav>
+    <span class="spacer"></span>
+    <button class="btn primary">Declare incident</button>
+    <span class="bell" aria-label="Notifications">🔔</span>
+    <span class="avatar"><i>PN</i>Priya Nair · Admin</span>
+  </div>
+  <div class="app">
+    <ol class="tl">
+      <li><div class="entry hidden-e">
+        <div class="eh"><span class="t">15:15 IST</span><span class="type">Update</span><span>Sam Ortiz</span><span class="mark m-hid">⊘ Hidden — visible to Admins only</span></div>
+        <p class="eb">Stakeholder update: … contact jane.doe@customer.example …</p>
+        <p class="hint">Hidden by Priya Nair at 15:22 IST · Reason: “Posted customer email address by mistake” · Audit recorded</p>
+      </div></li>
+      <li><div class="entry">
+        <div class="eh"><span class="t">15:17 IST</span><span class="type">Action</span><span>Alex Chen</span></div>
+        <p class="eb">Action item created: "Roll back payments-api to v4.11".</p>
+        <div class="ea"><button class="link">Add correction</button><button class="link">Key event ▾</button><button class="link">Hide…</button></div>
+      </div></li>
+    </ol>
+    <div class="two">
+      <div class="dialog" role="dialog" aria-labelledby="hd">
+        <h4 id="hd">Hide this entry?</h4>
+        <p class="hint" style="margin-top:0">Hidden entries stay in the record but are not shown to Responders or Viewers, and are left out of their exports. This action is written to the audit log. Entries can't be deleted.</p>
+        <label for="r1" style="font-weight:600;font-size:12px">Reason (required)</label>
+        <textarea id="r1" class="field err" rows="2" aria-invalid="true" aria-describedby="re1"></textarea>
+        <div id="re1" class="errmsg" role="alert">⚠ A reason is required.</div>
+        <div class="foot"><button class="btn">Cancel</button><button class="btn primary">Hide entry</button></div>
+      </div>
+      <div class="dialog" role="dialog" aria-labelledby="cd">
+        <h4 id="cd">Add correction</h4>
+        <p class="hint" style="margin-top:0">Correcting: <b>14:28 IST</b> note by Mei Tanaka — “Deploy of payments-api v4.12 caused card auth errors.” The original stays visible and is marked “Corrected”.</p>
+        <label for="c1" style="font-weight:600;font-size:12px">Correction</label>
+        <textarea id="c1" class="field" rows="2">The faulty deploy was v4.13, not v4.12.</textarea>
+        <div class="foot"><button class="btn">Cancel</button><button class="btn primary">Add correction</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="ann">
+  <h3>Screen 3 annotations</h3>
+  <ul>
+    <li>Admin sees “Hide…”; Responders do not — <span class="id">AC-04.3</span>, §3</li>
+    <li>Reason required; inline error — <span class="id">AC-04.3</span> (<span class="id">TC-DOC-028</span>)</li>
+    <li>Hidden entry shown only to Admin with marker, who/when/reason, “Audit recorded” — <span class="id">AC-04.3</span> <span class="id">NFR-06</span> <span class="id">FR-ADM-05</span></li>
+    <li>No “Un-hide” action shown — <span class="id">OP-2</span> unresolved</li>
+    <li>Correction dialog quotes the original and states it stays visible — <span class="id">AC-04.2</span></li>
+    <li>Dialog copy says entries can't be deleted — <span class="id">AC-04.1</span> <span class="id">BR-1</span></li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- SCREEN 4 -->
+<section class="screen" id="s4" aria-labelledby="s4h">
+<h2 id="s4h">Screen 4 — Key events and metrics <span class="p">P1</span></h2>
+<div class="row">
+<div class="frame">
+  <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">tracker.example.com/incidents/INC-2026-0042/timeline</div></div>
+  <div class="app">
+    <div class="two">
+      <div>
+        <div class="entry">
+          <div class="eh"><span class="t">14:46 IST</span><span class="type">System</span><span>Mei Tanaka</span></div>
+          <p class="eb">Page acknowledged by Mei Tanaka.</p>
+          <div class="ea"><button class="link" aria-expanded="true">Key event ▾</button></div>
+        </div>
+        <div class="menu" role="menu" aria-label="Flag as key event" style="margin:4px 0 0 16px">
+          <div class="h">Flag as key event</div>
+          <div role="menuitemradio" aria-checked="false">○ Detection</div>
+          <div role="menuitemradio" aria-checked="false">○ Root cause found</div>
+          <div role="menuitemradio" aria-checked="true" class="sel">● Mitigation applied</div>
+          <div role="menuitemradio" aria-checked="false">○ Resolved</div>
+          <div style="border-top:1px solid var(--border)">Remove key-event flag</div>
+        </div>
+        <ol class="tl" style="margin-top:var(--s3)">
+          <li><div class="entry"><div class="eh"><span class="t">15:20 IST</span><span class="type">System</span><span>Alex Chen</span></div><p class="eb">Alex Chen flagged the 14:46 IST entry as key event: mitigation applied.</p></div></li>
+        </ol>
+      </div>
+      <aside class="side" aria-label="Incident metrics">
+        <h4>Metrics</h4>
+        <div class="metric"><span>TTD — time to detect</span><b>6 min</b></div>
+        <div class="metric"><span>TTA — time to acknowledge</span><b>2 min</b></div>
+        <div class="metric"><span>TTM — time to mitigate</span><b>—</b></div>
+        <div class="metric"><span>TTR — time to resolve</span><b>—</b></div>
+        <p class="hint">Impact start 14:32 IST · Detected 14:38 IST · Declared 14:44 IST · Acknowledged 14:46 IST · Mitigated — · Resolved —</p>
+        <p class="hint">“—” means the timestamp is missing, not zero. Updates automatically when these times change.</p>
+      </aside>
+    </div>
+  </div>
+</div>
+<div class="ann">
+  <h3>Screen 4 annotations</h3>
+  <ul>
+    <li>Four key-event kinds only — <span class="id">AC-03.1</span></li>
+    <li>Flag/unflag recorded as a new entry — <span class="id">AC-03.2</span></li>
+    <li>Flagged entries feed the postmortem timeline (no UI here) — <span class="id">AC-03.3</span></li>
+    <li>Metrics with their source timestamps; “—” when missing — <span class="id">AC-06.1</span> <span class="id">AC-06.3</span>; live recompute — <span class="id">AC-06.2</span></li>
+    <li>Formulas follow the Spec's provisional reading — <span class="id">OP-1</span></li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- SCREEN 5 -->
+<section class="screen" id="s5" aria-labelledby="s5h">
+<h2 id="s5h">Screen 5 — Export incident <span class="p">P1</span></h2>
+<div class="row">
+<div class="frame">
+  <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">tracker.example.com/incidents/INC-2026-0042/export</div></div>
+  <div class="app">
+    <div class="two">
+      <div class="dialog" role="dialog" aria-labelledby="exh" style="margin:0">
+        <h4 id="exh">Export INC-2026-0042</h4>
+        <div class="banner warn" role="note">⚠ <span><b>Exported files are outside System Tracker's retention control.</b> They are not deleted when this incident is deleted (90 days after closure). You are responsible for where you keep them.</span></div>
+        <fieldset style="border:0;padding:0;margin:0">
+          <legend style="font-weight:600;font-size:12px">Format</legend>
+          <label class="radio"><input type="radio" name="f" checked> Markdown (.md)</label>
+          <label class="radio"><input type="radio" name="f"> PDF</label>
+        </fieldset>
+        <p class="hint">Includes: summary, full timeline, status updates, action items. Times shown in IST.</p>
+        <div class="foot"><button class="btn">Cancel</button><button class="btn primary">⤓ Download</button></div>
+      </div>
+      <div>
+        <div class="frame" style="margin-bottom:var(--s3)"><div class="app">
+          <div class="banner error" role="alert">⛔ <span><b>You don't have access to this private incident.</b> Export is limited to invited members and Admins. (403)</span></div>
+          <p class="hint" style="margin:0">Shown to Sam Ortiz for INC-2026-0040 (private).</p>
+        </div></div>
+        <div class="frame"><div class="app">
+          <div class="banner info">ℹ <span>Viewer export: whether Viewers may export is not decided (<span class="mono">OP-3</span>). This design does not show the Viewer case.</span></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="ann">
+  <h3>Screen 5 annotations</h3>
+  <ul>
+    <li>Markdown and PDF with summary, timeline, updates, actions — <span class="id">AC-07.1</span></li>
+    <li>Retention notice on the export screen before download — <span class="id">AC-07.2</span></li>
+    <li>Hidden entries left out for non-Admins (server-side) — <span class="id">AC-07.3</span></li>
+    <li>Private incident: 403 for non-permitted users — <span class="id">AC-07.4</span> <span class="id">BR-3</span></li>
+    <li>Viewer export not designed — <span class="id">OP-3</span></li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- SCREEN 6 -->
+<section class="screen" id="s6" aria-labelledby="s6h">
+<h2 id="s6h">Screen 6 — Viewer read-only, private incident 403, and new-incident state</h2>
+<div class="row">
+<div class="frame">
+  <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">tracker.example.com/incidents/INC-2026-0042/timeline</div></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#s6">Home</a><a href="#s6" class="on" aria-current="page">Incidents</a><a href="#s6">Status</a><a href="#s6">On-call</a><a href="#s6">Services</a><a href="#s6">My actions</a><a href="#s6">Reports</a></nav>
+    <span class="spacer"></span>
+    <button class="btn primary" disabled aria-disabled="true" title="Viewers can't declare incidents">Declare incident</button>
+    <span class="bell" aria-label="Notifications">🔔</span>
+    <span class="avatar"><i>JL</i>Jordan Lee · Viewer</span>
+  </div>
+  <div class="app">
+    <div class="banner info">ℹ <span>You have read-only access. Viewers can read the timeline but can't add notes, corrections or key events.</span></div>
+    <ol class="tl">
+      <li><div class="entry"><div class="eh"><span class="t">14:44 IST</span><span class="type">System</span><span>Alex Chen</span></div><p class="eb">Incident declared — <span class="badge sev1">◆ SEV1</span> · Payments API.</p></div></li>
+      <li><div class="entry"><div class="eh"><span class="t">15:10 IST</span><span class="type">System</span><span>Alex Chen</span></div><p class="eb">Status changed <span class="chip">🔍 Investigating</span> → <span class="chip">🎯 Identified</span></p></div></li>
+    </ol>
+    <div class="two" style="margin-top:var(--s3)">
+      <div class="frame"><div class="app">
+        <div class="banner error" role="alert">⛔ <span><b>Private incident.</b> INC-2026-0040 is visible only to invited members and Admins. Ask the Incident Commander for access. (403)</span></div>
+      </div></div>
+      <div class="frame"><div class="app">
+        <p class="hint" style="margin-top:0"><b>Just declared</b> — INC-2026-0043</p>
+        <ol class="tl"><li><div class="entry"><div class="eh"><span class="t">15:31 IST</span><span class="type">System</span><span>Ravi Kumar</span></div><p class="eb">Incident declared — <span class="badge sev3">● SEV3</span>.</p></div></li></ol>
+        <div class="empty">No notes yet. Add what you know — times can be back-dated.</div>
+      </div></div>
+    </div>
+  </div>
+</div>
+<div class="ann">
+  <h3>Screen 6 annotations</h3>
+  <ul>
+    <li>Viewer: no composer, no entry actions; API returns 403 — §3, <span class="id">TC-DOC-016</span></li>
+    <li>Hidden entries not shown at all to non-Admins (E4 absent here) — <span class="id">AC-04.3</span></li>
+    <li>Private incident blocked server-side with a plain message — <span class="id">BR-3</span> <span class="id">NFR-05</span></li>
+    <li>A new incident always has its creation entry; empty-notes prompt — <span class="id">AC-01.1</span> <span class="id">FR-DOC-02</span></li>
+    <li>Viewer “Declare incident” disabled per <span class="id">01</span> OP-1 provisional reading (shown for chrome consistency)</li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- SCREEN 7 -->
+<section class="screen" id="s7" aria-labelledby="s7h">
+<h2 id="s7h">Screen 7 — Timeline on mobile (360 px)</h2>
+<div class="row">
+<div class="mobile" aria-label="Mobile frame 360 pixels wide">
+  <div class="mtop">
+    <span aria-label="Menu">☰</span><b>System Tracker</b><span class="spacer"></span>
+    <span class="bell" aria-label="Notifications, 1 unread">🔔<span>1</span></span><span class="avatar"><i>MT</i></span>
+  </div>
+  <div class="app">
+    <div style="font-size:13px"><span class="mono">INC-2026-0042</span> · Card payments failing at checkout</div>
+    <div class="meta" style="margin:6px 0 10px"><span class="badge sev1">◆ SEV1</span><span class="chip">🎯 Identified</span></div>
+    <div class="tabs"><span>Overview</span><span class="on">Timeline</span><span>Actions</span><span>People</span></div>
+    <div class="composer">
+      <label for="mn">Add note</label>
+      <textarea id="mn" class="field" rows="2" placeholder="What happened?"></textarea>
+      <div class="inline" style="margin-top:8px">
+        <div style="flex:1"><label for="mt">Event time (IST)</label><input id="mt" class="field mono" value="Now — 15:30 IST"></div>
+        <button class="btn primary" style="min-height:44px">Add note</button>
+      </div>
+    </div>
+    <ol class="tl">
+      <li><div class="entry"><div class="eh"><span class="t">14:28 IST</span><span class="type">Note</span><span>Mei Tanaka</span></div><div class="eh" style="margin-top:2px"><span class="mark m-back">↶ Back-dated</span><span class="mark m-corr">✎ Corrected</span></div><p class="eb">Deploy of payments-api v4.12 caused card auth errors.</p></div></li>
+      <li><div class="entry"><div class="eh"><span class="t">14:44 IST</span><span class="type">System</span></div><p class="eb">Incident declared — <span class="badge sev1">◆ SEV1</span></p></div></li>
+      <li><div class="entry new"><div class="eh"><span class="t">15:17 IST</span><span class="type">Action</span><span class="mark m-new">● New</span></div><p class="eb">Action item created: "Roll back payments-api to v4.11".</p></div></li>
+    </ol>
+  </div>
+</div>
+<div class="ann">
+  <h3>Screen 7 annotations</h3>
+  <ul>
+    <li>Responsive single column at 360 px, no horizontal scroll — <span class="id">NFR-08</span></li>
+    <li>Note composer at top of Timeline tab; ≥ 44 px touch target — <span class="id">AC-02.4</span></li>
+    <li>Markers wrap to a second line and keep text labels — <span class="id">AC-02.3</span> <span class="id">AC-04.2</span> <span class="id">NFR-09</span></li>
+    <li>Times with zone — <span class="id">AC-05.2</span>; live highlight — <span class="id">AC-01.4</span></li>
+  </ul>
+</div>
+</div>
+</section>
+
+<footer style="margin-top:var(--s6);color:var(--muted);font-size:12px">Out of design scope: un-hide (OP-2), Viewer export (OP-3), discussion comments on timeline (OP-4), postmortem document (module 09).</footer>
+</div>
+</body>
+</html>

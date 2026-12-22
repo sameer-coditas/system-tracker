@@ -1,0 +1,196 @@
+▗ ▗   ▖ ▖  Claude Code v2.1.345
+           Opus 5.5 · Claude Team
+ ▘▘   ▝▝   ~/WorkLab/B36-Assignment
+
+
+❯ 2nd skill would be to build upon on those plan.md we created, it will take    
+  module name, and start reading the plan and use all the information available 
+  in that module folder to build a feature end to end, FE and BE. also create   
+  a unit test cases following the test cases doc, and end of build run those    
+  test cases and report a summary                                               
+                                                                                
+  skill name - builder                                                          
+                                                                                
+  example /builder auth                                                         
+                                                                                
+  Summary will have                                                             
+                                                                                
+  Overview                                                                      
+                                                                                
+  3-5 bulleted points about the the changes                                     
+                                                                                
+  FIles                                                                         
+                                                                                
+  Numbered list of files changes                                                
+                                                                                
+  Assumptions                                                                   
+                                                                                
+  If any                                                                        
+                                                                                
+  Blocker                                                                       
+                                                                                
+  if any                                                                        
+                                                                                
+  Decisions taken                                                               
+                                                                                
+  Any decisions taken on your own without involving human                       
+                                                                                
+  Test cases                                                                    
+                                                                                
+  Total -                                                                       
+  Passed -                                                                      
+  Failed -                                                                      
+
+  Listed 2 directories, ran 1 shell command (ctrl+o to expand)
+
+⏺ Answered Claude's questions:
+  ⎿  · You already have a personal skill named "builder" 
+     (~/.claude/skills/builder, the Jira ticket one). Personal skills take 
+     priority over project skills with the same name, so a new project /builder 
+     in this repo would be hidden by it. How should I handle the clash? → 
+     Different name for new
+  ⎿  1 skill available
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Your first skill, module-docs, has just been added. It writes plan.md and
+  status.md and defines the agent protocol, so I'll build the new skill to fit
+  it. I'll call it module-builder.
+
+⏺ Write(.claude/skills/module-builder/SKILL.md)
+  ⎿  Wrote 203 lines to .claude/skills/module-builder/SKILL.md
+       1 ---
+       2 name: module-builder
+       3 description: Build a module end to end (backend + frontend) from
+          its doc set in modules/<NN-name>/ — follows plan.md, writes aut
+         omated tests from test-cases.md, implements the tasks, runs the
+         tests and reports a summary (overview, files, assumptions, block
+         ers, decisions, test totals). Use when the user runs /module-bui
+         lder, or asks to build, implement or develop a module (e.g. "/mo
+         dule-builder auth", "/module-builder 03", "build the service cat
+         alog module").
+     … +200 lines (ctrl+o to expand)
+
+⏺ Update(.claude/skills/module-builder/SKILL.md)
+  ⎿  Added 2 lines, removed 2 lines
+      146  1. Run the full suites and collect JSON results:
+      147     ```bash
+      148     mkdir -p .module-builder
+      149 -   npx --workspace backend  vitest run --reporter=default --re
+          -porter=json --outputFile=../.module-builder/backend.json      
+      150 -   npx --workspace frontend vitest run --reporter=default --re
+          -porter=json --outputFile=../.module-builder/frontend.json     
+      149 +   npm run test --workspace backend  -- --reporter=default --r
+          +eporter=json --outputFile=../.module-builder/backend.json     
+      150 +   npm run test --workspace frontend -- --reporter=default --r
+          +eporter=json --outputFile=../.module-builder/frontend.json    
+      151     node .claude/skills/module-builder/scripts/summarize-tests.
+           mjs .module-builder/backend.json .module-builder/frontend.json
+            --prefix <TC prefix, e.g. TC-ADM>
+      152     ```
+      153     Add `.module-builder/` to `.gitignore` if it is not there.
+           Run the whole
+
+⏺ Update(.claude/skills/module-builder/SKILL.md)
+  ⎿  Added 2 lines, removed 2 lines
+      137  - Expected values (status codes, labels, counts, messages) are
+            copied exactly
+      138    from the TC. Fixtures come from test-cases.md §2; put them i
+           n a shared
+      139    fixtures file per workspace, and reuse existing fixtures fro
+           m other modules.
+      140 -- **Test runner:** Vitest in both workspaces with a `test` scr
+          -ipt in each                                                   
+      141 -  workspace and `"test": "npm run test --workspaces --if-prese
+          -nt"` at the root.                                             
+      140 +- **Test runner:** Vitest in both workspaces with `"test": "vi
+          +test run"` in each                                            
+      141 +  workspace (so §6 can append reporter flags) and `"test": "np
+          +m run test --workspaces --if-present"` at the root.           
+      142    If a runner is already set up, use it — never add a second o
+           ne.
+      143 
+      144  ## 6. Final run and checks
+
+⏺ Write(.claude/skills/module-builder/scripts/summarize-tests.mjs)
+  ⎿  Wrote 68 lines to
+     .claude/skills/module-builder/scripts/summarize-tests.mjs
+       1 #!/usr/bin/env node
+       2 // Summarise Vitest/Jest JSON reports into the module-builder "T
+         est cases" block.
+       3 // Usage: node summarize-tests.mjs <report.json> [more.json …] [
+         --prefix TC-ADM]
+       4 // Missing report files are reported (a suite that never ran) ra
+         ther than ignored.
+       5 import { readFileSync, existsSync } from "node:fs";
+       6 
+       7 const args = process.argv.slice(2);
+     … +61 lines (ctrl+o to expand)
+  ⎿  1 skill available
+
+⏺ Now a quick check of the summarizer against a sample report:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've created the skill as /module-builder, since you chose to leave your Jira
+  /builder as it is. It's now listed among the available skills. I haven't run a
+  real build with it yet. I only tested the script that counts test results,
+  using a made-up results file, and its counts came out right.
+
+  Usage: /module-builder auth, /module-builder 03, or /module-builder 01 p1
+  (also all or specific task IDs). A name like auth is matched by folder number,
+  by part of a folder name, or by the module's purpose in its Spec.md, so auth
+  finds 01-access-administration. If the name matches more than one module, it
+  asks you which.
+
+  What it does:
+  1. Reads the module folder: Spec.md, plan.md, test-cases.md, status.md, the
+     design file, the parts of requirement.md the spec cites, and the current
+     backend and frontend code. If Spec.md is missing, it stops.
+  2. Picks the tasks to build: by default, everything not yet done in the
+     earliest unfinished phase (usually P0). It leaves out tasks that are done,
+     blocked by an open point, waiting on an unfinished dependency, or already
+     taken by another agent.
+  3. Builds each task: it follows the steps in your plan.md. It marks the task
+     "In progress" in status.md, writes the tests first and checks they fail,
+     then builds the backend and frontend parts. It runs the task's own check
+     and records "Done" or "Blocked".
+  4. Writes tests from test-cases.md: one test per test case, with the TC ID at
+     the start of the test name so results map back to cases. Cases blocked by
+     an open point are written but skipped, so they still show up as not run.
+  5. Runs and checks everything: the full test suite in both apps, then lint and
+     build. Your summary format is filled in with the totals from that run.
+
+  Rules it works under:
+  - It never edits Spec.md, plan.md, test-cases.md or the design file.
+  - When the docs don't decide something, it takes a safe reading and lists it
+    under Assumptions, or marks the task blocked.
+  - It never skips or weakens a failing test to get a clean run.
+  - It doesn't commit, and adds no AI attribution.
+
+  Choices I made for you:
+  - Skipped count: the Test cases section shows Total, Passed and Failed as you
+    asked. A "Skipped" line, the failed test case IDs, and any cases with no
+    test appear only when there are some.
+  - Browser tests: test cases marked E2E get tests of the screen's behaviour,
+    not real-browser tests. Running the app in a browser is not part of this
+    skill. Performance test cases are skipped.
+  - Integration tests: these need a Postgres test database. If there isn't one,
+    the skill tries a temporary Docker one; failing that, the tests are skipped
+    and listed under Blocker.
+
+  What to expect on the first run:
+  - No plan.md yet: no module has one. Modules 01, 03 and 09 have the older
+    tasks.md; the others have only a spec, and some have test cases. The skill
+    will run /module-docs NN plan first, which turns an existing tasks.md into
+    plan.md and status.md, and note that under Decisions taken.
+  - No test tool yet: the repo has none, so the first module built will install
+    Vitest in both apps.
+
+  Files are in .claude/skills/module-builder/:
+  - SKILL.md
+  - scripts/summarize-tests.mjs
+
+✻ Worked for 1m 55s · done 3:45 PM
+
+※ recap: I built the second skill, called /module-builder so your Jira /builder stays as it is; it builds a module's backend and frontend from its docs, tests it, and reports a summary. Next, try it with /module-builder auth. (turn off recaps in /config)

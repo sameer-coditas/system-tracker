@@ -1,0 +1,897 @@
+▗ ▗   ▖ ▖  Claude Code v2.1.345
+           Opus 5.5 · Claude Team
+ ▘▘   ▝▝   ~/WorkLab/B36-Assignment
+
+
+❯ Run the UX reviews on the modules, where design.html is present and populate  
+  the ux-review.md with report. Where there is not design.html available skip   
+  it and let it reflect in the repot.                                           
+
+  Read 1 file, listed 2 directories, ran 4 shell commands (ctrl+o to expand)
+
+⏺ Eight of the ten modules with a design already have a current ux-review.md,
+  and I'm writing the reviews for 06 and 08 now while leaving the rest
+  untouched. · summary
+
+  Searched for 1 pattern, ran 5 shell commands (ctrl+o to expand)
+
+⏺ Two ux-review.md files for modules 06 and 08 appeared at 15:48 while I was
+  reviewing them, likely from a parallel session. I'll leave them untouched and
+  check them against my own read of the designs. · summary
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Bash(sleep 20; cd /Users/sameerkhan/WorkLab/B36-Assignment && date; ls -lT
+      modules/*/* | awk '{print $8,$10}' | sort | tail -6; ls
+      modules/02-notifications-integrati…)
+  ⎿  Tue Dec 22 15:49:47 IST 2026
+     15:48:51 modules/02-notifications-integrations/design.html
+     15:48:51 modules/02-notifications-integrations/tasks.md
+     … +23 lines (ctrl+o to expand)
+  ⎿  Created modules/08-action-tracking/Plan.md +223
+        1 +# Module 08 — Action Tracking — Implementation Plan           
+        2 +                                                              
+        3 +| Field | Value |                                             
+        4 +|---|---|                                                     
+        5 +| Module | `08-action-tracking` |                             
+        6 +| Source | Spec.md + requirement.md v1.1 |                    
+        7 +| Version | 1.0 |                                             
+        8 +| Date | 2026-12-22 |                                         
+        9 +| Status | Draft |                                            
+       10 +                                                              
+       11 +**Purpose:** the detailed plan Claude follows to implement thi
+          +s module. Contains no code.                                   
+       12 +                                                              
+       13 +## 1. Summary and goals                                       
+       14 +                                                              
+       15 +This module makes sure every piece of incident work has an own
+          +er, a status and a due time (requirement.md Goal 4). It delive
+          +rs:                                                           
+       16 +                                                              
+       17 +- Action items inside an incident with title, description, own
+          +er, due time, priority, type (Mitigation / Follow-up) and stat
+          +us (Open, In Progress, Blocked, Done, Won't Do with reason) — 
+          +FR-ACT-01 to -03, P0.                                         
+       18 +- Timeline entries for every change — FR-ACT-04, P0.          
+       19 +- A "My action items" view across incidents — FR-ACT-06, P0.  
+       20 +- Owner notifications on assignment and when overdue — FR-ACT-
+          +05, P1.                                                       
+       21 +- A report of open follow-ups by team and age — FR-ACT-08, P1.
+       22 +- Jira export with back-link, and flags on open items before t
+          +heir incident is deleted — FR-ACT-07, P2.                     
+       23 +                                                              
+       24 +Success: US-4 (IC assigns and tracks work, nothing falls throu
+          +gh the cracks) and US-5 (postmortem follow-ups reach their own
+          +ers).                                                         
+       25 +                                                              
+       26 +## 2. Inputs to read before starting                          
+       27 +                                                              
+       28 +| Input | Why |                                               
+       29 +|---|---|                                                     
+       30 +| `requirement.md` v1.1 (§2.1 Goal 4, §5.5, §8 ActionItem, §9 
+          +US-4/US-5, §10, §11) | Source of truth |                      
+       31 +| `modules/08-action-tracking/Spec.md` | ACs, BRs, permissions
+          +, open points |                                               
+       32 +| `modules/08-action-tracking/test-cases.md` | Tests to write 
+          +first |                                                       
+       33 +| `modules/08-action-tracking/tasks.md` | Order and status; fo
+          +llow its idempotency protocol |                               
+       34 +| `modules/08-action-tracking/design.html` | Screens 1–7 |    
+       35 +| `modules/08-action-tracking/ux-review.md` | Open findings to
+          + apply |                                                      
+       36 +| §7 Interfaces of `01`, `02`, `04`, `05`, `09`, `10`, `11` Sp
+          +ec.md | Contracts used and provided |                         
+       37 +                                                              
+       38 +## 3. Dependencies                                            
+       39 +                                                              
+       40 +### 3.1 Must exist first                                      
+     … +183 lines (ctrl+o to expand)
+  ⎿  … +1 file changed
+     Conversation/sess_3.txt
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I didn't write any files. While I was working, another process filled every
+  gap, so all 11 modules now have both a design.html and a completed
+  ux-review.md. Nothing ended up skipped, including module 02.
+
+  What happened
+  - When I started, modules 01, 03, 04, 05, 07, 09, 10 and 11 already had
+    reviews, each newer than its design.
+  - Modules 06 and 08 had a design but no review, and module 02 had no design. I
+    started reviewing 06 and 08 myself.
+  - Between 15:48 and 15:49, while I was still reading, something else in the
+    repo wrote ux-review.md for 06 and 08. It then created design.html and
+    ux-review.md for 02, and kept updating tasks.md, test-cases.md and Plan.md
+    for those modules. It looks like another Claude session, possibly the
+    module-docs skill, running on the same folder.
+  - I stopped rather than race it and overwrite its files. If you didn't start
+    that session, check what's running in your other terminals.
+
+  Findings from my own pass on 06 and 08 that the new reviews don't include.
+  They're worth adding:
+
+  06 People & On-call
+  - Major: the IC has a "Leave incident" link with no safeguard. Using it would
+    leave the incident without an IC, which breaks the one-IC rule (BR-1). The
+    IC should have to hand over the role before leaving.
+  - Major: the rota screen lets an Admin reorder members but has no way to add
+    or remove them (AC-06.1).
+  - Minor: the on-call page says Mei is primary "until Mon 28 Dec". That ignores
+    Lin Park's override for 24–26 Dec, so the computed on-call view doesn't
+    apply overrides as AC-06.3 requires.
+  - Minor: non-IC users can try to assign a role and only then get a 403. The
+    control should be hidden or disabled for them.
+  - Minor: the tabs are marked up as a tab list, but the items aren't focusable.
+  - Minor: the same ● glyph means SEV3, Responder and "Just joined".
+  - Minor: there's no state for an incident with no war-room link yet.
+  - Minor: the rota admin page highlights "On-call" in the nav, and the On-call
+    page has no link to manage a rota.
+
+  08 Action Tracking
+  - Minor: the three "Edit" buttons on the action list are identical, so a
+    screen reader can't tell which item each one edits.
+  - Minor: on the Viewer screen, "Declare incident" is enabled. In module 06 it
+    is disabled for Viewers.
+  - Minor: "My action items" doesn't show that INC-0031's items are due for
+    deletion. Screen 6 shows this, so owners only see it there.
+  - Minor: the error summary on the edit form doesn't link to the field that
+    needs fixing.
+
+  Do you want me to add these to the 06 and 08 reviews and update their counts
+  once the other session has finished? If I add them while it's still writing,
+  it may overwrite them, or produce task lists that don't match the reviews.
+
+✻ Worked for 2m 31s · done 3:50 PM
+
+❯ this is the first run, so we need to run it for all the modules, even though  
+  the review is there. only condition is design.html should present             
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 11 modules now have a design.html, so I'm running a fresh review on each
+  in parallel. The other session was still writing docs a minute ago and could
+  overwrite these reviews later, so I'll watch for that. · summary
+
+⏺ 11 background agents launched (↓ to manage)
+   ├ UX review module 01
+   ├ UX review module 02
+   ├ UX review module 03
+   ├ UX review module 04
+   ├ UX review module 05
+   ├ UX review module 06
+   ├ UX review module 07
+   ├ UX review module 08
+   ├ UX review module 09
+   ├ UX review module 10
+   └ UX review module 11
+
+⏺ All 11 reviews (modules 01 to 11) are running in parallel now. When they
+  finish, I'll check each file and send you a summary.
+
+✻ Worked for 2m 2s · done 3:53 PM
+
+› Message from general-purpose
+  I rewrote
+  /Users/sameerkhan/WorkLab/B36-Assignment/modules/09-postmortem/ux-review.md
+  from scratch. It has 23 findings: 0 Critical, 7 Major, 13 Minor and 3
+  Suggestion, all Open. Verdict: not ready to build as drawn. No other file was
+  touched.
+
+  Top 2 findings:
+  1. **UX-PM-01 (Major):** Publish works in one click with no confirmation.
+  Editing after publish is undecided (OP-6), and publishing unlocks Close.
+  2. **UX-PM-02 (Major):** the nine rich-text sections have no save model. There
+  is no saved or unsaved indicator, no save-error state, no warning when
+  leaving with unsaved edits, and no sign of another user editing at the same
+  time, so edits can be lost.
+
+  The other five Majors:
+  - **Rich-text editors are not accessible:** the toolbar is plain text, five of
+  the eight editable sections have no role or name, and the editor border is
+  1.31:1. All text contrast passes.
+  - **Pre-filled content is static:** timeline, responders and metrics cannot be
+  edited, which breaks AC-02.2.
+  - **Silent default:** the root cause field defaults to "config" with no "Not
+  set" option, so untouched postmortems would feed that value into the reports.
+  - **Close gate differs from module 04:** this module and 04 draw it with
+  different banners, labels and layout.
+  - **Mobile touch targets:** buttons are about 33 px and section rows about 20
+  px, below 44 px.
+
+  Two other things to know:
+  - T-PM-014 and T-PM-029 in tasks.md still list the old finding IDs, which no
+  longer match. I noted this in the review header but did not edit tasks.md.
+  - In the mockup, the due date of 26 Dec is a Saturday, and the incident was
+  resolved on Saturday 19 Dec. The default due date would be 25 Dec, a public
+  holiday (UX-PM-08).
+
+⏺ Module 09 is done (23 findings, verdict not ready to build). It also points
+  out that tasks.md still cites the old finding IDs. I'll check that across all
+  modules once the rest finish. 10 of the 11 are still running.
+
+✻ Crunched for 2s · done 3:57 PM
+
+⏺ Agent "UX review module 09" finished · 3m 50s
+
+› Message from general-purpose
+  I rewrote
+  /Users/sameerkhan/WorkLab/B36-Assignment/modules/06-people-oncall/ux-review.md
+  with 27 findings, all Open: 0 Critical, 6 Major, 18 Minor, 3 Suggestion.
+  Verdict: not ready for the UI tasks until the 6 Majors are fixed in the
+  design. No other file was changed. All 11 candidates from the quick pass held
+  up and are in the review. Contrast passes AA throughout (lowest text pair
+  5.6:1).
+
+  Top 2 findings:
+  - **UX-PPL-01 (Major):** the IC's "Leave incident" is a bare link with no
+  confirmation and no handover step. One click leaves a SEV1 with no IC, which
+  breaks BR-1.
+  - **UX-PPL-02 (Major):** Screens 4 and 7 show Mei as primary "until Mon 28
+  Dec". Screen 5 says "This week: Mei primary". Neither accounts for Lin Park's
+  override of 24–26 Dec. There is also one "Until" column shared by primary and
+  secondary.
+
+  The other four Majors:
+  - The incident tabs are plain spans that keyboard users cannot reach.
+  - Person and team pickers are free text.
+  - The rota screen cannot add or remove members.
+  - Overrides cannot be edited or removed.
+
+  New issues beyond the quick pass:
+  - Ravi shows as "Just joined" while his page is still "Awaiting ack".
+  - Screen 6 shows a different people list from Screen 1 for the same incident
+  and user.
+  - Module 04 says "Subscribe" where this module says "Follow", and shows the
+  war-room link as small text where this module uses a large button.
+  - User-facing text includes "see OP-4" and "(403)".
+
+  Decision for you: tasks.md T-PPL-017 and T-PPL-029 still list finding IDs from
+  the earlier draft. The numbering has changed, so those two tasks need
+  re-pointing. I did not edit tasks.md.
+
+⏺ Module 06 is done (27 findings, 6 Major). All the issues I spotted earlier
+  held up, and it found a few new ones. Its tasks.md also points at old finding
+  IDs. 9 modules are still running.
+
+✻ Baked for 2s · done 3:57 PM
+
+⏺ Agent "UX review module 06" finished · 3m 57s
+
+› Message from general-purpose
+  I overwrote /Users/sameerkhan/WorkLab/B36-Assignment/modules/03-service-catalo
+  g/ux-review.md with a fresh review in the required structure. I changed no
+  other file. Verdict: T-SVC-013, 015 and 016 should wait until the Major
+  findings are drawn; T-SVC-012 and 014 can start.
+
+  - **Counts:** 26 findings, all Open: 0 Critical, 8 Major, 14 Minor, 4
+  Suggestion. Contrast was computed from the CSS and every text pair passes AA
+  (lowest is 4.6:1). NFR-09 holds on every screen.
+  - **Top finding, UX-SVC-01 (Major, Screen 4):** "Remove" on an affected
+  service acts in one click, with no confirmation or undo. One slip during a
+  SEV1 flips Payments API to Operational on the dashboard for everyone.
+  - **Second, UX-SVC-02 (Major, Screens 3/6):** the "● Live" indicator has no
+  reconnecting, stale, loading or error state, so people could act on old status
+  during an outage.
+  - **Other Majors:** the service detail page is not drawn, so runbooks can't be
+  reached from the catalog. Only the Link type of evidence is drawn (a
+  screenshot takes 4 clicks). The "What we know" editor and edit conflicts are
+  missing. Delete service has no confirmation. Mobile touch targets are under 44
+  px and the ☰ menu is not a control. The incident panels have no mobile
+  design.
+  - **Needs fixing elsewhere:** tasks.md T-SVC-018 and T-SVC-027 still cite
+  finding IDs from the old draft; their lists need updating to the new IDs.
+  - **Flagged, not resolved:** §7 lists Spec gaps with no OP number yet, plus
+  PD-2 (the Viewer on Screen 3 still sees "Declare incident"). The main gaps are
+  whether private incidents change the status non-members see, the tier values,
+  the evidence data model, and deleting a service that is in use.
+
+⏺ Module 03 is done (26 findings, 8 Major). 8 modules are still running.
+
+✻ Brewed for 2s · done 3:57 PM
+
+⏺ Agent "UX review module 03" finished · 4m 2s
+
+› Message from general-purpose
+  I rewrote /Users/sameerkhan/WorkLab/B36-Assignment/modules/10-dashboards-repor
+  ting/ux-review.md as a fresh review. It finds 21 open issues: 0 Critical, 4
+  Major, 14 Minor and 3 Suggestions. Verdict: ready for implementation once the
+  four Major findings are designed. No other file was changed.
+
+  The other two Major findings are UX-RPT-02 (the "● Live" label has no state
+  for a lost connection) and UX-RPT-04 (mobile buttons are about 33 px tall,
+  below the 44 px target).
+
+  Top 2 findings:
+  - **UX-RPT-01 (Major):** the home "Active incidents" table has no empty,
+  loading or error state. During an outage, a failed load would look like "no
+  active incidents".
+  - **UX-RPT-03 (Major):** the MTTA/MTTR values on Reports show no definition
+  and no sample size. The mockup also contradicts itself: the annotation says
+  the values come from INC-2026-0038 only, but INC-2026-0031 is Closed and
+  should count towards MTTR.
+
+  Two things need someone else to act:
+  - **Tasks:** T-RPT-012 and T-RPT-025 still list finding IDs from the earlier
+  draft. The review notes that they need remapping, but I did not edit tasks.md.
+  - **Other modules:** INC-2026-0041 is SEV3 here, but module 01 shows it
+  changed to SEV2 and module 04 shows a request for SEV1. Fixing that means
+  agreeing one sample history across those modules (UX-RPT-18).
+
+⏺ Module 10 is done (21 findings, 4 Major). 7 modules are still running.
+
+✻ Churned for 2s · done 3:57 PM
+
+⏺ Agent "UX review module 10" finished · 4m 13s
+
+› Message from general-purpose
+  I rewrote /Users/sameerkhan/WorkLab/B36-Assignment/modules/02-notifications-in
+  tegrations/ux-review.md from scratch, using the old file's structure. No other
+  file was changed. The verdict is that the design is not ready to build as
+  drawn.
+
+  Counts: 27 findings, all Open. Critical 0, Major 7, Minor 17, Suggestion 3.
+  All text colour pairs pass AA contrast. The one contrast failure is the input
+  border from the shared styles (#9AA3B0 on white, 2.55:1), so other modules are
+  affected too.
+
+  Top 2 findings:
+  - **UX-INT-01 (Major):** the bell is a plain `<span>` that can't be focused.
+  The mobile ☰ menu is an `aria-hidden` span. New notifications aren't
+  announced to screen readers.
+  - **UX-INT-02 (Major):** notification items are `<div>`s with no link, so a
+  keyboard or screen-reader user can't open one. On mobile, only the page item
+  has an "Open incident" button.
+
+  The other 5 Majors:
+  - Screen 2 tells users to "use email" while the email banner below says email
+  is failing.
+  - A new API token is shown masked, so it can't be checked or copied.
+  - "Revoke" has no confirmation.
+  - Alert sources never show the token or the full webhook URL.
+  - Screen 3 has no first-time Slack install or "not configured" state.
+
+  You need to fix one thing elsewhere: T-INT-015 and T-INT-034 in tasks.md still
+  list the old finding IDs (UX-INT-01 to 09), which no longer match this run's
+  numbering. The review says so in its header note, but tasks.md was left as is.
+
+⏺ Module 02 is done (27 findings, 7 Major). 6 modules are still running.
+
+✻ Baked for 2s · done 3:57 PM
+
+⏺ Agent "UX review module 02" finished · 4m 32s
+
+› Message from general-purpose
+  I rewrote `/Users/sameerkhan/WorkLab/B36-Assignment/modules/11-data-retention/
+  ux-review.md` from scratch in the existing format, with §1–§7. No other file
+  was changed. It has 21 findings, all Open: 1 Critical, 5 Major, 13 Minor and 2
+  Suggestions. The verdict is not ready to build as drawn.
+
+  - **UX-RET-01 (Critical, Screen 4a):** one click on Save with a shorter period
+  applies to every closed incident, and there is no confirmation. For example,
+  changing 90 to 30 days on 22 Dec 2026 moves INC-2026-0031's deletion to 24
+  Dec. Its 14-day warning time has already passed, so it is deleted with no
+  warning and cannot be restored.
+  - **UX-RET-02 (Major, banner and all warnings):** "Deletes on 22 Feb 2027
+  (IST)" gives no time and no last safe day. The deletion moment is 15:50 IST,
+  and the daily job's run time is not defined.
+
+  The other Majors:
+  - **No way to keep a copy:** the banner and warnings have no export link.
+  - **The same date is shown three ways:** module 08 draws its own banner with
+  "2027-02-22" and no zone, and module 05's export notice says "90 days after
+  closure".
+  - **Mobile controls are under 44 px:** ☰ and 🔔 are not focusable.
+  - **No screen for after deletion:** email and Slack links will reach a deleted
+  incident and nothing is designed for that.
+
+  The mockup also contradicts the shared sample data for INC-2026-0031's action
+  items.
+
+  §7 records five gaps the Spec doesn't number. Two stand out: v1 tells owners
+  to move follow-ups to an external tracker, but that feature (FR-ACT-07) is P2.
+  And for periods under 21 days the warning would fall before closure.
+
+  T-RET-012 and T-RET-026 in `tasks.md` list UX IDs from the old numbering. I
+  didn't edit `tasks.md`, so those lists need updating to the new IDs.
+⏺ Module 11 is done (21 findings). It includes the first Critical so far:
+  shortening the retention period has no confirmation, and closed incidents can
+  then be deleted without any warning. 5 modules are still running.
+
+✻ Baked for 2s · done 3:58 PM
+
+⏺ Agent "UX review module 11" finished · 4m 55s
+
+⏺ Agent "UX review module 05" finished · 4m 56s
+
+⏺ Agent "UX review module 07" finished · 4m 56s
+
+› Message from general-purpose
+  I rewrote /Users/sameerkhan/WorkLab/B36-Assignment/modules/05-timeline-documen
+  tation/ux-review.md with my own findings. I did not change any other file.
+
+  There are 26 findings, all Open: 0 Critical, 10 Major, 13 Minor and 3
+  Suggestion. The verdict is that the design is not ready for the MVP UI task
+  (T-DOC-012) until the Major findings are fixed in the design. The backend
+  tasks are not blocked.
+
+  **Top 2 findings:**
+  - **UX-DOC-01 (Major):** the "add note in 3 clicks or fewer" claim is not
+  proven. The note box sits on a Timeline tab, and no design says which tab an
+  incident opens on. If it opens on Overview, adding a note takes 4 clicks on
+  desktop and on mobile, because TC-DOC-017 counts clicking into the note box.
+  Module 04 also draws the incident page as one page with sections, not tabs, so
+  the two designs disagree.
+  - **UX-DOC-02 (Major):** no time on the timeline shows a date, only hours and
+  minutes. That breaks incidents that run past midnight. TC-DOC-033 expects
+  "2026-12-23 01:30 IST".
+
+  **One follow-up for you:** T-DOC-014 and T-DOC-025 in tasks.md still list
+  finding IDs from the earlier draft, which no longer match. They need to be
+  re-mapped to the new IDs. I left tasks.md alone because the brief limited me
+  to ux-review.md.
+
+› Message from general-purpose
+  I overwrote `/Users/sameerkhan/WorkLab/B36-Assignment/modules/07-communication
+  /ux-review.md` with a fresh review of `design.html`. It has 24 findings, all
+  Open: 0 Critical, 7 Major, 14 Minor, 3 Suggestion. The verdict is that the MVP
+  screens are not ready to build as drawn. No other file was changed.
+
+  Top 2 findings:
+  - **UX-COM-01 (Major, Screen 2):** the error state leaves the audience radio
+  unselected but says "1 field needs attention" and flags only Impact. The
+  audience, the choice with the highest consequence, has no error design.
+  - **UX-COM-02 (Major, Screen 2):** "Publish update" looks the same for both
+  audiences. Nothing at the moment of publishing shows that a stakeholder update
+  goes to subscribers, `#incidents`, `#team-payments` and the status page, and
+  it cannot be withdrawn. The fix is a button label that follows the audience
+  plus a line naming the destinations, at no extra click.
+
+  The other Majors:
+  - Remove (Slack channel) and Delete (template) work in one click with no
+  confirmation.
+  - Mobile touch targets are 25–34 px.
+  - The mobile post-update form is not drawn.
+  - The Viewer sees "Declare incident", which requirement §16 PD-2 hides.
+  - The Viewer header shows only the time of the latest update, not its text.
+
+  The finding IDs are new. `tasks.md` (T-COM-019, T-COM-033) and some
+  annotations in `design.html` still cite IDs from the earlier draft, so those
+  references need re-mapping. The review notes this.
+
+⏺ Modules 05 (26 findings, 10 Major) and 07 (24 findings, 7 Major) are done.
+  Still running: 01, 04 and 08.
+
+✻ Worked for 2s · done 3:58 PM
+
+› Message from general-purpose
+  I wrote a fresh review to /Users/sameerkhan/WorkLab/B36-Assignment/modules/08-
+  action-tracking/ux-review.md. No other file was touched. It has 25 findings,
+  all Open: 0 Critical, 6 Major, 16 Minor, 3 Suggestion. Verdict: the add flow
+  and list views can be built, but the six Majors should be fixed in the design
+  before T-ACT-013 to 016 start.
+
+  **Top 2 findings:**
+  - **UX-ACT-01 (Major):** the mobile cards on Screen 4 have no Edit button and
+  no status control. On-call staff cannot change an item's status, owner or due
+  time on a phone, and the add/edit form is never drawn at 360 px.
+  - **UX-ACT-03 (Major):** rows in "My action items" don't link anywhere. The
+  incident ID and the action title are plain text, so an owner can't open an
+  overdue item from the list. Screen 5 has the same problem.
+
+  **The candidates you listed:**
+  - **Confirmed, 6 of them:** the three identical "Edit" buttons (UX-ACT-07,
+  Major), the Viewer's enabled "Declare incident" (UX-ACT-12; also against PD-2,
+  which says hide it), the missing deletion flag in "My action items"
+  (UX-ACT-15), the error summary that doesn't link to the field (UX-ACT-10),
+  status changes only through the edit dialog (UX-ACT-04), and free-text due
+  time (UX-ACT-02).
+  - **Confirmed with more detail:** the owner dropdown (UX-ACT-11). Besides not
+  scaling to 1,000 users, it preselects the first name, which is the current
+  user.
+  - **Dropped:** "Won't Do reason error only after Save". The reason field is
+  already labelled "(required)" next to the status, and the mockup doesn't show
+  the state before Save, so the claim can't be checked.
+
+  **New findings worth knowing:**
+  - The mobile primary button is about 34 px tall and the top-bar buttons about
+  25 px, both under 44 px (UX-ACT-06, Major).
+  - Screen 6 shows the deletion banner 62 days before deletion. Module 11 only
+  shows it in the last 14 days (UX-ACT-14).
+  - Screen 6 is the page for INC-2026-0031 but lists an item that Screen 5
+  places under INC-2026-0038 (UX-ACT-16).
+  - The edit dialog has no title, description or priority fields (UX-ACT-09).
+  - Sample items and owners disagree with modules 02, 09 and 10, and the "In
+  Progress" glyph is ▶ here but ◔ in 09 and 10 (UX-ACT-22, UX-ACT-23).
+  - Text contrast passes everywhere.
+
+  UX-ACT-05 (list ordering) and UX-ACT-08 (mobile Done/Won't Do toggle) mean the
+  same things as in the design annotations, so the IDs are not strictly in
+  severity order. The task list in T-ACT-017 still uses the old finding IDs and
+  needs updating.
+
+⏺ Module 08 is done (25 findings, 6 Major). Still running: 01 and 04.
+
+✻ Baked for 2s · done 3:58 PM
+
+⏺ Agent "UX review module 08" finished · 5m 5s
+
+⏺ Agent "UX review module 01" finished · 5m 6s
+
+› Message from general-purpose
+  I rewrote /Users/sameerkhan/WorkLab/B36-Assignment/modules/01-access-administr
+  ation/ux-review.md from scratch, keeping the existing structure. It has 26
+  findings, all Open: 0 Critical, 7 Major, 16 Minor, 3 Suggestion. The verdict
+  is not ready to build until the Majors are fixed in the design. All small-text
+  contrast passes; the contrast failures are input and button borders (input
+  borders `#9AA3B0` are 2.55:1, under the 3:1 minimum).
+
+  Top 2 findings:
+  - **UX-ADM-01 (Screens 3, 4):** "Deactivate user" sits next to Save and acts
+  at once, with no confirmation. No confirmation is drawn for "Delete team"
+  either.
+  - **UX-ADM-02 (shell, Screens 2–9):** keyboard and screen-reader users cannot
+  use the mobile ☰ menu or the bell, so on a phone they can't reach the main
+  nav or "Declare incident". Modules 07–10 draw these as real buttons. This
+  module owns the shell, so it should set that convention.
+
+  The other Majors: the mobile Users list has no way to edit a user, and some
+  touch targets are smaller than the 44 px the design claims. Team members can't
+  be removed by keyboard. Signing in from a link doesn't return the user to the
+  page they asked for. A deactivated user is told to ask for reactivation, but
+  there is no reactivate control. The Users list has no paging for 1,000 users.
+
+  The review also flags mismatched data across screens: Jordan's role change in
+  the audit log versus every other screen, a stale SEV3 example, and
+  INC-2026-0041's severity. The IDs listed in T-ADM-023 and T-ADM-033 in
+  tasks.md point to the old draft's numbering and need updating; I didn't touch
+  tasks.md or any other file.
+
+⏺ Module 01 is done (26 findings, 7 Major). Only 04 is still running.
+
+✻ Churned for 1s · done 3:58 PM
+
+› Message from general-purpose
+  I rewrote /Users/sameerkhan/WorkLab/B36-Assignment/modules/04-incident-managem
+  ent/ux-review.md from scratch, keeping the existing structure. It has 29
+  findings, all Open: 0 Critical, 8 Major, 18 Minor, 3 Suggestion. All text in
+  the design passes WCAG AA contrast. No other file was changed.
+
+  **Top 2 findings:**
+  - **UX-INC-01 (Major, declare form):** affected services are optional, and
+  nothing warns that leaving them empty means no one is paged. Adding one
+  service takes declare from 3 clicks to 5, over the NFR-08 limit of 3. The
+  paging hint is also wrong for SEV3 (business hours only) and SEV4 (no page).
+  - **UX-INC-02 (Major, declare form):** SEV1 is drawn as pre-selected, and the
+  options don't say what each level triggers (paging, update cadence,
+  postmortem). The declarer can't change severity afterwards, so a wrong pick
+  under stress is costly.
+
+  The other Majors:
+  - 03: "Cancelled" is final but has no warning, and sits next to a "Cancel"
+  button.
+  - 04: no loading, failure or success states for declare, status change and
+  edit.
+  - 05: mobile touch targets are 27–42 px, although the annotation claims 44 px.
+  - 06: the mobile declare and status flows are not drawn.
+  - 07: the mobile header drops the latest stakeholder update and the
+  delivery-failure banner.
+  - 08: the reopen-from-Resolved dialog is not drawn.
+
+  **Needs your action:** tasks.md tasks T-INC-021 and T-INC-036 still cite the
+  old finding IDs. I didn't edit tasks.md, so it needs updating. The review ends
+  §5 with the new phase mapping: MVP covers UX-INC-01–16, 21, 22 and 25–28; v1
+  covers UX-INC-17–20, 23, 24 and 29.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Agent "UX review module 04" finished · 5m 17s
+
+⏺ I ran a fresh review on all 11 modules, since every one now has a design.html,
+  and rewrote each ux-review.md from scratch. Nothing was skipped. I checked
+  each file: all have the seven standard sections, and every finding is marked
+  Open. No other files were changed.
+
+  ┌───────────────────────┬──────────┬──────────┬───────┬───────┬────────────┐
+  │        Module         │ Findings │ Critical │ Major │ Minor │ Suggestion │
+  ├───────────────────────┼──────────┼──────────┼───────┼───────┼────────────┤
+  │ 01 Access & Admin     │ 26       │ 0        │ 7     │ 16    │ 3          │
+  ├───────────────────────┼──────────┼──────────┼───────┼───────┼────────────┤
+  │ 02 Notifications &    │ 27       │ 0        │ 7     │ 17    │ 3          │
+  │ Integrations          │          │          │       │       │            │
+  ├───────────────────────┼──────────┼──────────┼───────┼───────┼────────────┤
+  │ 03 Service Catalog    │ 26       │ 0        │ 8     │ 14    │ 4          │
+  ├───────────────────────┼──────────┼──────────┼───────┼───────┼────────────┤
+  │ 04 Incident           │ 29       │ 0        │ 8     │ 18    │ 3          │
+  │ Management            │          │          │       │       │            │
+  ├───────────────────────┼──────────┼──────────┼───────┼───────┼────────────┤
+  │ 05 Timeline & Docs    │ 26       │ 0        │ 10    │ 13    │ 3          │
+  ├───────────────────────┼──────────┼──────────┼───────┼───────┼────────────┤
+  │ 06 People & On-call   │ 27       │ 0        │ 6     │ 18    │ 3          │
+  ├───────────────────────┼──────────┼──────────┼───────┼───────┼────────────┤
+  │ 07 Communication      │ 24       │ 0        │ 7     │ 14    │ 3          │
+  ├───────────────────────┼──────────┼──────────┼───────┼───────┼────────────┤
+  │ 08 Action Tracking    │ 25       │ 0        │ 6     │ 16    │ 3          │
+  ├───────────────────────┼──────────┼──────────┼───────┼───────┼────────────┤
+  │ 09 Postmortem         │ 23       │ 0        │ 7     │ 13    │ 3          │
+  ├───────────────────────┼──────────┼──────────┼───────┼───────┼────────────┤
+  │ 10 Dashboards &       │ 21       │ 0        │ 4     │ 14    │ 3          │
+  │ Reporting             │          │          │       │       │            │
+  ├───────────────────────┼──────────┼──────────┼───────┼───────┼────────────┤
+  │ 11 Data Retention     │ 21       │ 1        │ 5     │ 13    │ 2          │
+  ├───────────────────────┼──────────┼──────────┼───────┼───────┼────────────┤
+  │ Total                 │ 275      │ 1        │ 75    │ 166   │ 33         │
+  └───────────────────────┴──────────┴──────────┴───────┴───────┴────────────┘
+
+  Verdict: for most modules, the reviews say the UI tasks should wait until the
+  Major findings are fixed in the designs. Backend work isn't blocked.
+
+  The one Critical (11): shortening the retention period, say from 90 to 30
+  days, takes effect on Save with no confirmation. For an incident like
+  INC-2026-0031 the 14-day warning date would already be past, so it would be
+  deleted with no warning and no way to restore it.
+
+  Problems that repeat across modules:
+  - Destructive actions act in one click with no confirmation. This covers
+    deactivating a user, deleting a team, removing a service from an incident,
+    cancelling an incident, publishing a postmortem, revoking a token, and
+    deleting a template or a Slack channel.
+  - Mobile touch targets are 25–42 px, below 44 px. Several annotations claim 44
+    px. The ☰ menu and the bell can't be reached by keyboard or screen reader.
+    Module 01 owns the shared page frame, so the fix belongs there first.
+  - Input borders are too faint. The shared input border colour has 2.55:1
+    contrast, under the 3:1 minimum. All text passes AA.
+  - Key states aren't drawn. These include empty, loading, error and
+    lost-connection states for "Live" views, and several mobile flows (declare,
+    post update, edit action).
+  - The sample data doesn't match between modules. INC-2026-0041's severity
+    differs between 01, 04 and 10. Viewers see "Declare incident" in 03, 07 and
+    08, although requirement §16 PD-2 says it is hidden from them. The same
+    things carry different names and icons in different modules ("Subscribe" vs
+    "Follow", the In Progress glyph).
+
+  Decision for you:
+  - tasks.md is out of date in every module. The tasks that list the UX findings
+    to fix (for example T-ADM-023/033 and T-INC-021/036) still use the old
+    finding numbers, which now point to different findings. Module 07's
+    design.html annotations do the same. I left all of these alone because you
+    asked only for the reviews. Re-pointing them is mechanical, and I can do it
+    next.
+  - Another session was writing docs here. It touched tasks.md and Plan.md in
+    these modules up to 15:50. It has since stopped and hasn't touched the new
+    reviews. If it runs again, it could overwrite them or put tasks.md back to
+    the old numbers.
+
+  Do you want me to update the finding IDs in all 11 tasks.md files and in
+  module 07's design.html to match the new reviews?
+
+✻ Worked for 7m 34s · done 3:58 PM
+
+※ recap: All 11 modules now have a fresh UX review in ux-review.md, with 275 open findings, one of them Critical in module 11. Next, I can update the old finding IDs in each tasks.md to match, if you say so. (turn off recaps in /config)
+
+❯ mark them in review files, we will revisit them later.                        
+
+  Searched for 2 patterns, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Bash(grep -l '^## 8' modules/*/ux-review.md; cat >
+      /private/tmp/claude-501/s/242887996415/scratchpad/mark.py <<'EOF'
+      import re,sys,os…)
+  ⎿  modules/01-access-administration 3
+     modules/02-notifications-integrations 3
+     modules/03-service-catalog 2
+     … +20 lines (ctrl+o to expand)
+  ⎿  Updated modules/01-access-administration/ux-review.md +10
+      152  | Gap: "Business hours" paging rule | Screen 5 does not say wh
+           ose business hours (team, rota or user time zone). | Raise wit
+           h the Spec owner; add a hint on Screen 5 once decided. |
+      153  | Gap: session length on mobile | How long an on-call engineer
+            stays signed in on a phone is not specified; it decides how o
+           ften the sign-in step (Screen 9) is hit. | Raise with the Spec
+            owner. |
+      154  | PD-3 audit writes are P1 | Screens 3 and 5 mark changes "Aud
+           ited P1". In MVP these changes leave no audit trail. | No UI c
+           hange; MVP screens must not claim changes are audited. |
+      155 +                                                              
+      156 +## 8. Stale references to revisit                             
+      157 +                                                              
+      158 +This review was rerun from scratch on 2026-12-22, and the find
+          +ing IDs were renumbered. The references below were written aga
+          +inst the earlier draft. They no longer point to the right find
+          +ings. They have not been changed: revisit them before the UI t
+          +asks start.                                                   
+      159 +                                                              
+      160 +| Where | Cites (old numbering) | Action |                    
+      161 +|---|---|---|                                                 
+      162 +| `tasks.md` T-ADM-023 | UX-ADM-02, UX-ADM-05) and resolve the
+          + Open ones (UX-ADM-01, UX-ADM-03, UX-ADM-04, UX-ADM-08 | Re-ma
+          +p to the IDs in §5 of this review, by phase. |                
+      163 +| `tasks.md` T-ADM-033 | UX-ADM-06, UX-ADM-07 | Re-map to the 
+          +IDs in §5 of this review, by phase. |                         
+      164 +| `Plan.md` | UX-ADM-08 | Check each reference against §5 of t
+          +his review; update or remove it. |                            
+  ⎿  Updated modules/02-notifications-integrations/ux-review.md +10
+      147  | Gap: when a channel counts as "failing" and who sees the ban
+           ner (not numbered) | Spec does not say how many failures raise
+            the banner, when it clears, or whether all users or only inci
+           dent participants see it | Raise as a Spec open point; design
+           assumes all users on the incident page |
+      148  | Gap: Slack channel target for channel notifications (not num
+           bered) | AC-02.1 lists "Slack channel" but no screen says whic
+           h channel or who picks it; per-incident channels are in 07 | C
+           onfirm with 07 before T-INT-018 |
+      149  | Gap: retention of notifications not tied to an incident (not
+            numbered) | NFR-07 names only logs and admin audit entries fo
+           r the 90-day rule; how long such in-app items stay in the list
+            is not stated | Raise as a Spec open point; no UI change now
+           |
+      150 +                                                              
+      151 +## 8. Stale references to revisit                             
+      152 +                                                              
+      153 +This review was rerun from scratch on 2026-12-22, and the find
+          +ing IDs were renumbered. The references below were written aga
+          +inst the earlier draft. They no longer point to the right find
+          +ings. They have not been changed: revisit them before the UI t
+          +asks start.                                                   
+      154 +                                                              
+      155 +| Where | Cites (old numbering) | Action |                    
+      156 +|---|---|---|                                                 
+      157 +| `tasks.md` T-INT-015 | UX-INT-01, UX-INT-02, UX-INT-03, UX-I
+          +NT-04 | Re-map to the IDs in §5 of this review, by phase. |   
+      158 +| `tasks.md` T-INT-034 | UX-INT-05, UX-INT-06, UX-INT-07, UX-I
+          +NT-08, UX-INT-09 | Re-map to the IDs in §5 of this review, by 
+          +phase. |                                                      
+      159 +| `design.html` annotations | UX-INT-03, UX-ADM-08 | Check eac
+          +h reference against §5 of this review; update or remove it. | 
+  ⎿  Updated modules/03-service-catalog/ux-review.md +9
+      149  | Gap — concurrent edits of "What we know" | No rule for two r
+           esponders editing at once (last write wins, lock, or warn). |
+           Flag as a new OP; design shows a warn-before-save pattern (UX-
+           SVC-05) as a proposal. |
+      150  | Gap — removing the last affected service | AC-02.1 says "one
+            or more", but the Spec does not say whether the last one can
+           be removed. | Flag as a new OP; draw the case once decided (UX
+           -SVC-01). |
+      151  | PD-2 (requirement.md §16) — can Viewers declare | Affects th
+           e "Declare incident" button for Viewers on Screen 3. | Follow
+           the interim handling (hidden for Viewers) (UX-SVC-15). Do not
+           resolve here. |
+      152 +                                                              
+      153 +## 8. Stale references to revisit                             
+      154 +                                                              
+      155 +This review was rerun from scratch on 2026-12-22, and the find
+          +ing IDs were renumbered. The references below were written aga
+          +inst the earlier draft. They no longer point to the right find
+          +ings. They have not been changed: revisit them before the UI t
+          +asks start.                                                   
+      156 +                                                              
+      157 +| Where | Cites (old numbering) | Action |                    
+      158 +|---|---|---|                                                 
+      159 +| `tasks.md` T-SVC-018 | UX-SVC-01, 02, 04, 05 | Re-map to the
+          + IDs in §5 of this review, by phase. |                        
+      160 +| `tasks.md` T-SVC-027 | UX-SVC-03, 06 | Re-map to the IDs in 
+          +§5 of this review, by phase. |                                
+  ⎿  Updated modules/04-incident-management/ux-review.md +9
+      177  | Gap (unnumbered) | Whether current responders of an incident
+            made private become members automatically | Not designed; aff
+           ects UX-INC-20 |
+      178  | Gap (unnumbered) | Private incident to a non-member: 403 "It
+            is private" confirms the incident exists; 404 would not | Kep
+           t as 403 per AC-09.2; flag for security review |
+      179  | Gap (unnumbered) | NFR-08 does not say where the 3 clicks st
+           art for "update"; from Home, a status change takes 4 clicks |
+           Counted from the incident page in §4; ask for a decision |
+      180 +                                                              
+      181 +## 8. Stale references to revisit                             
+      182 +                                                              
+      183 +This review was rerun from scratch on 2026-12-22, and the find
+          +ing IDs were renumbered. The references below were written aga
+          +inst the earlier draft. They no longer point to the right find
+          +ings. They have not been changed: revisit them before the UI t
+          +asks start.                                                   
+      184 +                                                              
+      185 +| Where | Cites (old numbering) | Action |                    
+      186 +|---|---|---|                                                 
+      187 +| `tasks.md` T-INC-021 | UX-INC-01, 02, 03, 05, 07 | Re-map to
+          + the IDs in §5 of this review, by phase. |                    
+      188 +| `tasks.md` T-INC-036 | UX-INC-04, 06 | Re-map to the IDs in 
+          +§5 of this review, by phase. |                                
+  ⎿  Updated modules/05-timeline-documentation/ux-review.md +10
+      157  | G-7 (not numbered) Retention day count | Screen 5 says expor
+           ts are not deleted "when this incident is deleted (90 days aft
+           er closure)". PD-4's provisional reading purges live data at d
+           ay 83, and module 11 shows the day-83 date. | Follows PD-4. Av
+           oid a day count in the export copy, or match 11. |
+      158  | G-8 (not numbered) Incident page structure and default tab |
+            Owned by 04. Decides whether "add note" meets ≤ 3 clicks (UX-
+           DOC-01). | Agree with 04 before T-DOC-012. |
+      159  | G-9 (not numbered) Order of entries with the same event time
+            | Times show minutes only. Spec does not say how entries with
+            the same event time are ordered (e.g. by recorded time). | Ra
+           ise as a Spec open point. Show seconds on focus if needed. |
+      160 +                                                              
+      161 +## 8. Stale references to revisit                             
+      162 +                                                              
+      163 +This review was rerun from scratch on 2026-12-22, and the find
+          +ing IDs were renumbered. The references below were written aga
+          +inst the earlier draft. They no longer point to the right find
+          +ings. They have not been changed: revisit them before the UI t
+          +asks start.                                                   
+      164 +                                                              
+      165 +| Where | Cites (old numbering) | Action |                    
+      166 +|---|---|---|                                                 
+      167 +| `tasks.md` T-DOC-014 | UX-DOC-04, UX-DOC-05, UX-DOC-06, UX-D
+          +OC-07, UX-DOC-09, UX-DOC-10, UX-DOC-11 | Re-map to the IDs in 
+          +§5 of this review, by phase. |                                
+      168 +| `tasks.md` T-DOC-025 | UX-DOC-07 (key-event marker) if not a
+          +lready done, UX-DOC-08 (mobile metrics and export | Re-map to 
+          +the IDs in §5 of this review, by phase. |                     
+      169 +| `design.html` annotations | UX-DOC-01 | Check each reference
+          + against §5 of this review; update or remove it. |            
+  ⎿  … +6 files changed
+     modules/06-people-oncall/ux-review.md
+     modules/07-communication/ux-review.md
+     modules/08-action-tracking/ux-review.md
+     +3 more
+
+⏺ All 11 reviews now end with a new "Stale references to revisit" section. One
+  script quirk: it clipped closing brackets from some cited text. I'm fixing
+  that.
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ Bash(sed -i '' 's/opens post form | Re-map/opens post form) | Re-map/'
+      modules/07-communication/ux-review.md && sed -i '' 's/mobile metrics and
+      export | Re-map/mobil…)
+  ⎿    11 1
+      M requirement.md
+     ?? .claude/
+     ?? Conversation/
+  ⎿  Updated modules/07-communication/ux-review.md +1 -1
+      169  | Where | Cites (old numbering) | Action |
+      170  |---|---|---|
+      171  | `tasks.md` T-COM-019 | UX-COM-03, 04, 05, 08 (after Spec own
+           er answer), 09, 10, 11 | Re-map to the IDs in §5 of this revie
+           w, by phase. |
+      172 -| `tasks.md` T-COM-033 | UX-COM-01 (overdue badge opens post f
+          -orm | Re-map to the IDs in §5 of this review, by phase. |     
+      172 +| `tasks.md` T-COM-033 | UX-COM-01 (overdue badge opens post f
+          +orm) | Re-map to the IDs in §5 of this review, by phase. |    
+      173  | `design.html` annotations | UX-COM-02, UX-COM-07, UX-COM-08,
+            UX-COM-06 | Check each reference against §5 of this review; u
+           pdate or remove it. |
+  ⎿  Updated modules/05-timeline-documentation/ux-review.md +1 -1
+      165  | Where | Cites (old numbering) | Action |
+      166  |---|---|---|
+      167  | `tasks.md` T-DOC-014 | UX-DOC-04, UX-DOC-05, UX-DOC-06, UX-D
+           OC-07, UX-DOC-09, UX-DOC-10, UX-DOC-11 | Re-map to the IDs in
+           §5 of this review, by phase. |
+      168 -| `tasks.md` T-DOC-025 | UX-DOC-07 (key-event marker) if not a
+          -lready done, UX-DOC-08 (mobile metrics and export | Re-map to 
+          -the IDs in §5 of this review, by phase. |                     
+      168 +| `tasks.md` T-DOC-025 | UX-DOC-07 (key-event marker) if not a
+          +lready done, UX-DOC-08 (mobile metrics and export) | Re-map to
+          + the IDs in §5 of this review, by phase. |                    
+      169  | `design.html` annotations | UX-DOC-01 | Check each reference
+            against §5 of this review; update or remove it. |
+
+⏺ All 11 review files now end with a section "8. Stale references to revisit".
+  It lists every place that still uses the old finding numbers. I didn't edit
+  the files those references are in.
+
+  What's listed in each review
+  - Tasks in tasks.md: for each task that applies UX findings (two per module,
+    one in module 08), the IDs it cites, copied as written. Example from module
+    06: "T-PPL-017: UX-PPL-03, 05, 06, 07, 08, 09, 10".
+  - Notes in design.html: old IDs in modules 02, 05, 07, 08 and 11. In module
+    08, UX-ACT-05 and UX-ACT-08 deliberately keep their old meaning, but they're
+    listed so you can confirm them.
+  - Plan.md: old IDs in modules 01 and 09.
+
+  Each row says what to do: either re-map the reference to the new findings by
+  phase, or check it against the new list and update or remove it.
+
+  requirement.md shows as modified in git. I didn't change it, so it was
+  probably the other session or you. You may want to look at that change before
+  you come back to these references.
+
+✻ Crunched for 55s · done 4:08 PM

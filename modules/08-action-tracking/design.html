@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Tracker — Action Tracking — Design</title>
+<style>
+:root{
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bg:#F6F7F9; --surface:#FFFFFF; --border:#DDE1E7; --text:#161A20; --muted:#555E6C;
+  --primary:#2952CC; --primary-hover:#1F3FA3; --radius:8px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --sev1-t:#8A1C12; --sev1-b:#FDE7E4; --sev1-r:#F2B8B0;
+  --sev2-t:#7A3E00; --sev2-b:#FEF0D9; --sev2-r:#F5CD8A;
+  --sev3-t:#1B4C99; --sev3-b:#E3EEFD; --sev3-r:#A9C6F2;
+  --sev4-t:#3D4654; --sev4-b:#EEF0F3; --sev4-r:#CDD2D9;
+  --chip-b:#EEF0F3; --chip-t:#3D4654;
+  --ok-t:#1E6B3A; --ok-b:#E3F4E8; --deg-t:#7A3E00; --deg-b:#FEF0D9; --po-t:#8A1C12; --po-b:#FDE7E4; --mo-t:#FFFFFF; --mo-b:#B42318;
+  --info:#E3EEFD; --warn:#FEF0D9; --err:#FDE7E4;
+  --ann-b:#FFFBE6; --ann-r:#E8D97A;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+a{color:var(--primary)}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.page-head{padding:var(--s6);background:var(--surface);border-bottom:1px solid var(--border)}
+.page-head h1{margin:0 0 var(--s1);font-size:24px}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s3);align-items:center}
+main{padding:var(--s5) var(--s6) var(--s6)}
+section.screen{margin-bottom:var(--s6)}
+section.screen>h2{font-size:18px;margin:0 0 var(--s3)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--s4);align-items:start}
+.frame{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.browserbar{display:flex;gap:var(--s2);align-items:center;padding:var(--s2) var(--s3);background:#EEF0F3;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#CDD2D9;display:block}
+.url{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px var(--s2);font-family:var(--mono)}
+.topbar{display:flex;align-items:center;gap:var(--s4);padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);background:var(--surface)}
+.brand{font-weight:700}
+nav.main{display:flex;gap:var(--s1);flex:1;flex-wrap:wrap}
+nav.main a{padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--text)}
+nav.main a[aria-current="page"]{background:#E3EAFB;color:var(--primary-hover);font-weight:600;box-shadow:inset 0 -2px 0 var(--primary)}
+.btn{display:inline-flex;align-items:center;gap:6px;font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#FFFFFF}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn.small{padding:3px 8px;font-size:12px}
+.bell{position:relative}
+.avatar{display:flex;align-items:center;gap:6px}
+.avatar b{width:26px;height:26px;border-radius:50%;background:#DDE1E7;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+.content{padding:var(--s4)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;border:1px solid;font-size:12px;font-weight:600;white-space:nowrap}
+.sev1{color:var(--sev1-t);background:var(--sev1-b);border-color:var(--sev1-r)}
+.sev2{color:var(--sev2-t);background:var(--sev2-b);border-color:var(--sev2-r)}
+.sev3{color:var(--sev3-t);background:var(--sev3-b);border-color:var(--sev3-r)}
+.sev4{color:var(--sev4-t);background:var(--sev4-b);border-color:var(--sev4-r)}
+.chip{display:inline-flex;gap:4px;align-items:center;padding:1px 8px;border-radius:999px;background:var(--chip-b);color:var(--chip-t);font-size:12px;font-weight:600;white-space:nowrap}
+.overdue{display:inline-flex;gap:4px;align-items:center;padding:1px 8px;border-radius:999px;background:var(--sev1-b);color:var(--sev1-t);font-size:12px;font-weight:700}
+.svc{display:inline-flex;gap:4px;align-items:center;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.op{color:var(--ok-t);background:var(--ok-b)}.dg{color:var(--deg-t);background:var(--deg-b)}.po{color:var(--po-t);background:var(--po-b)}.mo{color:var(--mo-t);background:var(--mo-b)}
+.aud{display:inline-flex;gap:4px;padding:1px 8px;border-radius:4px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface)}
+.banner{display:flex;gap:var(--s2);align-items:flex-start;padding:var(--s2) var(--s3);border-radius:6px;margin-bottom:var(--s3)}
+.banner.info{background:var(--info)}.banner.warn{background:var(--warn)}.banner.err{background:var(--err)}
+.card{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);background:var(--surface);margin-bottom:var(--s3)}
+.card h3{margin:0 0 var(--s2);font-size:15px}
+.row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.inc-head{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);margin-bottom:var(--s3)}
+.inc-head h3{margin:0;font-size:18px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px var(--s3);font-size:13px;margin-top:var(--s2)}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.latest{background:#F9FAFB;border-left:3px solid var(--primary);padding:var(--s2) var(--s3);margin-top:var(--s2);font-size:13px}
+.feed .item{border-top:1px solid var(--border);padding:var(--s2) 0}
+.feed .item:first-child{border-top:0}
+.feed .meta{font-size:12px;color:var(--muted)}
+label{display:block;font-weight:600;margin:var(--s3) 0 var(--s1)}
+.hint{font-size:12px;color:var(--muted);margin-top:2px}
+input[type=text],textarea,select{width:100%;font:inherit;padding:6px 8px;border:1px solid #8A93A1;border-radius:6px;background:var(--surface);color:var(--text)}
+textarea{min-height:56px}
+.invalid{border:2px solid #B42318!important}
+.err-text{color:#8A1C12;font-size:12px;font-weight:600;margin-top:2px}
+fieldset{border:1px solid var(--border);border-radius:6px;padding:var(--s2) var(--s3);margin:var(--s3) 0 0}
+legend{font-weight:600;padding:0 4px}
+.radio{display:flex;gap:var(--s2);align-items:center;font-weight:400;margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:0 5px;border-radius:4px;background:#3D4654;color:#FFFFFF;vertical-align:middle;margin-left:4px}
+.ann{background:var(--ann-b);border:1px solid var(--ann-r);border-radius:var(--radius);padding:var(--s3);font-size:12px}
+.ann h3{margin:0 0 var(--s2);font-size:13px}
+.ann ul{margin:0;padding-left:18px}.ann li{margin-bottom:4px}
+.ann code,.ann .mono{font-family:var(--mono);font-size:11px}
+.mobile{width:360px;margin:0 auto}
+.mobile .topbar{gap:var(--s2);padding:var(--s2)}
+.empty{text-align:center;padding:var(--s5);color:var(--muted);border:1px dashed var(--border);border-radius:var(--radius)}
+.sticky{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border);padding:var(--s2);display:flex;gap:var(--s2)}
+.sticky .btn{flex:1;justify-content:center}
+.thread .c{display:flex;gap:var(--s2);padding:var(--s2) 0;border-top:1px solid var(--border)}
+.mention{background:#E3EAFB;color:var(--primary-hover);border-radius:4px;padding:0 3px;font-weight:600}
+.denied{border:1px solid #F2B8B0;background:var(--err);border-radius:var(--radius);padding:var(--s4)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}}
+</style>
+<style>
+.ast{display:inline-flex;gap:4px;align-items:center;padding:1px 8px;border-radius:999px;background:var(--chip-b);color:var(--chip-t);font-size:12px;font-weight:600;white-space:nowrap;border:1px solid var(--sev4-r)}
+.typ{display:inline-flex;gap:4px;padding:1px 8px;border-radius:4px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);white-space:nowrap}
+tr.done td{color:var(--muted)}
+.del{display:inline-flex;gap:4px;padding:1px 8px;border-radius:999px;background:var(--warn);color:var(--sev2-t);font-size:12px;font-weight:700}
+.group-h{background:#F6F7F9;font-weight:700}
+</style>
+</head>
+<body>
+<header class="page-head">
+  <h1>Action Tracking <span class="muted" style="font-weight:400">(module 08-action-tracking)</span></h1>
+  <div class="muted">Design v1.0 — 2026-12-22 · Static mockup, no behaviour · Viewer time zone IST (UTC+5:30) · "Now" = 15:35 IST (10:05 UTC)</div>
+  <div class="legend" aria-label="Legend">
+    <span class="badge sev1">◆ SEV1</span><span class="badge sev2">▲ SEV2</span><span class="badge sev3">● SEV3</span><span class="badge sev4">○ SEV4</span>
+    <span class="ast">○ Open</span><span class="ast">▶ In Progress</span><span class="ast">⛔ Blocked</span><span class="ast">✓ Done</span><span class="ast">⊘ Won't Do</span>
+    <span class="typ">🛠 Mitigation</span><span class="typ">↻ Follow-up</span>
+    <span class="overdue">⏰ Overdue</span><span class="del">🗑 Deletes 2027-02-22</span>
+    <span>Phase markers: <span class="tag">P1</span> v1 <span class="tag">P2</span> Later (untagged = P0 / MVP)</span>
+    <span class="ann" style="padding:2px 8px">Yellow panels = annotations (FR/AC IDs)</span>
+  </div>
+</header>
+<main>
+
+<!-- ============ SCREEN 1 ============ -->
+<section class="screen" aria-labelledby="s1">
+<h2 id="s1">Screen 1 — Incident page: Action items panel (IC, desktop)</h2>
+<div class="layout">
+<div class="frame">
+  <div class="browserbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.internal/incidents/INC-2026-0042</span></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="main" aria-label="Main"><a href="#">Home</a><a href="#" aria-current="page">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+    <button class="btn primary">＋ Declare incident</button>
+    <button class="btn" aria-label="Notifications, 2 unread">🔔 2</button>
+    <span class="avatar"><b>AC</b>Alex Chen</span>
+  </div>
+  <div class="content">
+    <div class="inc-head">
+      <div class="row"><span class="mono muted">INC-2026-0042</span><h3>Card payments failing at checkout</h3></div>
+      <div class="row" style="margin-top:8px"><span class="badge sev1">◆ SEV1</span><span class="chip">🎯 Identified</span><span>IC: Alex Chen (you)</span></div>
+    </div>
+    <div class="card">
+      <div class="row between"><h3>Action items <span class="muted" style="font-weight:400">· 2 open · 1 done</span></h3><button class="btn primary">＋ Add action</button></div>
+      <table>
+        <thead><tr><th scope="col">Action</th><th scope="col">Type</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col">Due</th><th scope="col"><span class="sr">Edit</span></th></tr></thead>
+        <tbody>
+          <tr><td>Fail over card processing to secondary provider</td><td><span class="typ">🛠 Mitigation</span></td><td>Alex Chen</td><td><span class="ast">○ Open</span></td><td><span class="mono">15:30 IST</span><br><span class="overdue">⏰ Overdue</span></td><td><button class="btn small">Edit</button></td></tr>
+          <tr><td>Roll back payments-gateway config to v41</td><td><span class="typ">🛠 Mitigation</span></td><td>Mei Tanaka</td><td><span class="ast">▶ In Progress</span></td><td><span class="mono">16:00 IST</span></td><td><button class="btn small">Edit</button></td></tr>
+          <tr class="group-h"><td colspan="6">Done and Won't Do (1)</td></tr>
+          <tr class="done"><td>Draft support macro for failed payments</td><td><span class="typ">🛠 Mitigation</span></td><td>Sam Ortiz</td><td><span class="ast">✓ Done</span></td><td>—</td><td><button class="btn small">Edit</button></td></tr>
+        </tbody>
+      </table>
+      <div class="hint">Changes here appear on the incident timeline and update live for everyone viewing.</div>
+    </div>
+    <div class="card"><h3>Timeline (excerpt)</h3>
+      <div class="feed">
+        <div class="item"><span class="mono">15:33 IST</span> · Sam Ortiz changed "Draft support macro…" status: In Progress → Done</div>
+        <div class="item"><span class="mono">15:12 IST</span> · Alex Chen created action "Fail over card processing…" · owner Alex Chen · due <span class="mono">15:30 IST</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 1">
+  <h3>Annotations</h3>
+  <ul>
+    <li>"＋ Add action" on the incident page = click 1 of ≤ 3 — <code>AC-01.3</code>, NFR-08</li>
+    <li>List with owner, type, status, due — US-4, <code>AC-01.1</code>, <code>AC-02.1</code>, <code>AC-03.1</code></li>
+    <li>Open items first; Done / Won't Do grouped below — <code>BR-1</code></li>
+    <li>"⏰ Overdue" text + glyph — <code>AC-05.2</code> <span class="tag">P1</span> (notification), NFR-09</li>
+    <li>Due times in viewer zone with zone — <code>BR-3</code></li>
+    <li>Live updates within 2 s — <code>AC-01.4</code>, NFR-03</li>
+    <li>Timeline entries for create and status change (rendered by <code>05</code>) — <code>AC-04.1</code></li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 2 ============ -->
+<section class="screen" aria-labelledby="s2">
+<h2 id="s2">Screen 2 — Add / edit action item (with validation error)</h2>
+<div class="layout">
+<div class="frame">
+  <div class="browserbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.internal/incidents/INC-2026-0042 — Add action</span></div>
+  <div class="content">
+    <div class="grid2">
+      <div class="card" role="dialog" aria-labelledby="add-t">
+        <h3 id="add-t">Add action · <span class="mono">INC-2026-0042</span></h3>
+        <fieldset><legend>Type (required)</legend>
+          <label class="radio"><input type="radio" name="t" checked> 🛠 Mitigation — during the incident</label>
+          <label class="radio"><input type="radio" name="t"> ↻ Follow-up — after the incident</label>
+        </fieldset>
+        <label for="a-title">Title (required)</label>
+        <input type="text" id="a-title" value="Fail over card processing to secondary provider">
+        <label for="a-desc">Description</label>
+        <textarea id="a-desc">Switch acquirer routing to the secondary provider.</textarea>
+        <label for="a-owner">Owner</label>
+        <select id="a-owner"><option>Alex Chen</option><option>Mei Tanaka</option><option>Ravi Kumar</option><option>Sam Ortiz</option><option>Priya Nair</option></select>
+        <label for="a-due">Due time</label>
+        <input type="text" id="a-due" value="2026-12-22 15:30 IST" aria-describedby="h-due">
+        <div class="hint" id="h-due">= <span class="mono">10:00 UTC</span>. Whether due time is mandatory: open point OP-6.</div>
+        <label for="a-pri">Priority</label>
+        <select id="a-pri" aria-describedby="h-pri"><option>— values pending —</option></select>
+        <div class="hint" id="h-pri">Allowed values not yet defined (OP-1).</div>
+        <div class="hint" style="margin-top:8px">New items start as <span class="ast">○ Open</span>.</div>
+        <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn">Cancel</button><button class="btn primary">Create</button></div>
+      </div>
+      <div class="card" role="dialog" aria-labelledby="ed-t">
+        <h3 id="ed-t">Edit action · Upgrade replica instance class</h3>
+        <div class="banner err" role="alert"><span aria-hidden="true">✕</span><div><strong>1 field needs attention.</strong> Give a reason for Won't Do.</div></div>
+        <label for="e-status">Status</label>
+        <select id="e-status"><option>⊘ Won't Do</option><option>○ Open</option><option>▶ In Progress</option><option>⛔ Blocked</option><option>✓ Done</option></select>
+        <label for="e-reason">Reason for Won't Do (required)</label>
+        <textarea id="e-reason" class="invalid" aria-invalid="true" aria-describedby="e-reason-err"></textarea>
+        <div class="err-text" id="e-reason-err">✕ Enter a reason.</div>
+        <label for="e-owner">Owner</label>
+        <select id="e-owner"><option>Ravi Kumar</option></select>
+        <label for="e-due">Due time</label>
+        <input type="text" id="e-due" value="2026-12-29 17:30 IST">
+        <div class="hint">= <span class="mono">12:00 UTC</span></div>
+        <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn">Cancel</button><button class="btn primary">Save</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 2">
+  <h3>Annotations</h3>
+  <ul>
+    <li>Fields: title, description, owner, due time, priority — <code>AC-01.1</code></li>
+    <li>Item is created inside this incident only — <code>AC-01.2</code></li>
+    <li>Type Mitigation / Follow-up — <code>AC-02.1</code></li>
+    <li>Starts Open — <code>AC-03.2</code>; five statuses — <code>AC-03.1</code></li>
+    <li>Won't Do requires a reason; inline + summary error — <code>AC-03.3</code></li>
+    <li>"Create" = click 2 (Add action → Create) — <code>AC-01.3</code></li>
+    <li>Priority values — Blocked by OP-1; due-time mandatory — Blocked by OP-6</li>
+    <li>Owner list: Admins and Responders; Viewers as owners — Blocked by OP-3</li>
+    <li>Owner is notified on save — <code>AC-05.1</code> <span class="tag">P1</span></li>
+    <li>Every saved change → timeline — <code>AC-04.1</code></li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 3 ============ -->
+<section class="screen" aria-labelledby="s3">
+<h2 id="s3">Screen 3 — My action items (Mei Tanaka)</h2>
+<div class="layout">
+<div class="frame">
+  <div class="browserbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.internal/my-actions</span></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="main" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#" aria-current="page">My actions</a><a href="#">Reports</a></nav>
+    <button class="btn primary">＋ Declare incident</button>
+    <button class="btn" aria-label="Notifications, 1 unread">🔔 1</button>
+    <span class="avatar"><b>MT</b>Mei Tanaka</span>
+  </div>
+  <div class="content">
+    <div class="row between"><h3 style="margin:0">My action items</h3><span class="muted" style="font-size:12px">Across all incidents · 3 items · 1 overdue</span></div>
+    <table style="margin-top:12px">
+      <thead><tr><th scope="col">Incident</th><th scope="col">Action</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Due</th></tr></thead>
+      <tbody>
+        <tr><td><span class="mono">INC-2026-0031</span><br><span class="muted" style="font-size:12px">Orders DB replica lag · ■ Closed</span></td><td>Tune Orders DB replica lag alert threshold</td><td><span class="typ">↻ Follow-up</span></td><td><span class="ast">⛔ Blocked</span></td><td><span class="mono">2026-12-15</span><br><span class="overdue">⏰ Overdue</span></td></tr>
+        <tr><td><span class="mono">INC-2026-0042</span><br><span class="muted" style="font-size:12px">Card payments failing · <span class="badge sev1">◆ SEV1</span></span></td><td>Roll back payments-gateway config to v41</td><td><span class="typ">🛠 Mitigation</span></td><td><span class="ast">▶ In Progress</span></td><td><span class="mono">16:00 IST</span> today</td></tr>
+        <tr><td><span class="mono">INC-2026-0038</span><br><span class="muted" style="font-size:12px">Login errors for SSO users · ✓ Resolved</span></td><td>Review SSO session timeout for payments console <span class="muted" style="font-size:12px">(from postmortem)</span></td><td><span class="typ">↻ Follow-up</span></td><td><span class="ast">○ Open</span></td><td><span class="mono">2027-01-05</span></td></tr>
+      </tbody>
+    </table>
+    <div class="empty" style="margin-top:16px">Empty state: "You have no action items. Items assigned to you in any incident or postmortem will appear here."</div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 3">
+  <h3>Annotations</h3>
+  <ul>
+    <li>All items owned by the user across incidents with incident, type, status, due — <code>AC-06.1</code></li>
+    <li>Postmortem follow-up appears for its owner — <code>AC-06.2</code> (US-5)</li>
+    <li>Overdue marked with text "⏰ Overdue" + glyph — <code>AC-06.3</code>, NFR-09</li>
+    <li>Overdue first, then by due time (ordering is a design choice; see UX-ACT-05)</li>
+    <li>Dates/times in the user's zone — <code>BR-3</code></li>
+    <li>Available to every role — §3</li>
+    <li>Private-incident items appear only for permitted users — <code>BR-2</code> <span class="tag">P1</span></li>
+    <li>Empty state — <code>AC-06.1</code></li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 4 ============ -->
+<section class="screen" aria-labelledby="s4">
+<h2 id="s4">Screen 4 — Mobile (360 px): incident action items for on-call</h2>
+<div class="layout">
+<div class="frame mobile">
+  <div class="browserbar"><span class="url">tracker.internal/…/0042</span></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span><span style="flex:1"></span>
+    <button class="btn primary small">＋ Declare</button>
+    <button class="btn small" aria-label="Notifications, 2 unread">🔔 2</button>
+    <button class="btn small" aria-label="Open menu: Home, Incidents, Status, On-call, Services, My actions, Reports">☰ Menu</button>
+  </div>
+  <div class="content" style="padding:12px">
+    <div class="mono muted" style="font-size:12px">INC-2026-0042 · Incidents</div>
+    <div style="font-weight:700;font-size:16px">Card payments failing at checkout</div>
+    <div class="row" style="margin:6px 0"><span class="badge sev1">◆ SEV1</span><span class="chip">🎯 Identified</span></div>
+    <h3 style="font-size:15px;margin:12px 0 4px">Action items · 2 open</h3>
+    <div class="card" style="padding:8px">
+      <div style="font-weight:600">Fail over card processing to secondary provider</div>
+      <div class="row" style="margin-top:4px"><span class="typ">🛠 Mitigation</span><span class="ast">○ Open</span><span class="overdue">⏰ Overdue</span></div>
+      <div style="font-size:13px;margin-top:4px">Alex Chen · due <span class="mono">15:30 IST</span></div>
+    </div>
+    <div class="card" style="padding:8px">
+      <div style="font-weight:600">Roll back payments-gateway config to v41</div>
+      <div class="row" style="margin-top:4px"><span class="typ">🛠 Mitigation</span><span class="ast">▶ In Progress</span></div>
+      <div style="font-size:13px;margin-top:4px">Mei Tanaka · due <span class="mono">16:00 IST</span></div>
+    </div>
+    <button class="btn" style="width:100%;min-height:44px;justify-content:space-between" aria-expanded="false">Done and Won't Do (1) <span aria-hidden="true">›</span></button>
+  </div>
+  <div class="sticky"><button class="btn primary">＋ Add action</button></div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 4">
+  <h3>Annotations</h3>
+  <ul>
+    <li>Works at 360 px; nav in a labelled menu — NFR-08</li>
+    <li>Sticky "＋ Add action" → form → Create = 2 clicks — <code>AC-01.3</code></li>
+    <li>Cards show owner, type, status, due — US-4, <code>AC-01.1</code></li>
+    <li>Overdue text + glyph — NFR-09, <code>AC-05.2</code> <span class="tag">P1</span></li>
+    <li>Live updates — <code>AC-01.4</code></li>
+    <li>Done / Won't Do collapsed behind a 44 px button (UX-ACT-08) — <code>BR-1</code></li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 5 ============ -->
+<section class="screen" aria-labelledby="s5">
+<h2 id="s5">Screen 5 — Open follow-up report <span class="tag">P1</span></h2>
+<div class="layout">
+<div class="frame">
+  <div class="browserbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.internal/reports/open-follow-ups</span></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="main" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#" aria-current="page">Reports</a><a href="#">Admin</a></nav>
+    <button class="btn primary">＋ Declare incident</button>
+    <button class="btn" aria-label="Notifications">🔔</button>
+    <span class="avatar"><b>PN</b>Priya Nair</span>
+  </div>
+  <div class="content">
+    <div class="row between"><h3 style="margin:0">Open follow-up items</h3>
+      <fieldset style="margin:0;padding:2px 8px"><legend class="sr">Group by</legend>
+        <label class="radio" style="display:inline-flex"><input type="radio" name="g" checked> By age</label>
+        <label class="radio" style="display:inline-flex"><input type="radio" name="g" disabled> By team (pending OP-4)</label>
+      </fieldset></div>
+    <div class="banner info" style="margin-top:8px"><span aria-hidden="true">ℹ</span><div>Open = Open, In Progress or Blocked. Covers retained incidents only (open incidents and incidents closed in the last 90 days).</div></div>
+    <div class="banner warn"><span aria-hidden="true">⚠</span><div>Grouping by team is not available yet: the Spec has not decided whether "team" means the owner's team or the affected service's team (OP-4).</div></div>
+    <table>
+      <thead><tr><th scope="col">Age (days)</th><th scope="col">Action</th><th scope="col">Incident</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col">Due</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">21</td><td>Tune Orders DB replica lag alert threshold</td><td class="mono">INC-2026-0031</td><td>Mei Tanaka</td><td><span class="ast">⛔ Blocked</span></td><td><span class="mono">2026-12-15</span> <span class="overdue">⏰ Overdue</span></td></tr>
+        <tr><td class="mono">3</td><td>Add alert on SSO token error rate</td><td class="mono">INC-2026-0038</td><td>Ravi Kumar</td><td><span class="ast">○ Open</span></td><td class="mono">2027-01-08</td></tr>
+        <tr><td class="mono">3</td><td>Review SSO session timeout for payments console</td><td class="mono">INC-2026-0038</td><td>Mei Tanaka</td><td><span class="ast">○ Open</span></td><td class="mono">2027-01-05</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 5">
+  <h3>Annotations</h3>
+  <ul>
+    <li>Open follow-ups grouped by age — <code>AC-08.1</code> <span class="tag">P1</span>; age shown per item (buckets not defined in Spec)</li>
+    <li>By team — Blocked by OP-4 (control disabled with reason)</li>
+    <li>"Open" definition — <code>BR-1</code></li>
+    <li>Retained incidents only; private only for permitted users — <code>AC-08.2</code></li>
+    <li>Viewer access — Blocked by OP-5</li>
+    <li>Admin nav shown: Priya is Admin</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 6 ============ -->
+<section class="screen" aria-labelledby="s6">
+<h2 id="s6">Screen 6 — Follow-up item: export to Jira and deletion flag <span class="tag">P2</span></h2>
+<div class="layout">
+<div class="frame">
+  <div class="browserbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.internal/incidents/INC-2026-0031/actions</span></div>
+  <div class="content">
+    <div class="banner warn" role="status"><span aria-hidden="true">🗑</span><div><strong>INC-2026-0031 and its action items will be permanently deleted on 2027-02-22.</strong> Open follow-ups must be moved to an external tracker to keep them.</div></div>
+    <div class="card">
+      <div class="row between"><h3>Tune Orders DB replica lag alert threshold</h3><span class="del">🗑 Deletes 2027-02-22</span></div>
+      <div class="row"><span class="typ">↻ Follow-up</span><span class="ast">⛔ Blocked</span><span class="overdue">⏰ Overdue</span><span>Owner: Mei Tanaka</span><span>Due <span class="mono">2026-12-15</span></span></div>
+      <div class="row" style="margin-top:12px"><button class="btn primary">↗ Export to Jira</button><span class="muted" style="font-size:12px">Creates a Jira issue that links back here.</span></div>
+    </div>
+    <div class="card">
+      <div class="row between"><h3>Add alert on SSO token error rate</h3></div>
+      <div class="row"><span class="typ">↻ Follow-up</span><span class="ast">○ Open</span><span>Owner: Ravi Kumar</span></div>
+      <div style="margin-top:8px">External link: <a href="#" class="mono">OPS-1287</a> <span class="muted" style="font-size:12px">(exported; issue links back to this item)</span></div>
+    </div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 6">
+  <h3>Annotations</h3>
+  <ul>
+    <li>Export/sync a Follow-up to Jira; external link stored and shown — <code>AC-07.1</code> <span class="tag">P2</span></li>
+    <li>Mitigation items have no export button — FR-ACT-07</li>
+    <li>Open items flagged as the incident nears deletion — <code>AC-07.2</code>; banner text and date come from <code>11</code> (FR-ADM-07)</li>
+    <li>Viewers: no export (403) — §3</li>
+    <li>Deleted with the incident — <code>BR-2</code></li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 7 ============ -->
+<section class="screen" aria-labelledby="s7">
+<h2 id="s7">Screen 7 — Viewer read-only and 403 states</h2>
+<div class="layout">
+<div class="frame">
+  <div class="browserbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.internal/incidents/INC-2026-0042 (Viewer)</span></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="main" aria-label="Main"><a href="#">Home</a><a href="#" aria-current="page">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+    <button class="btn primary">＋ Declare incident</button>
+    <button class="btn" aria-label="Notifications">🔔</button>
+    <span class="avatar"><b>JL</b>Jordan Lee</span>
+  </div>
+  <div class="content">
+    <div class="card">
+      <h3>Action items <span class="muted" style="font-weight:400">· 2 open · read-only</span></h3>
+      <table>
+        <thead><tr><th scope="col">Action</th><th scope="col">Type</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col">Due</th></tr></thead>
+        <tbody>
+          <tr><td>Fail over card processing to secondary provider</td><td><span class="typ">🛠 Mitigation</span></td><td>Alex Chen</td><td><span class="ast">○ Open</span></td><td><span class="mono">15:30 IST</span> <span class="overdue">⏰ Overdue</span></td></tr>
+          <tr><td>Roll back payments-gateway config to v41</td><td><span class="typ">🛠 Mitigation</span></td><td>Mei Tanaka</td><td><span class="ast">▶ In Progress</span></td><td><span class="mono">16:00 IST</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid2">
+      <div class="empty">Empty state (new incident, Responder): "No action items yet. Add the first one so everyone knows who is doing what." <br><button class="btn primary" style="margin-top:8px">＋ Add action</button></div>
+      <div class="denied" role="alert"><strong>✕ 403 — You can't change action items.</strong> Your role is Viewer. You can still see items and your own "My actions". <a href="#">Back to incident</a></div>
+    </div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 7">
+  <h3>Annotations</h3>
+  <ul>
+    <li>Viewer sees items of non-private incidents, no Add/Edit — §3</li>
+    <li>Server returns 403 on create/edit/status change; message shown if reached — §3</li>
+    <li>Empty state with "Add action" for Responders — <code>AC-01.3</code></li>
+    <li>Text + glyph status — NFR-09</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="built-from" content="Spec.md@00000000, test-cases.md@00000000">
+<title>Module NN — Title — Design</title>
+<style>
+/* ── Tokens: copied from frontend/src/index.css (:root). Re-sync on every build. ── */
+:root {
+  --background: oklch(1 0 0); --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0); --card-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0); --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0); --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0); --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0); --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0); --input: oklch(0.922 0 0); --ring: oklch(0.708 0 0);
+  --radius: 0.625rem;
+  --font-sans: 'Geist Variable', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 var(--font-sans); color: var(--foreground); background: oklch(0.975 0 0); }
+
+/* ── Document chrome (not part of the product UI) ── */
+.doc { max-width: 1360px; margin: 0 auto; padding: 32px 24px 96px; }
+.doc-header { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 32px; }
+.doc-header h1 { margin: 0 0 4px; font-size: 24px; }
+.meta { color: var(--muted-foreground); font-size: 13px; }
+.index { columns: 2; padding-left: 18px; }
+.screen { margin: 56px 0; }
+.screen > h2 { font-size: 20px; margin: 0 0 4px; }
+.screen > .purpose { color: var(--muted-foreground); margin: 0 0 16px; }
+.states { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.state { margin: 0; }
+.state figcaption { font-size: 12px; color: var(--muted-foreground); margin-top: 8px; max-width: 100%; }
+.state figcaption b { color: var(--foreground); }
+.annotations { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px 12px 32px; margin-top: 16px; }
+.annotations li { margin: 4px 0; }
+.provisional, .blocked { border: 2px dashed oklch(0.7 0.15 70); border-radius: var(--radius); padding: 8px 12px; font-size: 12px; }
+.blocked { border-color: var(--destructive); }
+.withdrawn { background: var(--muted); border-left: 4px solid var(--muted-foreground); padding: 8px 12px; }
+
+/* ── Frames ── */
+.frame { background: var(--background); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px oklch(0 0 0 / 6%); }
+.frame.desktop { width: 1024px; min-height: 560px; }
+.frame.mobile  { width: 360px;  min-height: 640px; }
+
+/* ── Product components (approximate shadcn rendering) ── */
+.topbar { display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 16px; border-bottom: 1px solid var(--border); }
+.topbar .brand { font-weight: 600; }
+.page { padding: 20px 24px; }
+.page h3 { font-size: 18px; margin: 0 0 12px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.spacer { flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: calc(var(--radius) * 0.8); font: 500 14px var(--font-sans); border: 1px solid transparent; background: var(--primary); color: var(--primary-foreground); }
+.btn.secondary { background: var(--secondary); color: var(--secondary-foreground); }
+.btn.outline { background: var(--background); border-color: var(--border); color: var(--foreground); }
+.btn.destructive { background: var(--destructive); color: #fff; }
+.btn:focus-visible, .input:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.input { height: 36px; width: 100%; padding: 0 12px; border: 1px solid var(--input); border-radius: calc(var(--radius) * 0.8); font: 14px var(--font-sans); background: var(--background); }
+.field { display: grid; gap: 6px; margin-bottom: 14px; }
+.field label { font-weight: 500; }
+.field .error { color: var(--destructive); font-size: 12px; }
+.field.invalid .input { border-color: var(--destructive); }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; border: 1px solid var(--border); }
+.card { border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; background: var(--card); }
+table.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.table th { color: var(--muted-foreground); font-weight: 500; font-size: 13px; }
+.empty { text-align: center; color: var(--muted-foreground); padding: 48px 16px; }
+.skeleton { background: var(--muted); border-radius: 6px; height: 14px; }
+code, .mono { font-family: var(--font-mono); font-size: 13px; }
+</style>
+</head>
+<body>
+<main class="doc">
+
+  <header class="doc-header">
+    <h1>Module NN — Title — Design</h1>
+    <p class="meta">Module <code>NN-slug</code> · Version 1.0 · YYYY-MM-DD · Draft · Built from Spec.md@00000000, test-cases.md@00000000</p>
+    <h2 style="font-size:15px;margin:16px 0 4px">Screens</h2>
+    <ol class="index">
+      <li><a href="#screen-1">Screen 1 — Name</a></li>
+    </ol>
+  </header>
+
+  <!-- ───────────── Screen 1 ───────────── -->
+  <section class="screen" id="screen-1" data-screen="1" data-traces="AC-01.1 AC-01.3">
+    <h2>Screen 1 — Name</h2>
+    <p class="purpose">One line: what this screen is for. Route <code>/path</code>. Visible to: Admin, Responder, Viewer.</p>
+
+    <div class="states">
+      <figure class="state" data-state="default">
+        <div class="frame desktop">
+          <div class="topbar"><span class="brand">System Tracker</span></div>
+          <div class="page">
+            <div class="row"><h3>Title</h3><span class="spacer"></span><button class="btn">Add</button></div>
+            <!-- content -->
+          </div>
+        </div>
+        <figcaption><b>Default</b> — Admin view. TC-XXX-001, TC-XXX-007</figcaption>
+      </figure>
+
+      <figure class="state" data-state="mobile">
+        <div class="frame mobile">
+          <div class="topbar"><span class="brand">System Tracker</span></div>
+          <div class="page"><!-- content --></div>
+        </div>
+        <figcaption><b>Mobile 360 px</b> — TC-XXX-0NN</figcaption>
+      </figure>
+    </div>
+
+    <ul class="annotations">
+      <li>What each control does; validation messages verbatim; live-update behaviour; focus order; data source for each field.</li>
+    </ul>
+  </section>
+
+  <section class="screen" id="components">
+    <h2>Components</h2>
+    <ul class="annotations"><li>Shared: Button, Input, Badge, Table … New: <i>name — variants — props</i></li></ul>
+  </section>
+
+  <section class="screen" id="changelog">
+    <h2>Change log</h2>
+    <table class="table"><tr><th>Date</th><th>Change</th></tr><tr><td>YYYY-MM-DD</td><td>Created from Spec.md v1.0</td></tr></table>
+  </section>
+
+</main>
+</body>
+</html>

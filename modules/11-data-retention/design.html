@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Tracker — Data Retention — Design</title>
+<style>
+:root{
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bg:#F6F7F9; --surface:#FFFFFF; --border:#DDE1E7; --text:#161A20; --muted:#555E6C;
+  --primary:#2952CC; --primary-hover:#1F3FA3; --radius:8px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --sev1-t:#8A1C12; --sev1-b:#FDE7E4; --sev1-br:#F2B8B0;
+  --sev2-t:#7A3E00; --sev2-b:#FEF0D9; --sev2-br:#F5CD8A;
+  --sev3-t:#1B4C99; --sev3-b:#E3EEFD; --sev3-br:#A9C6F2;
+  --sev4-t:#3D4654; --sev4-b:#EEF0F3; --sev4-br:#CDD2D9;
+  --chip-b:#EEF0F3; --chip-t:#3D4654;
+  --info:#E3EEFD; --warn:#FEF0D9; --err:#FDE7E4;
+  --ann-b:#FFFBE6; --ann-br:#E8D97A;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+a{color:var(--primary)}
+:focus-visible,.focus{outline:3px solid #2952CC;outline-offset:2px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.page-head{background:var(--surface);border-bottom:1px solid var(--border);padding:var(--s5) var(--s6)}
+.page-head h1{margin:0 0 var(--s1);font-size:24px}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s3);align-items:center}
+main{padding:var(--s5) var(--s6);max-width:1400px}
+section.screen{margin-bottom:var(--s6)}
+section.screen>h2{font-size:18px;margin:0 0 var(--s3)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--s4);align-items:start}
+.stack{display:grid;gap:var(--s4)}
+.frame{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.frame-cap{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 var(--s2)}
+.urlbar{display:flex;gap:var(--s2);align-items:center;padding:6px var(--s3);background:#EEF0F3;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:12px;color:var(--muted)}
+.dots{display:flex;gap:4px}.dots i{width:9px;height:9px;border-radius:50%;background:#CDD2D9;display:block}
+.url{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px var(--s2);flex:1}
+.topbar{display:flex;align-items:center;gap:var(--s4);padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);background:var(--surface)}
+.brand{font-weight:700;white-space:nowrap}
+nav ul{display:flex;gap:2px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav a{display:block;padding:6px var(--s2);border-radius:6px;color:var(--text);text-decoration:none;font-size:13px}
+nav a[aria-current="page"]{background:var(--sev3-b);color:var(--sev3-t);font-weight:700;box-shadow:inset 0 -2px 0 var(--primary)}
+.spacer{flex:1}
+.btn{display:inline-block;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:6px;padding:6px var(--s3);font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.btn-primary:hover{background:var(--primary-hover)}
+.bell{position:relative;font-size:16px;padding:4px 6px}
+.bell b{position:absolute;top:-2px;right:-4px;background:#B42318;color:#fff;border-radius:8px;font-size:10px;padding:0 4px}
+.user{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.avatar{width:26px;height:26px;border-radius:50%;background:#3D4654;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:700}
+.content{padding:var(--s4)}
+.badge{display:inline-flex;align-items:center;gap:4px;border:1px solid;border-radius:999px;padding:1px var(--s2);font-size:12px;font-weight:700;white-space:nowrap}
+.sev1{color:var(--sev1-t);background:var(--sev1-b);border-color:var(--sev1-br)}
+.sev2{color:var(--sev2-t);background:var(--sev2-b);border-color:var(--sev2-br)}
+.sev3{color:var(--sev3-t);background:var(--sev3-b);border-color:var(--sev3-br)}
+.sev4{color:var(--sev4-t);background:var(--sev4-b);border-color:var(--sev4-br)}
+.chip{display:inline-flex;gap:4px;align-items:center;background:var(--chip-b);color:var(--chip-t);border-radius:999px;padding:1px var(--s2);font-size:12px;font-weight:600;white-space:nowrap}
+.svc{display:inline-block;border-radius:4px;padding:1px 6px;font-size:12px;font-weight:600}
+.svc-op{color:#1E6B3A;background:#E3F4E8}
+.tag{display:inline-block;font-size:10px;font-weight:700;border:1px solid #8A6D00;color:#6B5400;background:#FFF6CC;border-radius:4px;padding:0 4px;vertical-align:middle}
+.banner{display:flex;gap:var(--s3);align-items:flex-start;border-radius:var(--radius);padding:var(--s3) var(--s4);border:1px solid var(--border);margin-bottom:var(--s4)}
+.banner .ico{font-size:18px;line-height:1.2}
+.banner h3{margin:0 0 2px;font-size:15px}
+.banner p{margin:2px 0}
+.b-info{background:var(--info);border-color:var(--sev3-br)}
+.b-warn{background:var(--warn);border-color:var(--sev2-br)}
+.b-err{background:var(--err);border-color:var(--sev1-br)}
+.inc-head h2{margin:var(--s1) 0 var(--s2);font-size:20px}
+.meta{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);font-size:13px;color:var(--muted);margin-bottom:var(--s3)}
+.meta strong{color:var(--text);font-weight:600}
+.card{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3) var(--s4);margin-bottom:var(--s3);background:var(--surface)}
+.card h4{margin:0 0 var(--s2);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px var(--s2);border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#FAFBFC}
+.ctx{opacity:.75}
+.ctx-note{font-size:11px;color:var(--muted);font-style:italic}
+.ann{background:var(--ann-b);border:1px solid var(--ann-br);border-radius:var(--radius);padding:var(--s3);font-size:12px}
+.ann h3{margin:0 0 var(--s2);font-size:13px}
+.ann ol,.ann ul{margin:0;padding-left:18px}
+.ann li{margin-bottom:6px}
+.ann .id{font-family:var(--mono);font-weight:700}
+.num{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#6B5400;color:#fff;font-size:10px;font-weight:700;font-family:var(--mono);vertical-align:middle;margin-right:2px}
+.layout{display:grid;grid-template-columns:200px 1fr;min-height:360px}
+.side{border-right:1px solid var(--border);padding:var(--s3);background:#FAFBFC}
+.side h4{margin:0 0 var(--s2);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.side a{display:block;padding:5px var(--s2);border-radius:6px;color:var(--text);text-decoration:none;font-size:13px}
+.side a[aria-current="page"]{background:var(--sev3-b);color:var(--sev3-t);font-weight:700}
+.tabs{display:flex;gap:var(--s1);border-bottom:1px solid var(--border);margin-bottom:var(--s4)}
+.tabs a{padding:var(--s2) var(--s3);text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent}
+.tabs a[aria-current="page"]{color:var(--text);border-bottom-color:var(--primary)}
+.field{margin-bottom:var(--s4)}
+.field label{display:block;font-weight:600;margin-bottom:var(--s1)}
+.field .help{font-size:12px;color:var(--muted);margin-top:var(--s1)}
+.input{display:inline-flex;align-items:center;border:1px solid #8A93A1;border-radius:6px;background:#fff;overflow:hidden}
+.input span.v{padding:6px var(--s3);min-width:70px;font-family:var(--mono)}
+.input span.u{padding:6px var(--s3);background:#EEF0F3;border-left:1px solid var(--border);color:var(--muted)}
+.input.err{border:2px solid #B42318}
+.errmsg{color:#8A1C12;font-weight:600;font-size:13px;margin-top:var(--s1)}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:6px var(--s3);font-size:13px;margin-bottom:var(--s4)}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.variants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4)}
+.notif{border-bottom:1px solid var(--border);padding:var(--s3) var(--s4)}
+.notif:last-child{border-bottom:0}
+.notif .when{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.panel{width:380px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.panel-h{padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);font-weight:700}
+.unread{border-left:4px solid var(--primary)}
+.email{font-size:13px}
+.email .hdr{padding:var(--s3) var(--s4);border-bottom:1px solid var(--border);background:#FAFBFC}
+.email .body{padding:var(--s4)}
+.slack{display:flex;gap:var(--s3);padding:var(--s4);font-size:13px}
+.slack .bot{width:32px;height:32px;border-radius:6px;background:#2952CC;color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.empty{text-align:center;padding:var(--s6) var(--s4);color:var(--muted)}
+.empty .big{font-size:28px}
+.mobile{width:360px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface)}
+.m-top{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-bottom:1px solid var(--border)}
+.m-top .menu{font-size:18px}
+.m-tabs{display:flex;overflow:hidden;border-bottom:1px solid var(--border);font-size:12px}
+.m-tabs a{padding:var(--s2) var(--s3);text-decoration:none;color:var(--muted);white-space:nowrap}
+.m-tabs a[aria-current="page"]{color:var(--text);font-weight:700;box-shadow:inset 0 -3px 0 var(--primary)}
+.toc{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3);font-size:13px}
+@media (max-width:1000px){.row{grid-template-columns:1fr}.variants{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <h1>System Tracker — Data Retention</h1>
+  <div class="muted">Module <span class="mono">11-data-retention</span> · Design v1.0 — 2026-12-22 · Static mockup, no behaviour. Viewer time zone IST (UTC+5:30).</div>
+  <div class="legend" aria-label="Legend">
+    <span class="badge sev1">◆ SEV1</span><span class="badge sev2">▲ SEV2</span><span class="badge sev3">● SEV3</span><span class="badge sev4">○ SEV4</span>
+    <span class="chip">✓ Resolved</span><span class="chip">■ Closed</span>
+    <span class="tag">P1</span> <span class="muted">= v1 scope (FR-ADM-07, FR-ADM-08); untagged = MVP (FR-ADM-06)</span>
+    <span class="ann" style="padding:2px 8px">Yellow panels = annotations with Spec IDs</span>
+    <span><span class="num">1</span> = numbered callout referenced in the annotation</span>
+  </div>
+  <div class="toc">Screens:
+    <a href="#s1">1 Incident page with banner</a> · <a href="#s2">2 Banner states</a> · <a href="#s3">3 Warning &amp; reminder notifications</a> · <a href="#s4">4 Retention settings</a> · <a href="#s5">5 Resolved &gt; 30 days</a> · <a href="#s6">6 Mobile 360 px</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ SCREEN 1 ============ -->
+<section class="screen" id="s1" aria-labelledby="s1h">
+  <h2 id="s1h">Screen 1 — Incident page with "Deletes on" banner <span class="tag">P1</span></h2>
+  <p class="muted">State: INC-2026-0031, closed 01 Dec 2026 15:50 IST (10:20 UTC). Mockup clock 10 Feb 2027 — inside the 14-day warning window. Persona: Ravi Kumar (Responder, IC).</p>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.example.internal/incidents/INC-2026-0031</span></div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav aria-label="Main"><ul>
+          <li><a href="#">Home</a></li><li><a href="#" aria-current="page">Incidents</a></li><li><a href="#">Status</a></li><li><a href="#">On-call</a></li><li><a href="#">Services</a></li><li><a href="#">My actions</a></li><li><a href="#">Reports</a></li>
+        </ul></nav>
+        <span class="spacer"></span>
+        <a class="btn btn-primary" href="#">Declare incident</a>
+        <span class="bell" aria-label="Notifications, 1 unread">🔔<b>1</b></span>
+        <span class="user"><span class="avatar" aria-hidden="true">RK</span>Ravi Kumar</span>
+      </div>
+      <div class="content">
+        <div class="banner b-warn" role="status">
+          <span class="ico" aria-hidden="true">⏳</span>
+          <div>
+            <h3><span class="num">1</span>Deletes on 22 Feb 2027 <span class="mono">(IST)</span></h3>
+            <p>This incident and everything attached to it — timeline, updates, comments, action items, attachments and postmortem — will be permanently deleted. It cannot be restored.</p>
+            <p><span class="num">2</span><strong>Action-item owners:</strong> move open follow-ups to an external tracker to keep them. <a href="#">View open action items (2)</a></p>
+            <p class="muted"><span class="num">3</span>Exported files and Slack messages already posted are not deleted by System Tracker.</p>
+          </div>
+        </div>
+        <div class="inc-head">
+          <span class="mono muted">INC-2026-0031</span>
+          <h2>Orders DB replica lag</h2>
+          <span class="badge sev2">▲ SEV2</span> <span class="chip">■ Closed</span>
+        </div>
+        <div class="meta" style="margin-top:8px">
+          <span>Service: <strong>Orders DB</strong> <span class="svc svc-op">✓ Operational</span></span>
+          <span>IC: <strong>Ravi Kumar</strong></span>
+          <span>Closed: <strong class="mono">01 Dec 2026 15:50 IST</strong> <span class="mono">(10:20 UTC)</span></span>
+          <span>Postmortem: <strong>Published</strong></span>
+        </div>
+        <div class="card ctx">
+          <h4>Action items <span class="ctx-note">— context from 08-action-tracking</span></h4>
+          <table>
+            <thead><tr><th scope="col">Title</th><th scope="col">Type</th><th scope="col">Owner</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              <tr><td>Add replica lag alert</td><td>Follow-up</td><td>Mei Tanaka</td><td>○ Open</td></tr>
+              <tr><td>Tune replication batch size</td><td>Follow-up</td><td>Ravi Kumar</td><td>◐ In Progress</td></tr>
+              <tr><td>Document failover steps</td><td>Follow-up</td><td>Sam Ortiz</td><td>✓ Done</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card ctx"><h4>Timeline <span class="ctx-note">— context from 05-timeline-documentation</span></h4>
+          <div class="mono muted" style="font-size:12px">01 Dec 2026 15:50 IST · Ravi Kumar · Status changed Resolved → Closed</div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for screen 1">
+      <h3>Annotations</h3>
+      <ol>
+        <li><span class="num">1</span> Banner "Deletes on &lt;date&gt;", date in viewer's zone with zone label — <span class="id">AC-07.2</span>, <span class="id">FR-ADM-07</span>. Date shown is the purge date (day 83 after closure) — <span class="id">AC-06.5</span>, provisional reading of <span class="id">OP-1</span>. Shown from 14 days before deletion until deletion.</li>
+        <li>"Permanently deleted… cannot be restored" — <span class="id">AC-06.4</span>, <span class="id">AC-06.7</span>.</li>
+        <li><span class="num">2</span> Instruction addressed to action-item owners (only they can act) — mirrors <span class="id">AC-07.3</span>; link goes to the incident's open items (08).</li>
+        <li><span class="num">3</span> Exports and Slack outside the tool's control — <span class="id">BR-4</span>.</li>
+        <li>Banner uses icon ⏳ + heading text, not color alone (NFR-09 design rule); <code>role="status"</code>.</li>
+        <li>Banner placement in the incident header — interface "Deletes on date → incident banner (04)", Spec §7.</li>
+        <li>Visible to anyone who can see the incident — Spec §3.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 2 ============ -->
+<section class="screen" id="s2" aria-labelledby="s2h">
+  <h2 id="s2h">Screen 2 — Banner states <span class="tag">P1</span></h2>
+  <div class="row">
+    <div class="variants">
+      <div>
+        <p class="frame-cap">2a — Viewer (Jordan Lee), read-only, in the warning window</p>
+        <div class="frame">
+          <div class="topbar">
+            <span class="brand">System Tracker</span>
+            <nav aria-label="Main (Viewer)"><ul><li><a href="#">Home</a></li><li><a href="#" aria-current="page">Incidents</a></li><li><a href="#">Status</a></li><li><a href="#">…</a></li></ul></nav>
+            <span class="spacer"></span><span class="user"><span class="avatar" aria-hidden="true">JL</span>Jordan Lee</span>
+          </div>
+          <div class="content">
+            <div class="banner b-warn" role="status"><span class="ico" aria-hidden="true">⏳</span><div><h3>Deletes on 22 Feb 2027 <span class="mono">(IST)</span></h3><p>This incident and everything attached to it will be permanently deleted. Action-item owners: move open follow-ups to an external tracker to keep them.</p><p class="muted">Exported files and Slack messages are not deleted by System Tracker.</p></div></div>
+            <span class="mono muted">INC-2026-0031</span> <span class="badge sev2">▲ SEV2</span> <span class="chip">■ Closed</span>
+            <p class="muted" style="font-size:12px">Read-only — no edit controls. "Declare incident" hidden for Viewer.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="frame-cap">2b — Closed, before the warning window (e.g. 22 Dec 2026)</p>
+        <div class="frame"><div class="content">
+          <span class="mono muted">INC-2026-0031</span> <span class="badge sev2">▲ SEV2</span> <span class="chip">■ Closed</span>
+          <h2 style="font-size:16px;margin:6px 0">Orders DB replica lag</h2>
+          <p class="muted" style="font-size:12px">No banner. The banner appears only from 14 days before deletion (08 Feb 2027 15:50 IST).</p>
+        </div></div>
+      </div>
+      <div>
+        <p class="frame-cap">2c — Open incident: never has a deletion date</p>
+        <div class="frame"><div class="content">
+          <span class="mono muted">INC-2026-0042</span> <span class="badge sev1">◆ SEV1</span> <span class="chip">🎯 Identified</span>
+          <h2 style="font-size:16px;margin:6px 0">Card payments failing at checkout</h2>
+          <p class="muted" style="font-size:12px">No banner, no deletion date while not Closed or Cancelled.</p>
+        </div></div>
+      </div>
+      <div>
+        <p class="frame-cap">2d — Private incident, user not invited (Sam Ortiz)</p>
+        <div class="frame"><div class="content">
+          <div class="banner b-err" role="alert"><span class="ico" aria-hidden="true">⛔</span><div><h3>You don't have access to this incident (403)</h3><p>It is private. Ask the Incident Commander or an Admin to invite you.</p><p><a href="#">Back to Home</a></p></div></div>
+        </div></div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for screen 2">
+      <h3>Annotations</h3>
+      <ul>
+        <li>2a: Viewer sees the banner (Spec §3: "anyone who can see the incident") — <span class="id">AC-07.2</span>. Admin nav item absent for Viewer.</li>
+        <li>2b: No banner before the warning window — <span class="id">AC-07.2</span> ("from then until deletion").</li>
+        <li>2c: Open incidents have no "delete after" date and are never deleted — <span class="id">AC-06.2</span>, <span class="id">BR-1</span>.</li>
+        <li>2d: Deletion date is part of the incident and follows its visibility; server returns 403 — Spec §3. Private incident rules enforced by 04.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 3 ============ -->
+<section class="screen" id="s3" aria-labelledby="s3h">
+  <h2 id="s3h">Screen 3 — Pre-deletion warning and "still in Resolved" reminder <span class="tag">P1</span></h2>
+  <p class="muted">Recipient: Mei Tanaka (owner of an open action item on INC-2026-0031). Sent 08 Feb 2027 15:50 IST.</p>
+  <div class="row">
+    <div class="stack">
+      <div>
+        <p class="frame-cap">3a — In-app notifications panel (bell)</p>
+        <div class="panel">
+          <div class="panel-h">Notifications</div>
+          <div class="notif unread">
+            <div><strong>⏳ INC-2026-0031 deletes on 22 Feb 2027 (IST)</strong></div>
+            <div>"Orders DB replica lag" and everything attached to it will be permanently deleted. You own open action items: move open follow-ups to an external tracker to keep them.</div>
+            <div style="margin-top:6px"><a href="#">Open incident</a> · <a href="#">My actions</a></div>
+            <div class="when">08 Feb 2027 15:50 IST</div>
+          </div>
+          <div class="notif">
+            <div><strong>🕒 INC-2026-0019 has been Resolved for more than 30 days</strong></div>
+            <div>"Checkout latency spike" is still not closed. Its 90-day retention starts only when it is closed. Postmortem: Draft.</div>
+            <div style="margin-top:6px"><a href="#">Open incident</a></div>
+            <div class="when">(example sent to Alex Chen) · 17 Dec 2026 13:30 IST</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="frame-cap">3b — Email</p>
+        <div class="frame email">
+          <div class="hdr"><div><strong>From:</strong> System Tracker</div><div><strong>To:</strong> Mei Tanaka</div><div><strong>Subject:</strong> INC-2026-0031 will be permanently deleted on 22 Feb 2027 (IST)</div></div>
+          <div class="body">
+            <p>Hi Mei,</p>
+            <p>Incident <span class="mono">INC-2026-0031</span> "Orders DB replica lag" (▲ SEV2, ■ Closed on 01 Dec 2026 15:50 IST) and everything attached to it — timeline, updates, action items, attachments and postmortem — will be <strong>permanently deleted on 22 Feb 2027 (IST)</strong>. Deleted data cannot be restored.</p>
+            <p><strong>You own open action items on this incident.</strong> Open follow-ups must be moved to an external tracker to keep them.</p>
+            <p><a class="btn btn-primary" href="#">Open the incident</a></p>
+            <p class="muted" style="font-size:12px">You receive this because you are the Incident Commander or own an open action item on this incident.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="frame-cap">3c — Slack DM <span class="tag">P1</span></p>
+        <div class="frame slack">
+          <span class="bot" aria-hidden="true">ST</span>
+          <div><strong>System Tracker</strong> <span class="muted mono">15:50</span>
+            <div>⏳ <strong>INC-2026-0031 "Orders DB replica lag" deletes on 22 Feb 2027 (IST).</strong> Everything attached to it will be permanently deleted. You own open action items — move open follow-ups to an external tracker to keep them. <a href="#">Open incident</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for screen 3">
+      <h3>Annotations</h3>
+      <ul>
+        <li>Warning sent 14 days before the purge date to the IC and owners of open action items — <span class="id">AC-07.1</span>; channels in-app (3a), email (3b), Slack (3c).</li>
+        <li>"Move open follow-ups to an external tracker to keep them" — <span class="id">AC-07.3</span> (FR-ACT-07).</li>
+        <li>One warning per person per closure; Ravi Kumar (IC and owner) gets one — <span class="id">AC-07.4</span>.</li>
+        <li>Date in the recipient's time zone with zone — <span class="id">AC-07.2</span> consistency.</li>
+        <li>"No restore" stated — <span class="id">AC-06.7</span>.</li>
+        <li>Reminder item (second in 3a): weekly to IC and postmortem owner while Resolved &gt; 30 days — <span class="id">AC-08.2</span>. Spec does not name the reminder's channels; shown in-app only (see ux-review UX-RET-09).</li>
+        <li>Delivery and retries are owned by 02; a Slack failure does not block in-app or email (NFR-10).</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 4 ============ -->
+<section class="screen" id="s4" aria-labelledby="s4h">
+  <h2 id="s4h">Screen 4 — Admin › Data retention › Settings</h2>
+  <p class="muted">Persona: Priya Nair (Admin).</p>
+  <div class="row">
+    <div class="stack">
+      <div>
+        <p class="frame-cap">4a — Default state</p>
+        <div class="frame">
+          <div class="urlbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.example.internal/admin/retention</span></div>
+          <div class="topbar">
+            <span class="brand">System Tracker</span>
+            <nav aria-label="Main (Admin)"><ul>
+              <li><a href="#">Home</a></li><li><a href="#">Incidents</a></li><li><a href="#">Status</a></li><li><a href="#">On-call</a></li><li><a href="#">Services</a></li><li><a href="#">My actions</a></li><li><a href="#">Reports</a></li><li><a href="#" aria-current="page">Admin</a></li>
+            </ul></nav>
+            <span class="spacer"></span>
+            <a class="btn btn-primary" href="#">Declare incident</a>
+            <span class="bell" aria-label="Notifications">🔔</span>
+            <span class="user"><span class="avatar" aria-hidden="true">PN</span>Priya Nair</span>
+          </div>
+          <div class="layout">
+            <div class="side">
+              <h4>Admin</h4>
+              <a href="#">Users</a><a href="#">Teams</a><a href="#">Severity levels</a><a href="#">Audit log</a><a href="#">On-call rotas</a><a href="#">Services</a><a href="#">Update cadences &amp; templates</a><a href="#" aria-current="page">Data retention</a>
+            </div>
+            <div class="content">
+              <h2 style="margin:0 0 12px;font-size:20px">Data retention</h2>
+              <div class="tabs"><a href="#" aria-current="page">Settings</a><a href="#">Resolved &gt; 30 days <span class="tag">P1</span></a></div>
+              <div class="banner b-info"><span class="ico" aria-hidden="true">ℹ</span><div><p>Incidents and everything attached to them are permanently deleted after they are <strong>Closed or Cancelled</strong>. Incidents that are not closed are never deleted. Deletion is permanent; there is no restore.</p></div></div>
+              <div class="field">
+                <label for="period"><span class="num">1</span>Retention period after closure</label>
+                <span class="input focus" id="period" role="textbox" aria-describedby="period-help"><span class="v">90</span><span class="u">days</span></span>
+                <div class="help" id="period-help">Maximum 90 days. You can set a shorter period, never a longer one.</div>
+              </div>
+              <dl class="kv">
+                <dt><span class="num">2</span>Live data deleted on</dt><dd><strong>Day 83</strong> after closure (period − 7 days), so that 7-day backups also expire within the period. This is the date shown in "Deletes on" banners.</dd>
+                <dt><span class="num">3</span>Applies to</dt><dd>New closures and <strong>all incidents already closed</strong>: a shorter period moves their deletion dates earlier.</dd>
+                <dt>Backups</dt><dd>Kept 7 days (set in deployment).</dd>
+                <dt>Records not tied to an incident</dt><dd>Administrative audit entries and application logs: deleted 90 days after they are written.</dd>
+                <dt><span class="num">4</span>Outside System Tracker</dt><dd>Exported files and Slack messages already posted are not deleted by System Tracker.</dd>
+              </dl>
+              <a class="btn btn-primary" href="#">Save</a> <a class="btn" href="#">Cancel</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="variants">
+        <div>
+          <p class="frame-cap">4b — Validation error (value above 90)</p>
+          <div class="frame"><div class="content">
+            <div class="banner b-err" role="alert"><span class="ico" aria-hidden="true">✕</span><div><p><strong>Not saved.</strong> Fix the error below.</p></div></div>
+            <div class="field">
+              <label for="period2">Retention period after closure</label>
+              <span class="input err" id="period2" role="textbox" aria-invalid="true" aria-describedby="period2-err"><span class="v">91</span><span class="u">days</span></span>
+              <div class="errmsg" id="period2-err">✕ Retention period cannot be more than 90 days. The saved value is still 90.</div>
+            </div>
+            <a class="btn btn-primary" href="#">Save</a>
+          </div></div>
+        </div>
+        <div>
+          <p class="frame-cap">4c — Responder (Ravi Kumar) opens the URL directly</p>
+          <div class="frame">
+            <div class="topbar"><span class="brand">System Tracker</span><nav aria-label="Main (Responder)"><ul><li><a href="#">Home</a></li><li><a href="#">Incidents</a></li><li><a href="#">…</a></li></ul></nav><span class="spacer"></span><span class="user"><span class="avatar" aria-hidden="true">RK</span>Ravi Kumar</span></div>
+            <div class="content">
+              <div class="banner b-err" role="alert"><span class="ico" aria-hidden="true">⛔</span><div><h3>You don't have access to this page (403)</h3><p>Data retention settings are available to Admins only.</p><p><a href="#">Back to Home</a></p></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for screen 4">
+      <h3>Annotations</h3>
+      <ol>
+        <li>Screen sits in the Admin console under "Data retention" — Spec §7 (Provides → 01). Admin nav highlighted.</li>
+        <li><span class="num">1</span> Period field with unit and maximum — <span class="id">AC-06.6</span>, <span class="id">BR-2</span>. Default 90 — <span class="id">AC-06.1</span>.</li>
+        <li><span class="num">2</span> Purge at period − 7 days — <span class="id">AC-06.5</span>, <span class="id">BR-3</span>; provisional reading of <span class="id">OP-1</span>. Behaviour for periods below 7 days is undefined — <span class="id">OP-4</span>.</li>
+        <li><span class="num">3</span> Change applies to all closed incidents — <span class="id">AC-06.6</span> (provisional, <span class="id">OP-2</span>).</li>
+        <li>Info banner: clock starts at Closed/Cancelled only; open never deleted; no restore — <span class="id">BR-1</span>, <span class="id">AC-06.2</span>, <span class="id">AC-06.7</span>.</li>
+        <li>Records not tied to an incident kept 90 days — <span class="id">AC-06.9</span>. Read-only text.</li>
+        <li><span class="num">4</span> Exports / Slack outside control — <span class="id">BR-4</span>.</li>
+        <li>4b: values above 90 rejected, error text tied to the field (<code>aria-describedby</code>, <code>role="alert"</code>) — <span class="id">AC-06.6</span>.</li>
+        <li>4c: non-Admin gets 403 from server and UI — Spec §3.</li>
+        <li>Setting change is audited through 01's audit write.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 5 ============ -->
+<section class="screen" id="s5" aria-labelledby="s5h">
+  <h2 id="s5h">Screen 5 — Admin › Data retention › Resolved &gt; 30 days <span class="tag">P1</span></h2>
+  <p class="muted">Persona: Priya Nair (Admin). Clock 22 Dec 2026. Rows marked † are illustrative test data (not in the shared sample); the shared sample alone gives the empty state (5b).</p>
+  <div class="row">
+    <div class="stack">
+      <div>
+        <p class="frame-cap">5a — Populated</p>
+        <div class="frame">
+          <div class="topbar">
+            <span class="brand">System Tracker</span>
+            <nav aria-label="Main (Admin) 5a"><ul><li><a href="#">Home</a></li><li><a href="#">Incidents</a></li><li><a href="#">Status</a></li><li><a href="#">On-call</a></li><li><a href="#">Services</a></li><li><a href="#">My actions</a></li><li><a href="#">Reports</a></li><li><a href="#" aria-current="page">Admin</a></li></ul></nav>
+            <span class="spacer"></span><a class="btn btn-primary" href="#">Declare incident</a><span class="bell" aria-label="Notifications">🔔</span><span class="user"><span class="avatar" aria-hidden="true">PN</span>Priya Nair</span>
+          </div>
+          <div class="content">
+            <h2 style="margin:0 0 12px;font-size:20px">Data retention</h2>
+            <div class="tabs"><a href="#">Settings</a><a href="#" aria-current="page">Resolved &gt; 30 days</a></div>
+            <div class="banner b-info"><span class="ico" aria-hidden="true">ℹ</span><div><p>These incidents have been <strong>Resolved for more than 30 days</strong> without being closed. The retention clock starts only at closure. Their IC and postmortem owner are reminded weekly until each is closed or reopened.</p></div></div>
+            <table>
+              <caption class="muted" style="text-align:left;padding-bottom:6px">3 incidents, oldest first</caption>
+              <thead><tr><th scope="col">Incident</th><th scope="col">Title</th><th scope="col">Resolved at</th><th scope="col">IC</th><th scope="col">Postmortem owner</th><th scope="col">Postmortem status</th></tr></thead>
+              <tbody>
+                <tr><td><a class="mono" href="#">INC-2026-0019</a>†</td><td>Checkout latency spike</td><td class="mono">10 Nov 2026 13:30 IST</td><td>Alex Chen</td><td>Alex Chen</td><td>✎ Draft</td></tr>
+                <tr><td><a class="mono" href="#">INC-2026-0022</a>†</td><td>Notification emails delayed</td><td class="mono">15 Nov 2026 09:30 IST</td><td>Ravi Kumar</td><td class="muted">— none</td><td>Not required</td></tr>
+                <tr><td><a class="mono" href="#">INC-2026-0025</a>† <span class="chip">🔒 Private</span></td><td>Auth token refresh errors</td><td class="mono">22 Nov 2026 14:30 IST</td><td>Sam Ortiz</td><td>Ravi Kumar</td><td>👁 In Review</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="frame-cap">5b — Empty state (shared sample data on 22 Dec 2026)</p>
+        <div class="frame"><div class="content">
+          <div class="tabs"><a href="#">Settings</a><a href="#" aria-current="page">Resolved &gt; 30 days</a></div>
+          <div class="empty"><div class="big" aria-hidden="true">✓</div><p><strong>No incident has been in Resolved for more than 30 days.</strong></p><p>Incidents appear here when they stay Resolved for over 30 days without being closed.</p></div>
+        </div></div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for screen 5">
+      <h3>Annotations</h3>
+      <ul>
+        <li>List of incidents Resolved &gt; 30 days with display key, title, resolved at, IC, postmortem owner, postmortem status — <span class="id">AC-08.1</span>, <span class="id">FR-ADM-08</span>. No other columns added.</li>
+        <li>Admin-only (tab inside the Admin "Data retention" entry); others get 403 — Spec §3.</li>
+        <li>Weekly reminder note — <span class="id">AC-08.2</span>.</li>
+        <li>Resolved at in viewer's zone with zone (IST).</li>
+        <li>Private incidents included for Admins and marked "🔒 Private" with text.</li>
+        <li>Display key links to the incident (UX-RET-05). Order oldest first is a presentation choice (UX-RET-06).</li>
+        <li>INC-2026-0038 (Resolved 19 Dec) is not listed: only 3 days in Resolved.</li>
+        <li>5b empty state — required states list.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 6 ============ -->
+<section class="screen" id="s6" aria-labelledby="s6h">
+  <h2 id="s6h">Screen 6 — Mobile (360 px): incident page with banner <span class="tag">P1</span></h2>
+  <p class="muted">Persona: Mei Tanaka on her phone, after tapping the warning notification. Mockup clock 10 Feb 2027.</p>
+  <div class="row">
+    <div class="mobile" aria-label="Mobile frame 360 pixels wide">
+      <div class="m-top">
+        <span class="menu" aria-label="Menu">☰</span><span class="brand">System Tracker</span><span class="spacer"></span>
+        <span class="bell" aria-label="Notifications">🔔</span><span class="avatar" aria-hidden="true">MT</span>
+      </div>
+      <div class="m-tabs" aria-label="Main (mobile)"><a href="#">Home</a><a href="#" aria-current="page">Incidents</a><a href="#">On-call</a><a href="#">My actions</a></div>
+      <div class="content" style="padding:12px">
+        <div class="banner b-warn" role="status" style="padding:10px 12px"><span class="ico" aria-hidden="true">⏳</span><div><h3>Deletes on 22 Feb 2027 <span class="mono">(IST)</span></h3><p>This incident and everything attached to it will be permanently deleted.</p><p><strong>Action-item owners:</strong> move open follow-ups to an external tracker to keep them.</p><p><a href="#">View open action items (2)</a></p><p class="muted">Exports and Slack messages are not deleted by System Tracker.</p></div></div>
+        <span class="mono muted">INC-2026-0031</span>
+        <h2 style="font-size:17px;margin:4px 0 8px">Orders DB replica lag</h2>
+        <span class="badge sev2">▲ SEV2</span> <span class="chip">■ Closed</span>
+        <div class="meta" style="margin-top:8px;display:block"><div>IC: <strong>Ravi Kumar</strong></div><div>Closed: <strong class="mono">01 Dec 2026 15:50 IST</strong></div></div>
+        <div class="card ctx" style="padding:10px"><h4>My open items</h4><div>Add replica lag alert · ○ Open</div></div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for screen 6">
+      <h3>Annotations</h3>
+      <ul>
+        <li>Most-used surface of this module for on-call users: the banner after following a warning — <span class="id">AC-07.2</span>, <span class="id">AC-07.3</span>.</li>
+        <li>Text wraps; no horizontal scroll at 360 px; date and zone on one line (UX-RET-08).</li>
+        <li>Notification → incident in 2 taps (click-count check in ux-review §4).</li>
+        <li>Exports / Slack note kept on mobile — <span class="id">BR-4</span>.</li>
+        <li>Severity and status shown with glyph + text.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

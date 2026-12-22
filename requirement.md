@@ -6,7 +6,7 @@
 | Document     | Product & Technical Requirements       |
 | Version      | 1.1 (Draft)                            |
 | Date         | 2026-12-22                             |
-| Status       | For review — open questions resolved (see §15) |
+| Status       | For review — open questions resolved (see §15); pending decisions in §16; known doc issues in §17 |
 
 ---
 
@@ -361,3 +361,79 @@ Paging means in-app, email and Slack DM. The declarer picks the initial severity
 
 - **The 90 days start when the incident is closed** (Closed or Cancelled). Open incidents are never deleted; reopening a closed incident resets the clock. Follow-up actions still open 90 days after closure are deleted with the incident unless moved to an external tracker.
 - **"Admin only" applies to changes after declaration.** The person declaring the incident still picks the initial severity so paging starts immediately, without waiting for an Admin.
+
+## 16. Pending Decisions (deferred)
+
+These conflicts were found inside this document while the module docs (`modules/`) were written. They are **not yet decided** and will be revisited later. Until then, the module docs follow the interim handling below, and the work that depends on a decision is marked **Blocked** in that module's `test-cases.md` and `tasks.md`. Do not resolve these during implementation; when one is decided, update this table, the affected `Spec.md` files, and their `tasks.md` change logs.
+
+| # | Decision needed | Conflict | Interim handling in module docs | Affected modules | Status |
+|---|---|---|---|---|---|
+| PD-1 | Can a **Closed** incident be reopened? | §6 allows reopen only from Resolved (within 72 h); FR-ADM-06 and §6's retention rule describe reopening a *closed* incident. | Reopen allowed only from Resolved; the "reopen clears deletion date" path is blocked. | 04, 11 | Deferred |
+| PD-2 | Can **Viewers** declare incidents? | FR-INC-01 says any authenticated user can declare; FR-ADM-02 makes Viewers read-only. | Follows FR-ADM-02: Viewers cannot declare; the "Declare incident" button is hidden for them. | 01, 04, 10 | Deferred |
+| PD-3 | How to handle **P0 features that depend on P1 features**? | Paging by Slack DM (§7, US-1, FR-PPL-05) and Admin notification by Slack (FR-INC-12) are P0, but Slack is P1 (FR-INT-02). Several P0 actions must be audited, but the audit log is P1 (FR-ADM-05). Postmortem pre-fill (FR-PM-02, P0) uses key events and metrics (FR-DOC-03/06, P1). | The dependent parts are scheduled in v1: MVP pages by in-app + email only, MVP pre-fills only summary and responders, audit writes come with FR-ADM-05. | 01, 02, 03, 04, 05, 06, 09 | Deferred |
+| PD-4 | Is data deleted at **day 83 or day 90** after closure? | FR-ADM-06 and §8 say deletion after the 90-day period; NFR-07 says live data is purged at day 83 so 7-day backups also expire within 90 days. | Follows NFR-07: purge at day 83; the "Deletes on <date>" banner shows the day-83 date. | 04, 11 | Deferred |
+| PD-5 | What **severity and declarer/IC** does an incident created from an alert get? | FR-INC-03 and FR-INT-01 create incidents from webhooks, but severity is mandatory, Admin-only to change afterwards, and the declarer becomes IC — none of which is defined for an alert. | All of FR-INT-01 / FR-INC-03 incident creation is blocked. | 02, 04 | Deferred |
+
+## 17. Known Issues in Module Docs (open, not yet fixed)
+
+Gaps and errors found in the module docs (`modules/*/Spec.md` and the files derived from them) while they were written. They are **recorded, not fixed**. None changes a requirement in §1–§15; conflicts in this document itself are in §16. When an issue is fixed, update the module's `Spec.md`, the affected `test-cases.md` / `tasks.md` / `Plan.md` / `design.html`, add a row to that module's `tasks.md` change log, and set the status here to Fixed.
+
+### 17.1 Cross-cutting
+
+| ID | Issue | Status |
+|---|---|---|
+| KI-GEN-1 | The repo's `module-docs` skill expects `Spec.md`, `test-cases.md`, `Design.html`, `plan.md`, `status.md`; the module folders use `Spec.md`, `test-cases.md`, `design.html`, `Plan.md`, `tasks.md`, `ux-review.md` (as requested). Align one way or the other before using the skill. | Open |
+| KI-GEN-2 | §3 Communications Lead persona says "status page" without "internal"; §2.2 rules out a public page. Wording only. | Open |
+
+### 17.2 By module
+
+| ID | Module | Issue | Status |
+|---|---|---|---|
+| KI-ADM-1 | 01 | §7 lists modules using audit write but omits 05 (hiding timeline entries). | Open |
+| KI-ADM-2 | 01 | AC-03.3 Admin console navigation has no Integrations entry, though 02 needs one (designs add it, see UX-ADM-08). | Open |
+| KI-ADM-3 | 01 | Severity level config not detailed: can levels be added/removed, allowed paging/cadence values, whether edits apply to open incidents. No OP. | Open |
+| KI-INT-1 | 02 | §10 lists only 01 as a dependency; §7 also needs 04, 06, 07, 08. | Open |
+| KI-INT-2 | 02 | Which user/role an API token acts as, and what scopes exist, is undefined. No OP. | Open |
+| KI-INT-3 | 02 | Retention of notifications not tied to an incident is unspecified. | Open |
+| KI-SVC-1 | 03 | "Code snippet" evidence (AC-05.1) has no attachment kind; kinds are link/file/image only. | Open |
+| KI-SVC-2 | 03 | Whether a private incident's service impact affects the status dashboard seen by non-members is undefined. No OP. | Open |
+| KI-SVC-3 | 03 | "Operational" is allowed as an affected-service status on an incident (also in FR-SVC-02); confirm intent. | Open |
+| KI-INC-1 | 04 | Lifecycle table has a "Closed → reopen" row while OP-2 allows reopen only from Resolved (see PD-1). | Open |
+| KI-INC-2 | 04 | AC-05.5 (P0) offers a "new linked incident", but linking (FR-INC-07) is P2. | Open |
+| KI-INC-3 | 04 | "Impact summary" (FR-INC-04, US-2) has no field in the Incident data model. | Open |
+| KI-INC-4 | 04 | AC-05.6 fixes delete-after at closure + 90 days, ignoring a shorter Admin period and the day-83 purge (see PD-4). | Open |
+| KI-INC-5 | 04 | AC-11.4 makes a reason mandatory for Admin severity changes; requirement only says it is recorded. | Open |
+| KI-INC-6 | 04 | Header Source line omits NFR-04/08/09 that §8 applies. | Open |
+| KI-DOC-1 | 05 | Adds fields not in §8 (key-event kind, hide reason, corrects-entry) and has no "correction" entry type. | Open |
+| KI-DOC-2 | 05 | AC-07.3 implies Admin exports include hidden entries; not stated in requirements. | Open |
+| KI-DOC-3 | 05 | Header Source line omits NFR-04/08. | Open |
+| KI-PPL-1 | 06 | AC-05.1 also pages when a service is added later; FR-PPL-05 only mentions declaration. | Open |
+| KI-PPL-2 | 06 | AC-05.3 "first acknowledgement sets acknowledged at" is inferred, not stated. | Open |
+| KI-PPL-3 | 06 | §7 omits the retention deletion hook (11) and rota audit entries (01 AC-05.1). | Open |
+| KI-PPL-4 | 06 | Undefined, no OP: rotation order; wait before team-lead escalation; lead who is also primary/secondary; where escalation time is configured; escalation for pages to an individual; re-paging a team already paged. | Open |
+| KI-PPL-5 | 06 | Whether Viewers can be on a rota is unclear (§3 "—"). | Open |
+| KI-PPL-6 | 06 | Header Source line omits NFR-08/10/11. Sample data: Web team has no rota, so INC-2026-0042's Web page falls under OP-4. | Open |
+| KI-COM-1 | 07 | AC-05.3 notifies incident and service subscribers but not "all SEV1/SEV2" subscribers (FR-COM-05). | Open |
+| KI-COM-2 | 07 | AC-01.2 makes "next update time" mandatory, which does not fit SEV3/SEV4 "on change" cadence. | Open |
+| KI-COM-3 | 07 | Cadence/template config ownership split between 01 and 07; FR-ADM-03 is P0 but FR-COM-03/04 are P1. | Open |
+| KI-COM-4 | 07 | §7 sends comments to the timeline, but 05 OP-4 says that is undecided. | Open |
+| KI-COM-5 | 07 | Undefined: "open incidents" on the status page; whether internal updates reset cadence; which Slack messages are "key"; Viewer read of comments; cadence start after a severity change. | Open |
+| KI-ACT-1 | 08 | Whether owner and title are mandatory is not stated (Goal 4 implies owner is). | Open |
+| KI-ACT-2 | 08 | US-4 (incident page lists open items with owner and status) has no AC. | Open |
+| KI-ACT-3 | 08 | AC-07.2 "nears its deletion date" has no threshold (tests use the 14-day warning). | Open |
+| KI-ACT-4 | 08 | "By age" (FR-ACT-08) has no created-at field and no age buckets. | Open |
+| KI-ACT-5 | 08 | §8 omits NFR-02/05; §10 omits 11. | Open |
+| KI-PM-1 | 09 | Viewer access to Draft / In Review postmortems is not covered. | Open |
+| KI-PM-2 | 09 | Lowering severity after a draft exists, and a second draft after reopen + re-resolve, are not covered. | Open |
+| KI-PM-3 | 09 | §8 omits NFR-08; postmortem comment entity is not in requirement §8 (implied by FR-PM-05). | Open |
+| KI-PM-4 | 09 | Sample data: INC-2026-0038 due 2026-12-26, but 5 business days from Sat 2026-12-19 gives 2026-12-25. | Open |
+| KI-RPT-1 | 10 | Date-range filter does not say which date (declared/resolved/closed). Tasks marked "Blocked (Spec gap G-1)". | Open |
+| KI-RPT-2 | 10 | Follow-up completion rate formula undefined (Won't Do, window). Tasks marked "Blocked (Spec gap G-2)". | Open |
+| KI-RPT-3 | 10 | "By team" in reports has the same ambiguity as OP-5. | Open |
+| KI-RPT-4 | 10 | AC-04.3 (retention notice on CSV) and AC-02.3 (hidden entries not searchable) go beyond stated requirements. | Open |
+| KI-RPT-5 | 10 | AC-01.2 (P0) includes the overdue badge from FR-COM-04 (P1); §13 cited in Source but unused. | Open |
+| KI-RET-1 | 11 | AC-06.6 states a retroactive rule while OP-2 says it is unspecified; retroactive shortening could skip the 14-day warning. | Open |
+| KI-RET-2 | 11 | AC-08.2 weekly reminder names no channels and has no "reminder sent" field. | Open |
+| KI-RET-3 | 11 | Retention setting changes are not said to be audited (01 AC-05.1 requires it). | Open |
+| KI-RET-4 | 11 | Daily job time unspecified (a copy may outlive 90 days by up to a day); a period of exactly 7 days gives a purge at day 0. | Open |
+| KI-RET-5 | 11 | AC-08.2 stops reminders on "reopen", which is impossible after the 72-hour window. | Open |

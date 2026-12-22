@@ -7,17 +7,28 @@
   "scripts": {
     "build": "tsc",
     "start": "node --env-file-if-exists=.env dist/index.js",
-    "dev": "tsc && (tsc --watch --preserveWatchOutput & node --env-file-if-exists=.env --watch dist/index.js)"
+    "dev": "tsc && (tsc --watch --preserveWatchOutput & node --env-file-if-exists=.env --watch dist/index.js)",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@node-saml/node-saml": "^5.2.0",
+    "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "openid-client": "^6.9.1",
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "typeorm": "^1.1.4"
   },
   "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
-    "typescript": "^7.1.2"
+    "@types/supertest": "^7.2.1",
+    "jose": "^6.3.1",
+    "supertest": "^7.3.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "xml-crypto": "^6.4.0"
   }
 }

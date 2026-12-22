@@ -1,0 +1,737 @@
+▗ ▗   ▖ ▖  Claude Code v2.1.345
+           Opus 5.5 · Claude Team
+ ▘▘   ▝▝   ~/WorkLab/B36-Assignment
+
+
+❯ a skill that will collate the docs which will use it to create  module which  
+  will have                                                                     
+  0 - Specs.md - related to that module                                         
+  1- test-cases.md - teste cases for the modul                                  
+  3 - Design.html - design.html file for the designs                            
+  4 - plan.md - a claude code supported plan which will serve as the            
+  development guide for agents                                                  
+  5 - status.md - if a module has multiple tasks, the entry and latest status   
+  of each tasks by agent                                                        
+                                                                                
+  the skill will be take all 5 as an argument (like /skill_name spec - this     
+  will build/update the spec.md) build the each file or it will be simple       
+  /skill_name which will update entier folder docs with latest information.     
+
+⏺ I'll look at the repo's existing module docs first, so the skill matches how
+  they're laid out.
+
+  Searched for 1 pattern, listed 2 directories, ran 1 shell command (ctrl+o to expand)
+
+⏺ The existing spec convention (Spec.md, test-cases.md, tasks.md) is already in
+  place, so I'm checking the remaining test-case format, architecture section
+  and frontend stack before writing the skill to match them. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The 11 module folders each have a Spec.md, with test cases and tasks in some.
+  I'll keep the Spec.md name, split tasks.md into plan.md and status.md, and put
+  the skill at project level so it ships with the repo. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Write(.claude/skills/module-docs/SKILL.md)
+  ⎿  Wrote 111 lines to .claude/skills/module-docs/SKILL.md
+      1 ---
+      2 name: module-docs
+      3 description: Build or update a module's doc set in modules/<NN-na
+        me>/ — Spec.md, test-cases.md, Design.html, plan.md (the developm
+        ent guide agents follow) and status.md (per-task status log writt
+        en by agents). Use when the user runs /module-docs, or asks to cr
+        eate, refresh or sync a module's spec, test cases, design, plan o
+        r status, or to record a task's progress. Argument forms - "/modu
+        le-docs 03" (whole folder), "/module-docs 03 spec|tests|design|pl
+        an|status", "/module-docs 03 status T-SVC-004 done 'note'".
+     … +108 lines (ctrl+o to expand)
+
+⏺ Next come the per-file guides, codified from the existing module docs.
+
+⏺ Write(.claude/skills/module-docs/references/spec.md)
+  ⎿  Wrote 64 lines to .claude/skills/module-docs/references/spec.md
+       1 # Spec.md — module specification
+       2 
+       3 **Role:** restates the parts of `requirement.md` that belong to
+         this module, made
+       4 precise enough to test. `requirement.md` always wins; the Spec i
+         s corrected, never
+       5 the other way round.
+       6 
+       7 ## Sources to read
+       8 
+     … +56 lines (ctrl+o to expand)
+
+⏺ Write(.claude/skills/module-docs/references/test-cases.md)
+  ⎿  Wrote 65 lines to .claude/skills/module-docs/references/test-cases.md
+      1 # test-cases.md — test-first cases
+      2 
+      3 **Role:** the source that unit, integration and E2E tests are wri
+        tten from,
+      4 **before** the feature. Every case traces to a Spec ID; every AC
+        has a case.
+      5 
+      6 ## Format (match `modules/03-service-catalog/test-cases.md`)
+      7 
+      8 ```markdown
+     … +57 lines (ctrl+o to expand)
+
+⏺ Write(.claude/skills/module-docs/references/design.md)
+  ⎿  Wrote 58 lines to .claude/skills/module-docs/references/design.md
+       1 # Design.html — screen designs
+       2 
+       3 **Role:** the visual and behavioural source for every screen in
+         the module. It is
+       4 read by people, and also by agents building the UI, so structure
+          matters as much
+       5 as looks. It is one self-contained HTML file that opens offline
+         from disk. It
+       6 loads no CDN, no fonts and no scripts from the network.
+       7 
+     … +51 lines (ctrl+o to expand)
+
+⏺ Write(.claude/skills/module-docs/references/design-template.html)
+  ⎿  Wrote 132 lines to
+     .claude/skills/module-docs/references/design-template.html
+       1 <!DOCTYPE html>
+       2 <html lang="en">
+       3 <head>
+       4 <meta charset="utf-8">
+       5 <meta name="viewport" content="width=device-width, initial-scale
+         =1">
+       6 <meta name="built-from" content="Spec.md@00000000, test-cases.md
+         @00000000">
+       7 <title>Module NN — Title — Design</title>
+       8 <style>
+     … +124 lines (ctrl+o to expand)
+
+⏺ Now the plan guide. This is the one agents execute from, so it carries the
+  agent protocol.
+
+⏺ Write(.claude/skills/module-docs/references/plan.md)
+  ⎿  Wrote 114 lines to .claude/skills/module-docs/references/plan.md
+       1 # plan.md — development guide for agents
+       2 
+       3 **Role:** the instructions a Claude Code agent (or a person) fol
+         lows to build
+       4 the module. An agent with no other context must be able to pick
+         a task from it,
+       5 know exactly what to change and where, and prove it is done. It
+         holds **no
+       6 status**: progress goes in `status.md`.
+       7 
+     … +107 lines (ctrl+o to expand)
+
+⏺ Write(.claude/skills/module-docs/references/status.md)
+  ⎿  Wrote 70 lines to .claude/skills/module-docs/references/status.md
+       1 # status.md — task status, by agent
+       2 
+       3 **Role:** the single place where task progress lives. Agents app
+         end to it while
+       4 they work. `/module-docs NN status` keeps it in step with `plan.
+         md`. Nothing else
+       5 records To do / Done.
+       6 
+       7 ## Format
+       8 
+     … +62 lines (ctrl+o to expand)
+
+⏺ Now the checker script.
+
+⏺ Write(.claude/skills/module-docs/scripts/check.mjs)
+  ⎿  Wrote 223 lines to .claude/skills/module-docs/scripts/check.mjs
+       1 #!/usr/bin/env node
+       2 // Module doc checker for the module-docs skill. No dependencies
+         .
+       3 //
+       4 //   node check.mjs <module-dir>      presence, freshness and tr
+         aceability report
+       5 //   node check.mjs hash <file>...    print "name@hash" values f
+         or "Built from"
+       6 //
+       7 // Exit code 1 when any ERROR is reported, else 0.
+     … +216 lines (ctrl+o to expand)
+
+⏺ Running the checker against the existing modules to validate the parser:
+
+⏺ Bash(for m in 03-service-catalog 01-access-administration
+      05-timeline-documentation 04-incident-management; do node
+      .claude/skills/module-docs/scripts/check.mjs modu…)
+  ⎿  module-docs check — 03-service-catalog
+
+     ERROR Design.html: no <section data-screen="N"> found
+     … +164 lines (ctrl+o to expand)
+  ⎿  Created modules/01-access-administration/Plan.md +199
+        1 +# Module 01 — Access & Administration — Implementation Plan   
+        2 +                                                              
+        3 +| Field | Value |                                             
+        4 +|---|---|                                                     
+        5 +| Module | `01-access-administration` |                       
+        6 +| Source | Spec.md + requirement.md v1.1 |                    
+        7 +| Version | 1.0 |                                             
+        8 +| Date | 2026-12-22 |                                         
+        9 +| Status | Draft |                                            
+       10 +                                                              
+       11 +**Purpose:** the detailed plan Claude follows to implement thi
+          +s module. It contains no code.                                
+       12 +                                                              
+       13 +## 1. Summary and goals                                       
+       14 +                                                              
+       15 +This module answers "who is the user and what may they do" for
+          + the whole of System Tracker. It provides:                    
+       16 +                                                              
+       17 +- sign-in through the organization's SSO (OIDC or SAML), with 
+          +an optional email+password fallback (FR-ADM-01);              
+       18 +- three global roles (Admin, Responder, Viewer), enforced on t
+          +he server for every request (FR-ADM-02);                      
+       19 +- the Admin console: users, teams and severity definitions, pl
+          +us the navigation shell for Admin screens owned by other modul
+          +es (FR-ADM-03, FR-ADM-04);                                    
+       20 +- an immutable audit log of administrative and access changes 
+          +(FR-ADM-05, P1).                                              
+       21 +                                                              
+       22 +Goals: every other module can rely on one permission check and
+          + one current-user interface. No endpoint is left without autho
+          +rization (BR-2). Severity definitions are the single source fo
+          +r paging, cadence and postmortem rules.                       
+       23 +                                                              
+       24 +## 2. Inputs to read before starting                          
+       25 +                                                              
+       26 +1. `requirement.md` v1.1, especially §3, §5.10, §7, §8, §10 (N
+          +FR-05, NFR-07, NFR-08, NFR-09), §11 and §15.                  
+       27 +2. `Spec.md` (this folder).                                   
+       28 +3. `test-cases.md` (this folder). Tests are written from it fi
+          +rst.                                                          
+       29 +4. `tasks.md` (this folder). It is the tracker; follow its ide
+          +mpotency protocol.                                            
+       30 +5. `design.html` (this folder). Screens 1–9.                  
+       31 +6. `ux-review.md` (this folder). Findings to apply.           
+       32 +                                                              
+       33 +## 3. Dependencies                                            
+       34 +                                                              
+       35 +| Direction | Module / capability | Notes |                   
+       36 +|---|---|---|                                                 
+       37 +| Needs first | None internally — this is the foundation modul
+          +e | Spec §10 |                                                
+       38 +| Needs first (external) | Organization SSO provider (OIDC/SAM
+          +L); email service only if the password fallback needs reset | 
+          +Spec §10; reset is blocked by OP-4 |                          
+       39 +| Needed by | Every module | Current user, global role, time z
+          +one, permission check |                                       
+       40 +| Needed by | 03-service-catalog, 06-people-oncall, 08-action-
+          +tracking, 10-dashboards-reporting | Teams and team membership 
+          +|                                                             
+     … +159 lines (ctrl+o to expand)
+
+⏺ Files are appearing in 03 and 04 and modules/ is being written to by something
+  else during my work, so I'm checking what's there before adjusting the
+  parser. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Another session appears to be writing design.html, Plan.md and ux-review.md
+  into modules 01–11, which collided with my case-insensitive checks on macOS.
+  I'll inspect those files' format so the skill can treat them as inputs. 
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The parallel pipeline outputs plus some test files in a different heading
+  format would clash with the skill, so I'll update it to accept them as inputs,
+  matching filenames regardless of case and folding in the useful sections of
+  the existing Plan.md. · summary
+
+⏺ Bash(cd /Users/sameerkhan/WorkLab/B36-Assignment/.claude/skills/module-docs/sc
+      ripts && python3 - <<'EOF'
+      import re…)
+  ⎿  module-docs check — 01-access-administration
+
+     WARN  status.md missing
+     … +147 lines (ctrl+o to expand)
+  ⎿  Updated .claude/skills/module-docs/scripts/check.mjs +24 -7
+       6  //
+       7  // Exit code 1 when any ERROR is reported, else 0.
+       8 
+       9 -import { readFileSync, existsSync } from 'node:fs';            
+       9 +import { readFileSync, existsSync, readdirSync } from 'node:fs'
+         +;                                                              
+      10  import { createHash } from 'node:crypto';
+      11  import { basename, dirname, join, resolve } from 'node:path';
+      12 
+     ...
+      46      if (dirname(d) === d) return null;
+      47    }
+      48  }
+      49 -const pathOf = (name) => (name === 'requirement.md' ? findUp('r
+         -equirement.md', dir) : join(dir, name));                       
+      49 +// Files are matched case-insensitively (design.html == Design.
+         +html, Plan.md == plan.md); existing casing is kept.            
+      50 +const listing = readdirSync(dir);                              
+      51 +const actual = (name) => listing.find((f) => f.toLowerCase() ==
+         += name.toLowerCase());                                         
+      52 +const pathOf = (name) => (name === 'requirement.md' ? findUp('r
+         +equirement.md', dir) : actual(name) ? join(dir, actual(name)) :
+         + null);                                                        
+      53  const has = (name) => { const p = pathOf(name); return !!p && e
+          xistsSync(p); };
+      54  const text = {};
+      55  for (const d of DOCS) if (has(d)) text[d] = read(pathOf(d));
+      56 
+      57  // ── 1. presence ──
+      58  for (const d of DOCS) if (!text[d]) W(`${d} missing`);
+      56 -if (existsSync(join(dir, 'tasks.md'))) {                       
+      59 +for (const d of DOCS) if (text[d] && actual(d) !== d) I(`${d} p
+         +resent as ${actual(d)}`);                                      
+      60 +if (existsSync(join(dir, 'ux-review.md'))) I('ux-review.md pres
+         +ent — input to design/plan');                                  
+      61 +if (actual('tasks.md')) {                                      
+      62    W(text['plan.md']
+      63      ? 'legacy tasks.md still present alongside plan.md — confir
+          m migration and ask before deleting'
+      64      : 'legacy tasks.md present — migrate it into plan.md + stat
+          us.md');
+     ...
+      107  const tableRows = (t, kind) =>
+      108    t.split('\n').filter((l) => new RegExp(`^\\|\\s*\\**${kind}-
+           ${PFX}-\\d{3}\\**\\s*\\|`).test(l))
+      109      .map((l) => { const cells = l.split('|').slice(1, -1).map(
+           (c) => c.trim()); return { id: cells[0].replace(/\*/g, ''), ce
+           lls, line: l }; });
+      110 +// "#### TC-ADM-001 — title" followed by a bullet block, up to
+          + the next heading.                                            
+      111 +const headingBlocks = (t, kind) => {                          
+      112 +  const re = new RegExp(`^#{2,5}\\s+\\**(${kind}-${PFX}-\\d{3}
+          +)\\b[^\\n]*\\n([\\s\\S]*?)(?=^#{1,5}\\s|(?![\\s\\S]))`, 'gm');
+      113 +  return [...t.matchAll(re)].map((m) => ({ id: m[1], cells: [m
+          +[1], m[0]], line: m[0] }));                                   
+      114 +};                                                            
+      115  const dupes = (rows, where) => {
+      116    const seen = new Set();
+      117    for (const r of rows) { if (seen.has(r.id)) E(`${where}: dup
+           licate ID ${r.id}`); seen.add(r.id); }
+     … +33 lines (ctrl+o to expand)
+  ⎿  1 skill available
+
+⏺ The skill is registered. Two parser gaps are left: 07's test cases parse as 0,
+  and 04 has a few cases with no traced AC. I'll check whether those are real
+  problems or parser misses.
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ A third format: **TC-COM-001 — title** followed by a key/value table. I'll add
+  it to the block parser.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(.claude/skills/module-docs/scripts/check.mjs)
+  ⎿  Added 4 lines, removed 2 lines
+      107  const tableRows = (t, kind) =>
+      108    t.split('\n').filter((l) => new RegExp(`^\\|\\s*\\**${kind}-
+           ${PFX}-\\d{3}\\**\\s*\\|`).test(l))
+      109      .map((l) => { const cells = l.split('|').slice(1, -1).map(
+           (c) => c.trim()); return { id: cells[0].replace(/\*/g, ''), ce
+           lls, line: l }; });
+      110 -// "#### TC-ADM-001 — title" followed by a bullet block, up to
+          - the next heading.                                            
+      110 +// Block formats: "#### TC-ADM-001 — title" or "**TC-COM-001 —
+          + title**", followed by                                        
+      111 +// bullets or a Field | Value table, up to the next heading or
+          + block start.                                                 
+      112  const headingBlocks = (t, kind) => {
+      112 -  const re = new RegExp(`^#{2,5}\\s+\\**(${kind}-${PFX}-\\d{3}
+          -)\\b[^\\n]*\\n([\\s\\S]*?)(?=^#{1,5}\\s|(?![\\s\\S]))`, 'gm');
+      113 +  const start = `(?:#{2,5}\\s+\\**|\\*\\*)`;                  
+      114 +  const re = new RegExp(`^${start}(${kind}-${PFX}-\\d{3})\\b[^
+          +\\n]*\\n([\\s\\S]*?)(?=^#{1,5}\\s|^${start}${kind}-${PFX}-\\d{
+          +3}\\b|(?![\\s\\S]))`, 'gm');                                  
+      115    return [...t.matchAll(re)].map((m) => ({ id: m[1], cells: [m
+           [1], m[0]], line: m[0] }));
+      116  };
+      117  const dupes = (rows, where) => {
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ Module 11 shows a real edge case. Its requirements are owned by FR-ADM-…, but
+  its test IDs use RET, so the prefix has to come from the module's own TC/T IDs
+  first and fall back to the FR IDs.
+
+⏺ Update(.claude/skills/module-docs/scripts/check.mjs)
+  ⎿  Added 11 lines, removed 3 lines
+      83 
+      84  // ── 3. traceability ──
+      85  const spec = text['Spec.md'] || '';
+      86 -const pfxCounts = {};                                          
+      87 -for (const m of spec.matchAll(/\bFR-([A-Z]+)-\d+/g)) pfxCounts[
+         -m[1]] = (pfxCounts[m[1]] || 0) + 1;                            
+      88 -const PFX = Object.entries(pfxCounts).sort((a, b) => b[1] - a[1
+         -])[0]?.[0];                                                    
+      86 +// Module prefix: from the module's own TC / T IDs (a module ma
+         +y own requirements                                             
+      87 +// written under another FR prefix, e.g. 11-data-retention: FR-
+         +ADM-06 but TC-RET-001),                                        
+      88 +// falling back to the Spec's FR IDs.                          
+      89 +const topPrefix = (t, re) => {                                 
+      90 +  const c = {};                                                
+      91 +  for (const m of (t || '').matchAll(re)) c[m[1]] = (c[m[1]] ||
+         + 0) + 1;                                                       
+      92 +  return Object.entries(c).sort((a, b) => b[1] - a[1])[0]?.[0];
+      93 +};                                                             
+      94 +const PFX = topPrefix(text['test-cases.md'], /\bTC-([A-Z]+)-\d{
+         +3}\b/g)                                                        
+      95 +  || topPrefix((text['plan.md'] || '') + (actual('tasks.md') ? 
+         +read(join(dir, actual('tasks.md'))) : ''), /\bT-([A-Z]+)-\d{3}\
+         +b/g)                                                           
+      96 +  || topPrefix(spec, /\bFR-([A-Z]+)-\d+/g);                    
+      97  if (spec && !PFX) E('Spec.md: no FR-<PFX>-nn IDs found');
+      98 
+      99  // Expand references like "TC-SVC-001, 003–008", "TC-SVC-015–TC
+          -SVC-018", "TC-ADM-001 to TC-ADM-042".
+
+  Ran 1 shell command (ctrl+o to expand)
+  ⎿  1 skill available
+
+⏺ The synthetic test triggers every error class I designed it for. The module 11
+  error may be a real finding, so I'll check it:
+
+  Listed 1 directory (ctrl+o to expand)
+
+⏺ A new module-builder skill has appeared in .claude/skills/, which consumes
+  this doc set, so I'm checking it against the plan/status format and the
+  TC-RET-024 line next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The module-builder skill already builds on this one, so I'll add a status.md
+  sync to the plan build to match what it expects, then debug TC-RET-024, which
+  traces AC-06.6 but was read as AC-05.1. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The checker read an AC mentioned in the Notes, which belongs to another
+  module. Traces should come only from the Traces to field.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(.claude/skills/module-docs/scripts/check.mjs)
+  ⎿  Added 4 lines, removed 1 line
+      149      tcIds = new Set(rows.map((r) => r.id));
+      150      const covered = new Set();
+      151      for (const r of rows) {
+      152 -      const ids = [...r.line.matchAll(/\b(AC-\d+\.\d+|BR-\d+)\
+          -b/g)].map((m) => m[1]);                                       
+      152 +      // Only the "Traces to" field counts (Notes may cite oth
+          +er modules' ACs).                                             
+      153 +      // Table format: column 3. Block format: the "Traces to"
+          + line.                                                        
+      154 +      const traceText = r.cells.length > 2 ? r.cells[2] : (r.l
+          +ine.split('\n').find((l) => /traces to/i.test(l)) || r.line); 
+      155 +      const ids = [...traceText.matchAll(/\b(AC-\d+\.\d+|BR-\d
+          ++)\b/g)].map((m) => m[1]);                                    
+      156        if (!ids.length && !/NFR-\d+|§\d/.test(r.line)) W(`test-
+           cases.md: ${r.id} traces to no AC/BR/NFR`);
+      157        for (const id of ids) { covered.add(id); if (!specIds.ha
+           s(id)) E(`test-cases.md: ${r.id} traces to ${id}, not in Spec.
+           md`); }
+      158        if (!/withdrawn|blocked by op-/i.test(r.line)) liveTcs.a
+           dd(r.id);
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The checker passes on all 11 real modules and catches every planted error.
+  Next I'm aligning the skill text with the files on disk, including the
+  Plan.md, tasks.md and ux-review.md pipeline and the status.md sync that
+  module-builder depends on. · summary
+
+⏺ Update(.claude/skills/module-docs/SKILL.md)
+  ⎿  Added 10 lines
+      21  upstream doc does not say; if something is missing upstream, it
+           becomes an open
+      22  point (OP-n) in `Spec.md` and downstream items are marked **Blo
+          cked (OP-n)**.
+      23 
+      24 +**File names.** Match them case-insensitively. Some modules alr
+         +eady have                                                      
+      25 +`design.html` and `Plan.md`. If a file exists under any casing,
+         + keep that name and                                            
+      26 +edit it in place; never create a second copy with different cas
+         +ing (macOS treats                                              
+      27 +them as one file, Linux and git do not). For a new file, use th
+         +e casing most                                                  
+      28 +modules already use, so the repo stays consistent.             
+      29 +                                                               
+      30 +**Other docs in the folder** are inputs, not outputs. `ux-revie
+         +w.md` (a design                                                
+      31 +review with UX-<PFX>-nn findings) feeds `Design.html` fixes and
+         + plan tasks. A                                                 
+      32 +legacy `tasks.md` is migrated (see below). Leave any other file
+         + alone.                                                        
+      33 +                                                               
+      34  ## 1. Parse the arguments
+      35 
+      36  `$ARGUMENTS` = `<module> [target] [extra…]`
+
+⏺ Update(.claude/skills/module-docs/SKILL.md)
+  ⎿  Added 2 lines
+      70  - Any other missing upstream doc: go ahead, record the gap in t
+          he target doc
+      71    (e.g. plan UI tasks say "no design yet — re-run `/module-docs
+           NN design`") and
+      72    tell the user. Exception: `status` needs `plan.md`; without i
+          t, stop and say so.
+      73 +- Building `plan` always ends with a `status` sync, so `status.
+         +md` exists and                                                 
+      74 +  matches the plan's tasks. The `module-builder` skill relies o
+         +n this.                                                        
+      75 
+      76  **Full run** — process the five files in order 0 → 4. Each step
+           is an **update**,
+      77  not a rewrite, and uses the files just written by the step befo
+          re it. A step whose
+
+⏺ Update(.claude/skills/module-docs/SKILL.md)
+  ⎿  Added 22 lines, removed 7 lines
+      102  - **Status lives only in `status.md`.** `plan.md`, `test-cases
+           .md` and `Spec.md`
+      103    never carry To do / Done.
+      104 
+      105 -### Legacy `tasks.md`                                         
+      105 +### Legacy `tasks.md` and the older `Plan.md` layout          
+      106 
+      107 -Modules 01 and 03 have a `tasks.md` that combines the plan wit
+          -h status. The first time                                      
+      108 -you build `plan.md` for such a module, carry every task over w
+          -ith the **same ID**                                           
+      109 -and definition into `plan.md`, and its Status/Updated values i
+          -nto `status.md`                                               
+      110 -as log entries by agent `migrated-from-tasks.md`. Replace refe
+          -rences to                                                     
+      111 -`tasks.md` in `test-cases.md` with `plan.md` / `status.md`. Th
+          -en ask the user                                               
+      112 -whether to delete `tasks.md`; do not delete it unasked.       
+      107 +Several modules were generated with a `Plan.md` (summary, depe
+          +ndencies, technical                                           
+      108 +design, build steps that point at task IDs) plus a `tasks.md` 
+          +(task table with                                              
+      109 +Status / Updated, plus an idempotency protocol). The first tim
+          +e you build the plan                                          
+      110 +for such a module:                                            
+      111 
+      112 +1. Carry every task from `tasks.md` into the plan's task index
+          + and detail blocks                                            
+      113 +   with the **same ID**, definition, dependencies and Verify. 
+      114 +2. Keep the old `Plan.md` content that is still right (summary
+          +, dependencies,                                               
+      115 +   data model, API, jobs, real-time events, UI screen list, te
+          +st strategy, risks,                                           
+      116 +   definition of done) in the matching sections of the new lay
+          +out                                                           
+      117 +   ([references/plan.md](references/plan.md)). Drop the "Build
+          + steps" table; the                                            
+      118 +   task index replaces it.                                    
+      119 +3. Move each task's Status / Updated into `status.md` as Log e
+          +ntries by agent                                               
+      120 +   `migrated-from-tasks.md`. Use the Updated date, or today if
+          + it is blank.                                                 
+      121 +4. Replace references to `tasks.md` in `test-cases.md`, `Plan.
+          +md` and                                                       
+      122 +   `ux-review.md` with `plan.md` / `status.md`.               
+      123 +5. Ask the user whether to delete `tasks.md`; do not delete it
+          + unasked.                                                     
+      124 +                                                              
+      125 +If `tasks.md` was modified after `status.md` was last written 
+          +(another tool is                                              
+      126 +still updating it), re-migrate its statuses before anything el
+          +se, and warn the user                                         
+      127 +that two trackers are live.                                   
+      128 +                                                              
+      129  ## 4. Verify and report
+      130 
+      131  1. Re-run `check.mjs` on the module. Fix every **ERROR** it re
+           ports for the
+
+⏺ Now the plan guide, which picks up the technical-design sections the existing
+  Plan.md files do well:
+
+⏺ Update(.claude/skills/module-docs/references/plan.md)
+  ⎿  Added 23 lines, removed 5 lines
+      32  | Built from | Spec.md@…, test-cases.md@…, Design.html@… |
+      33 
+      34  ## 1. Agent protocol
+      35 -## 2. Context              — stack, where code goes, commands, 
+         -conventions                                                    
+      36 -## 3. Cross-module dependencies — capability | owning module | 
+         -task ID there | needed by                                      
+      37 -## 4. Task index           — one table per phase               
+      38 -## 5. Tasks                — one detail block per task         
+      39 -## 6. Definition of done for the module                        
+      35 +## 2. Context              — summary of what the module deliver
+         +s; stack, where code goes, commands, conventions               
+      36 +## 3. Dependencies                                             
+      37 +### 3.1 Must exist first   — module | capability | its task ID 
+         +| needed by (local task IDs)                                   
+      38 +### 3.2 Modules that depend on this one — module | what it uses
+      39 +## 4. Technical design     — derived from Spec §6–§7; no code  
+      40 +### 4.1 Data model         — entities, fields, constraints, ind
+         +exes, migrations                                               
+      41 +### 4.2 Domain rules and services — where each BR is enforced  
+      42 +### 4.3 API                — method | path | role | request | r
+         +esponse | errors (403/404/409/422)                             
+      43 +### 4.4 Background jobs    — if any                            
+      44 +### 4.5 Real-time events   — event | payload | who receives it 
+         +| the 2 s NFR                                                  
+      45 +### 4.6 Events emitted to other modules (timeline, notification
+         +s, audit)                                                      
+      46 +### 4.7 UI screens         — Design screen → route → components
+         + → data                                                        
+      47 +## 5. Task index           — one table per phase               
+      48 +## 6. Tasks                — one detail block per task         
+      49 +## 7. Test strategy        — levels, where tests live, how to r
+         +un one TC, performance suite                                   
+      50 +## 8. Definition of done per phase                             
+      51 +## 9. Risks and open points — item | how the plan handles it (O
+         +P-n provisional / blocks T-…)                                  
+      52  ## Change log
+      53  ```
+      54 
+      55 +Sections 4 and 6 are what make the plan executable: an agent sh
+         +ould never have                                                
+      56 +to design an API or a table itself. If the Spec does not decide
+         + a detail that                                                 
+      57 +the design needs (a field length, an error code), choose the co
+         +nventional one,                                                
+      58 +mark it **Plan decision**, and list it in §9 so a reviewer sees
+         + it. If the choice                                             
+      59 +would change behaviour a user sees, make it an OP-n instead.   
+      60 +                                                               
+      61  ### §1 Agent protocol (copy, adjusting the module name)
+      62 
+      63  1. Read `Spec.md`, `test-cases.md`, the screens of `Design.html
+          ` your task names,
+
+⏺ Bash(cd /Users/sameerkhan/WorkLab/B36-Assignment/.claude/skills/module-docs/re
+      ferences && sed -i '' 's/^### §4 Task index$/### §5 Task index/; s/^### §5
+      Task detail…)
+  ⎿  61:### §1 Agent protocol (copy, adjusting the module name)
+     83:### §5 Task index
+     97:### §6 Task detail block
+     … +8 lines (ctrl+o to expand)
+  ⎿  Updated .claude/skills/module-docs/references/plan.md +3 -2
+      80  9. Never edit `plan.md`, `Spec.md`, `test-cases.md` or `Design.
+          html` while
+      81     implementing; they are regenerated by `/module-docs`.
+      82 
+      83 -### §4 Task index                                              
+      83 +### §5 Task index                                              
+      84 
+      85  One table per phase: **MVP (P0)**, **v1 (P1)**, **Later (P2)**.
+      86 
+     ...
+       94  - A task blocked by an open point says **Blocked (OP-n)** in i
+           ts Task cell. That is
+       95    a property of the plan, not a status, and the checker allows
+            it.
+       96 
+       97 -### §5 Task detail block                                      
+       97 +### §6 Task detail block                                      
+       98 
+       99  ```markdown
+      100  ### T-SVC-004 — Catalog service and API
+     ...
+      112 
+      113  ## Rules
+      114 
+      115 +- **Inputs beyond the docs:** open `ux-review.md` findings bec
+          +ome tasks (one per phase they are tagged for), each verified b
+          +y re-checking the built UI.                                   
+      116  - **Shape of the plan:** first task of each phase writes the f
+           ailing tests for
+      117    that phase's TCs; then data model → services/API → real-time
+           /async → UI per
+      118    screen → cross-cutting (audit, privacy, retention hooks) → p
+           hase verification
+  ⎿  Updated .claude/skills/module-builder/SKILL.md +1 -1
+      56 
+      57  ## 3. Work out the build list
+      58 
+      59 -From `plan.md` §4 and `status.md`, list the tasks in scope and 
+         -classify each:                                                 
+      59 +From `plan.md` §5 and `status.md`, list the tasks in scope and 
+         +classify each:                                                 
+      60 
+      61  - **Done** in `status.md` → skip (run its Verify only if later
+          work could have broken it — the final test run covers that).
+      62  - **In progress** by another agent, last entry < 24 h → skip, l
+          ist under *Blocker*.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've built the /module-docs skill in .claude/skills/module-docs/. It's
+  registered in this session, but I haven't run it on a real module yet. I did
+  test its checker script on all 11 modules and on a fake module seeded with
+  mistakes. The fake one triggered every error the checker is designed to
+  report, and the real modules came out with no false errors.
+
+  How you call it
+
+  ┌────────────────────────────┬────────────────────────────────────────────┐
+  │          Command           │                What it does                │
+  ├────────────────────────────┼────────────────────────────────────────────┤
+  │ /module-docs 03            │ Updates the whole folder in order: Spec →  │
+  │                            │ test cases → design → plan → status        │
+  ├────────────────────────────┼────────────────────────────────────────────┤
+  │ /module-docs 03 spec (or   │                                            │
+  │ tests, design, plan,       │ Builds or updates only that file           │
+  │ status)                    │                                            │
+  ├────────────────────────────┼────────────────────────────────────────────┤
+  │ /module-docs 03 status     │ An agent records a status change; it runs  │
+  │ T-SVC-004 done "note"      │ the task's check first and refuses to mark │
+  │                            │  it done if that fails                     │
+  └────────────────────────────┴────────────────────────────────────────────┘
+
+  The module can be given as 3, 03, service-catalog or the full folder name. An
+  unknown NN-name starts a new module once you confirm it.
+
+  How it works
+  - One guide per file, based on the format your existing Spec and test-case
+    files already use. Design gets a starter HTML page that uses the app's own
+    colours and styles, and shows every screen state (empty, error, read-only,
+    mobile).
+  - plan.md is the agents' build guide. It sets out the rules agents follow
+    (claim a task, write tests first, check before marking done), the technical
+    design (tables, API, events, screens) and each task with its files, steps
+    and a check command. It never holds status.
+  - status.md has a board of every task plus a log agents only add to, so you
+    can see who changed what and when.
+  - IDs never change. Requirement, test and task numbers are never renumbered;
+    items that no longer apply are marked Withdrawn. Anything the source docs
+    don't decide becomes an open point in the Spec instead of a guess.
+  - Checker script (scripts/check.mjs): reports missing files, docs that are out
+    of date because their source changed, and broken links between docs (a
+    requirement with no test, a test the plan doesn't cover, missing tasks,
+    dependency loops, status board vs. log mismatches).
+
+  Things that happened while I built it
+  - Another generator was writing to modules/ at the same time, probably another
+    session of yours. It created design.html, Plan.md, tasks.md and
+    ux-review.md in several modules. The skill treats these as inputs. The first
+    time it builds a plan for such a module, it moves tasks.md into plan.md and
+    status.md, keeping the same task IDs. It asks before deleting tasks.md.
+  - A module-builder skill also appeared, which follows these plans. I changed
+    one line in its SKILL.md, a section reference (§4 → §5) that my new plan
+    layout had shifted. Since that file isn't mine, check you're happy with that
+    edit.
+  - File names: I kept Spec.md, not Specs.md, so existing references don't
+    break. The other generator writes design.html and Plan.md, while you asked
+    for Design.html and plan.md. The skill keeps whatever name already exists,
+    because on a Mac those count as the same file but git treats them as
+    different.
+
+  Nothing is committed. A good first real run would be /module-docs 03: module
+  03 has every file type plus a tasks.md to migrate, so it exercises the whole
+  skill.
+
+  Which file-name casing do you want as the standard for new modules:
+  Design.html / plan.md, or the other generator's design.html / Plan.md?
+
+✻ Baked for 7m 4s · done 3:45 PM

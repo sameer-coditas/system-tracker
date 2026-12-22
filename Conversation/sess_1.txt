@@ -1,0 +1,2080 @@
+ ▐▛███▛█   Claude Code v2.1.345
+▝▜██████▀  Opus 5.5 · Claude Team
+ ▝▝   ▝▝   ~/WorkLab/B36-Assignment
+
+
+❯ this is the problem statement: When a production system goes down,            
+  engineering teams need to coordinate people, understand what's broken,        
+  communicate updates, track actions, and document what happened. We need to    
+  create an application for the same, create a requirment.md you can name it    
+  System Tracker.                                                               
+
+  Listed 1 directory (ctrl+o to expand)
+
+⏺ Write(requirement.md)
+  ⎿  Wrote 330 lines to requirement.md
+      1 # System Tracker — Requirements Document
+      2 
+      3 | Field        | Value                                  |
+      4 |--------------|----------------------------------------|
+      5 | Product      | System Tracker                         |
+      6 | Document     | Product & Technical Requirements       |
+      7 | Version      | 1.0 (Draft)                            |
+      8 | Date         | 2026-12-22                             |
+      9 | Status       | For review                             |
+     … +321 lines (ctrl+o to expand)
+
+⏺ I've written the requirements document for System Tracker to
+  /Users/sameerkhan/WorkLab/B36-Assignment/requirement.md. I named it
+  requirement.md.
+
+  It's organized around the five needs in your problem statement:
+
+  ┌────────────────┬──────────┬─────────────────────────────────────────────┐
+  │      Need      │ Section  │               What it covers                │
+  ├────────────────┼──────────┼─────────────────────────────────────────────┤
+  │ Coordinate     │          │ Incident roles (lead, comms, note-taker),   │
+  │ people         │ §5.2     │ paging, escalation, on-call rota,           │
+  │                │          │ video-call link                             │
+  ├────────────────┼──────────┼─────────────────────────────────────────────┤
+  │ Understand     │          │ Catalog of services, live status board,     │
+  │ what's broken  │ §5.3     │ per-service health, evidence links, a       │
+  │                │          │ pinned "what we know" summary, runbooks     │
+  ├────────────────┼──────────┼─────────────────────────────────────────────┤
+  │                │          │ Structured updates for internal and wider   │
+  │ Communicate    │ §5.4     │ audiences, subscriptions, reminders when an │
+  │ updates        │          │  update is due, Slack/Teams, a public       │
+  │                │          │ status page                                 │
+  ├────────────────┼──────────┼─────────────────────────────────────────────┤
+  │                │          │ Action items with owner, status and due     │
+  │ Track actions  │ §5.5     │ time, split into fixes during the incident  │
+  │                │          │ and follow-ups after; a "my action items"   │
+  │                │          │ view                                        │
+  ├────────────────┼──────────┼─────────────────────────────────────────────┤
+  │                │          │ Automatic timeline that can't be edited or  │
+  │ Document what  │ §5.6–5.7 │ deleted, response-time metrics,             │
+  │ happened       │          │ post-incident review pre-filled from the    │
+  │                │          │ timeline                                    │
+  └────────────────┴──────────┴─────────────────────────────────────────────┘
+
+  The document also includes:
+  - Background: problem statement, goals and what's out of scope, user types,
+    and a glossary.
+  - Rules: the incident stages (§6) and default severity levels from SEV1 to
+    SEV4 (§7).
+  - Design: a data model (§8), user stories with acceptance criteria (§9),
+    performance and security requirements (§10), and a suggested architecture
+    that isn't binding (§11).
+  - Planning: a release plan, success metrics, assumptions, and open questions
+    (§12–15).
+
+  Every requirement has an ID (e.g. FR-INC-01) and a priority: P0 for the first
+  release, P1 for v1, P2 for later.
+
+  The open questions in §15 need your decision before the scope is final:
+  - Should v1 connect to an existing on-call tool, or is the built-in rota
+    enough?
+  - Do you need a public status page, or only internal status?
+  - Is the main chat tool Slack or Microsoft Teams?
+  - Are there compliance rules that affect how long data is kept or where it's
+    stored?
+  - Is SMS or phone paging in scope?
+  - Who can change an incident's severity?
+
+✻ Worked for 1m 29s · done 3:10 PM
+
+※ recap: The goal is a requirements document for System Tracker, an incident-management app, and it's written to requirement.md in your B36-Assignment folder. Next, you need to answer the six open questions in section 15 so the scope can be finalized. (turn off recaps in /config)
+
+❯ #1 - built in rota is enough, #2 - Only internal is fine, #3 - Use Slack, #4  
+  - Keep no more  than 90 days, #5 - Not for now, #6 - Admin                    
+
+⏺ Update(requirement.md)
+  ⎿  Added 2 lines, removed 2 lines
+       4  |--------------|----------------------------------------|
+       5  | Product      | System Tracker                         |
+       6  | Document     | Product & Technical Requirements       |
+       7 -| Version      | 1.0 (Draft)                            |      
+       7 +| Version      | 1.1 (Draft)                            |      
+       8  | Date         | 2026-12-22                             |
+       9 -| Status       | For review                             |      
+       9 +| Status       | For review — open questions resolved (see §15)
+         + |                                                             
+      10 
+      11  ---
+      12 
+
+⏺ Update(requirement.md)
+  ⎿  Added 5 lines, removed 1 line
+      31  - Replacing monitoring/observability tools (System Tracker cons
+          umes their alerts; it does not collect metrics or logs).
+      32  - Being a general-purpose ticketing system for non-incident wor
+          k.
+      33  - Automated remediation (running scripts against production).
+      34 -- A full on-call scheduling engine (v1 integrates with an exist
+         -ing one or uses a simple rota; see §5.2).                      
+      34 +- Integration with external on-call tools (e.g., PagerDuty, Ops
+         +genie). The built-in rota (§5.2) is the only on-call source.   
+      35 +- SMS or phone-call paging. Notifications go by email, Slack an
+         +d in-app only.                                                 
+      36 +- A public, customer-facing status page. All status information
+         + is internal and requires login.                               
+      37 +- Microsoft Teams or any chat platform other than Slack.       
+      38 +- Long-term archiving. Data is kept for at most 90 days (§10, N
+         +FR-07).                                                        
+      39 
+      40  ## 3. Users and Personas
+      41 
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      42  | Persona | Description | Primary needs |
+      43  |---|---|---|
+      44  | **Responder / On-call Engineer** | Engineer paged to investig
+          ate and fix | Context fast, record findings, take and update ta
+          sks |
+      45 -| **Incident Commander (IC)** | Owns coordination for one incid
+         -ent; may not touch the fix | Assign roles, set severity, drive 
+         -cadence, make decisions |                                      
+      45 +| **Incident Commander (IC)** | Owns coordination for one incid
+         +ent; may not touch the fix | Assign roles, request severity cha
+         +nges, drive cadence, make decisions |                          
+      46  | **Communications Lead** | Writes updates for stakeholders and
+           customers | Templates, approval, broadcast to channels and sta
+          tus page |
+      47  | **Service Owner / Team Lead** | Owns one or more services | K
+          now when their service is affected, review history |
+      48  | **Stakeholder** (support, product, leadership) | Needs to kno
+          w impact and ETA, not the details | Read-only summary, subscrip
+          tions, notifications |
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      46  | **Communications Lead** | Writes updates for stakeholders and
+           customers | Templates, approval, broadcast to channels and sta
+          tus page |
+      47  | **Service Owner / Team Lead** | Owns one or more services | K
+          now when their service is affected, review history |
+      48  | **Stakeholder** (support, product, leadership) | Needs to kno
+          w impact and ETA, not the details | Read-only summary, subscrip
+          tions, notifications |
+      49 -| **Administrator** | Configures the tool | Manage users, teams
+         -, services, severities, integrations |                         
+      49 +| **Administrator** | Configures the tool; sole authority on se
+         +verity changes | Manage users, teams, services, rotas, severiti
+         +es, integrations; approve or change incident severity |        
+      50 
+      51  ## 4. Key Concepts and Glossary
+      52 
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      73  | FR-INC-01 | Any authenticated user can declare an incident wi
+          th: title, description, severity, affected service(s). Only tit
+          le and severity are mandatory. | P0 |
+      74  | FR-INC-02 | Each incident gets a unique, human-readable ID (e
+          .g., `INC-2026-0042`). | P0 |
+      75  | FR-INC-03 | Incidents can be created automatically from an al
+          ert via webhook (see §5.9), with the alert payload attached. |
+          P1 |
+      76 -| FR-INC-04 | Users can edit title, description, severity, affe
+         -cted services and impact summary; every change is recorded on t
+         -he timeline with who and when. | P0 |                          
+      76 +| FR-INC-04 | Responders can edit title, description, affected 
+         +services and impact summary; every change is recorded on the ti
+         +meline with who and when. Severity is governed by FR-INC-11. | 
+         +P0 |                                                           
+      77  | FR-INC-05 | Incidents move through the lifecycle in §6; inval
+          id transitions are rejected. | P0 |
+      78  | FR-INC-06 | Duplicate incidents can be merged into a primary
+          incident; the duplicate's timeline is linked, not lost. | P1 |
+      79  | FR-INC-07 | Related incidents can be linked to each other. |
+          P2 |
+
+⏺ Update(requirement.md)
+  ⎿  Added 2 lines
+      80  | FR-INC-08 | Incidents can be tagged (free-form labels) for se
+          arch and reporting. | P1 |
+      81  | FR-INC-09 | Incidents can be marked **private** (security inc
+          idents), visible only to invited members and admins. | P1 |
+      82  | FR-INC-10 | Customer impact fields: impact start time, detect
+          ion time, number/percentage of users affected, regions affected
+          . | P1 |
+      83 +| FR-INC-11 | **Severity changes are Admin-only.** The declarer
+         + sets the initial severity when declaring; after that only an A
+         +dmin can change it. The server rejects severity changes from an
+         +y other role. Each change records the old value, new value, Adm
+         +in and reason on the timeline. | P0 |                          
+      84 +| FR-INC-12 | Any responder (including the IC) can **request** 
+         +a severity change with a reason. All Admins are notified (in-ap
+         +p, email, Slack); the request shows on the incident until an Ad
+         +min approves or rejects it, and the outcome is recorded on the 
+         +timeline. | P0 |                                               
+      85 
+      86  ### 5.2 People and Coordination
+      87 
+
+⏺ Update(requirement.md)
+  ⎿  Added 4 lines, removed 4 lines
+       91  | FR-PPL-02 | Roles (IC, Comms Lead, Scribe, SME) can be assig
+           ned to users; one IC per incident at a time. | P0 |
+       92  | FR-PPL-03 | Users can join an incident as a responder or fol
+           low it as an observer. | P0 |
+       93  | FR-PPL-04 | The IC can page/notify a team or individual from
+            inside the incident. | P0 |
+       94 -| FR-PPL-05 | Each service has an owning team; declaring an in
+          -cident against a service notifies that team's on-call contact.
+          - | P0 |                                                       
+       95 -| FR-PPL-06 | A simple on-call rota per team (weekly rotation,
+          - overrides) for organizations without an external tool. | P1 |
+       96 -| FR-PPL-07 | Integration with an external on-call tool (e.g.,
+          - PagerDuty, Opsgenie) to resolve and page on-call engineers. |
+          - P2 |                                                         
+       97 -| FR-PPL-08 | Escalation: if a page is not acknowledged within
+          - a configurable time (default 5 min for SEV1), escalate to the
+          - next contact. | P1 |                                         
+       94 +| FR-PPL-05 | Each service has an owning team; declaring an in
+          +cident against a service notifies that team's current on-call 
+          +engineer from the built-in rota (FR-PPL-06). | P0 |           
+       95 +| FR-PPL-06 | **Built-in on-call rota** per team: primary and 
+          +secondary on-call, weekly (or configurable) rotation, and temp
+          +orary overrides (swaps, leave). This is the only source of on-
+          +call information; no external on-call tool is used. | P0 |    
+       96 +| FR-PPL-07 | "Who's on call now" view per team, plus each use
+          +r's upcoming on-call shifts. | P0 |                           
+       97 +| FR-PPL-08 | Escalation: if a page is not acknowledged within
+          + a configurable time (default 5 min for SEV1), escalate from p
+          +rimary to secondary, then to the team lead. Pages go by email,
+          + Slack DM and in-app notification only; no SMS or phone calls.
+          + | P1 |                                                       
+       98  | FR-PPL-09 | The incident page shows a live "who's here" list
+            with each person's role. | P0 |
+       99  | FR-PPL-10 | A conference/war-room link (video call URL) can
+           be attached and is prominently shown. | P1 |
+      100 
+
+⏺ Update(requirement.md)
+  ⎿  Added 5 lines, removed 5 lines
+      119  | FR-COM-02 | Updates have an audience: **internal** (responde
+           rs) or **stakeholder** (wider org). | P0 |
+      120  | FR-COM-03 | Update templates per severity and status (e.g.,
+           "Investigating", "Mitigated"). | P1 |
+      121  | FR-COM-04 | Update cadence reminders: the Comms Lead/IC is r
+           eminded when the next update is due (default SEV1: 30 min, SEV
+           2: 60 min, SEV3/4: on change). | P1 |
+      122 -| FR-COM-05 | Stakeholders can subscribe to an incident, a ser
+          -vice, or all SEV1/SEV2 incidents, and receive updates by email
+          - and/or chat. | P0 |                                          
+      123 -| FR-COM-06 | Broadcast updates to configured chat channels (S
+          -lack/Microsoft Teams). | P1 |                                 
+      124 -| FR-COM-07 | Optional approval step before a stakeholder/exte
+          -rnal update is published. | P2 |                              
+      125 -| FR-COM-08 | Public status page (read-only, no login) showing
+          - customer-facing service status and published external updates
+          -. | P2 |                                                      
+      122 +| FR-COM-05 | Stakeholders can subscribe to an incident, a ser
+          +vice, or all SEV1/SEV2 incidents, and receive updates by email
+          + and/or Slack. | P0 |                                         
+      123 +| FR-COM-06 | Broadcast updates to configured Slack channels (
+          +e.g., a company-wide `#incidents` channel and per-team channel
+          +s). | P1 |                                                    
+      124 +| FR-COM-07 | Optional approval step before a stakeholder upda
+          +te is published. | P2 |                                       
+      125 +| FR-COM-08 | Internal status page (login required) showing th
+          +e current status of all services and the latest stakeholder up
+          +dates. There is no public status page. | P0 |                 
+      126  | FR-COM-09 | Incident discussion/comment thread on the incide
+           nt page, with @mentions that notify the mentioned user. | P0 |
+      127 -| FR-COM-10 | Auto-create a dedicated chat channel per inciden
+          -t and mirror key messages back to the timeline. | P2 |        
+      127 +| FR-COM-10 | Auto-create a dedicated Slack channel per incide
+          +nt, invite responders, and mirror key messages back to the tim
+          +eline. | P2 |                                                 
+      128 
+      129  ### 5.5 Action Tracking
+      130 
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      136  | FR-ACT-04 | Action item changes appear on the incident timel
+           ine. | P0 |
+      137  | FR-ACT-05 | Owners are notified on assignment and when an it
+           em is overdue. | P1 |
+      138  | FR-ACT-06 | "My action items" view across all incidents for
+           the logged-in user. | P0 |
+      139 -| FR-ACT-07 | Follow-up action items can be exported to / sync
+          -ed with an external tracker (e.g., Jira) with a back-link. | P
+          -2 |                                                           
+      139 +| FR-ACT-07 | Follow-up action items can be exported to / sync
+          +ed with an external tracker (e.g., Jira) with a back-link. Ite
+          +ms still open when their incident nears the 90-day limit (NFR-
+          +07) must be moved to such a tracker to keep them. | P2 |      
+      140  | FR-ACT-08 | Report of open follow-up items by team and age.
+           | P1 |
+      141 
+      142  ### 5.6 Timeline and Documentation
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      149  | FR-DOC-04 | Timeline entries cannot be deleted; they can be
+           corrected by a later entry or hidden by an admin with an audit
+            record. | P0 |
+      150  | FR-DOC-05 | All times are stored in UTC and displayed in the
+            user's time zone, with the zone shown. | P0 |
+      151  | FR-DOC-06 | Key metrics are computed automatically: time to
+           detect (TTD), time to acknowledge (TTA), time to mitigate (TTM
+           ), time to resolve (TTR). | P1 |
+      152 -| FR-DOC-07 | The full incident (summary, timeline, updates, a
+          -ctions) can be exported as Markdown and PDF. | P1 |           
+      152 +| FR-DOC-07 | The full incident (summary, timeline, updates, a
+          +ctions) can be exported as Markdown and PDF. Exported files ar
+          +e outside System Tracker's retention control; the export scree
+          +n says so. | P1 |                                             
+      153 
+      154  ### 5.7 Postmortem (Post-Incident Review)
+      155 
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      170  |---|---|---|
+      171  | FR-RPT-01 | Home dashboard: active incidents sorted by sever
+           ity, then age; my roles and my open action items. | P0 |
+      172  | FR-RPT-02 | Incident list with filters: status, severity, se
+           rvice, team, tag, date range, IC; full-text search on title, d
+           escription and timeline. | P0 |
+      173 -| FR-RPT-03 | Reports: incident count by severity/service/team
+          - over time, MTTA/MTTR trends, root cause breakdown, follow-up 
+          -completion rate. | P1 |                                       
+      173 +| FR-RPT-03 | Reports: incident count by severity/service/team
+          + over time, MTTA/MTTR trends, root cause breakdown, follow-up 
+          +completion rate. Reports cover at most the last 90 days, the d
+          +ata that is retained. | P1 |                                  
+      174  | FR-RPT-04 | Export incident list and reports to CSV. | P1 |
+      175 
+      176  ### 5.9 Integrations
+
+⏺ Update(requirement.md)
+  ⎿  Added 2 lines, removed 1 line
+      178  | ID | Requirement | Priority |
+      179  |---|---|---|
+      180  | FR-INT-01 | Inbound webhook API to create/update incidents f
+           rom monitoring tools (e.g., Prometheus Alertmanager, Datadog,
+           Grafana, CloudWatch). | P1 |
+      181 -| FR-INT-02 | Notifications by email (P0) and Slack/Microsoft 
+          -Teams (P1). | P0/P1 |                                         
+      181 +| FR-INT-02 | Notifications in-app and by email (P0) and Slack
+          + DM/channel (P1). Slack is the only chat platform; no SMS or p
+          +hone calls. | P0/P1 |                                         
+      182 +| FR-INT-06 | Slack app: declare an incident (`/incident` comm
+          +and), post an update, and acknowledge a page from Slack. | P1 
+          +|                                                             
+      183  | FR-INT-03 | Public REST API covering incidents, updates, act
+           ion items, services, with token authentication. | P1 |
+      184  | FR-INT-04 | Outbound webhooks on incident events (created, s
+           everity changed, resolved) for other systems to consume. | P2
+           |
+      185  | FR-INT-05 | Jira (or similar) integration for follow-up acti
+           on items. | P2 |
+
+⏺ Update(requirement.md)
+  ⎿  Added 2 lines, removed 2 lines
+      189  | ID | Requirement | Priority |
+      190  |---|---|---|
+      191  | FR-ADM-01 | Login with organization SSO (OIDC/SAML); email+p
+           assword as fallback for small deployments. | P0 |
+      192 -| FR-ADM-02 | Role-based access: **Admin**, **Responder** (can
+          - declare and work incidents), **Viewer** (read-only, can subsc
+          -ribe). | P0 |                                                 
+      193 -| FR-ADM-03 | Admins manage users, teams, services, severity d
+          -efinitions, update cadences and templates. | P0 |             
+      192 +| FR-ADM-02 | Role-based access: **Admin** (configure the tool
+          +; only role that can change an incident's severity after decla
+          +ration), **Responder** (can declare and work incidents, set in
+          +itial severity, request severity changes), **Viewer** (read-on
+          +ly, can subscribe). | P0 |                                    
+      193 +| FR-ADM-03 | Admins manage users, teams, on-call rotas, servi
+          +ces, severity definitions, update cadences and templates. | P0
+          + |                                                            
+      194  | FR-ADM-04 | Configurable severity levels with descriptions a
+           nd examples shown at declaration time. | P0 |
+      195  | FR-ADM-05 | Audit log of administrative and access changes.
+           | P1 |
+      196 
+
+⏺ Update(requirement.md)
+  ⎿  Added 3 lines, removed 1 line
+      192  | FR-ADM-02 | Role-based access: **Admin** (configure the tool
+           ; only role that can change an incident's severity after decla
+           ration), **Responder** (can declare and work incidents, set in
+           itial severity, request severity changes), **Viewer** (read-on
+           ly, can subscribe). | P0 |
+      193  | FR-ADM-03 | Admins manage users, teams, on-call rotas, servi
+           ces, severity definitions, update cadences and templates. | P0
+            |
+      194  | FR-ADM-04 | Configurable severity levels with descriptions a
+           nd examples shown at declaration time. | P0 |
+      195 -| FR-ADM-05 | Audit log of administrative and access changes. 
+          -| P1 |                                                        
+      195 +| FR-ADM-05 | Audit log of administrative and access changes, 
+          +including every severity change and request. | P1 |           
+      196 +| FR-ADM-06 | Data retention: a daily job permanently deletes 
+          +each incident and everything attached to it (timeline, updates
+          +, action items, attachments, postmortem, related audit and not
+          +ification records) once it is older than the retention period 
+          +(default and maximum: 90 days from declaration; see NFR-07). |
+          + P0 |                                                         
+      197 +| FR-ADM-07 | 14 days before deletion, the IC and owners of op
+          +en action items are notified (in-app, email, Slack) and the in
+          +cident shows a "Deletes on <date>" banner. | P1 |             
+      198 
+      199  ## 6. Incident Lifecycle
+      200 
+
+⏺ Update(requirement.md)
+  ⎿  Added 2 lines
+      225  - **Resolved → Investigating** (reopen) is allowed if the prob
+           lem recurs within a configurable window (default 72 h); otherw
+           ise a new linked incident is created.
+      226  - An incident declared by mistake can be marked **Cancelled**
+           from any state before Resolved, with a reason.
+      227  - Every transition records user, time and an optional note on
+           the timeline.
+      228 +- Severity can be changed in any state before Closed, by an Ad
+          +min only (FR-INC-11).                                         
+      229 +- Whatever the state, an incident is permanently deleted 90 da
+          +ys after declaration (FR-ADM-06).                             
+      230 
+      231  ## 7. Severity Definitions (default, configurable)
+      232 
+⏺ Update(requirement.md)
+  ⎿  Added 4 lines, removed 2 lines
+      232 
+      233  | Severity | Definition | Example | Page | Update cadence | Po
+           stmortem |
+      234  |---|---|---|---|---|---|
+      235 -| **SEV1** | Critical: core service down or data loss/security
+          - breach affecting many customers | Checkout unavailable for al
+          -l users | Immediately, all hours | Every 30 min | Required |  
+      236 -| **SEV2** | Major: significant degradation or a key feature d
+          -own for a subset of users | Payments failing in one region | I
+          -mmediately, all hours | Every 60 min | Required |             
+      235 +| **SEV1** | Critical: core service down or data loss/security
+          + breach affecting many customers | Checkout unavailable for al
+          +l users | Primary on-call immediately, all hours | Every 30 mi
+          +n | Required |                                                
+      236 +| **SEV2** | Major: significant degradation or a key feature d
+          +own for a subset of users | Payments failing in one region | P
+          +rimary on-call immediately, all hours | Every 60 min | Require
+          +d |                                                           
+      237  | **SEV3** | Minor: limited impact, workaround exists | Report
+            export slow | Business hours | On status change | Optional |
+      238  | **SEV4** | Low: cosmetic or internal-only, no customer impac
+           t | Internal dashboard broken | No page | On status change | O
+           ptional |
+      239 
+      240 +Paging means in-app, email and Slack DM. The declarer picks th
+          +e initial severity; only an Admin can change it afterwards (FR
+          +-INC-11).                                                     
+      241 +                                                              
+      242  ## 8. Core Data Model (logical)
+      243 
+      244  | Entity | Key fields |
+
+⏺ Update(requirement.md)
+  ⎿  Added 3 lines, removed 1 line
+      244  | Entity | Key fields |
+      245  |---|---|
+      246  | **User** | id, name, email, timezone, global role, teams |
+      247 -| **Team** | id, name, members, on-call rota, notification cha
+          -nnels |                                                       
+      247 +| **Team** | id, name, members, lead, Slack channel, email lis
+          +t |                                                           
+      248 +| **OnCallRota** | id, team, rotation length, start date, orde
+          +red members (primary/secondary), handoff time and timezone |  
+      249 +| **OnCallOverride** | id, rota, user, replaces user, start, e
+          +nd, reason |                                                  
+      250  | **Service** | id, name, description, owning team, tier, depe
+           ndencies[], runbook URL, dashboard URLs, current status |
+      251  | **Incident** | id, public key (`INC-…`), title, description,
+            severity, status, affected services (+ per-service status), i
+           mpact fields, tags, private flag, declared by, declared at, de
+           tected at, acknowledged at, mitigated at, resolved at, closed
+           at, war-room URL, merged into |
+      252  | **IncidentRole** | incident, user, role, assigned at, assign
+           ed by, unassigned at |
+
+⏺ Update(requirement.md)
+  ⎿  Added 2 lines, removed 1 line
+      248  | **OnCallRota** | id, team, rotation length, start date, orde
+           red members (primary/secondary), handoff time and timezone |
+      249  | **OnCallOverride** | id, rota, user, replaces user, start, e
+           nd, reason |
+      250  | **Service** | id, name, description, owning team, tier, depe
+           ndencies[], runbook URL, dashboard URLs, current status |
+      251 -| **Incident** | id, public key (`INC-…`), title, description,
+          - severity, status, affected services (+ per-service status), i
+          -mpact fields, tags, private flag, declared by, declared at, de
+          -tected at, acknowledged at, mitigated at, resolved at, closed 
+          -at, war-room URL, merged into |                               
+      251 +| **Incident** | id, public key (`INC-…`), title, description,
+          + severity, status, affected services (+ per-service status), i
+          +mpact fields, tags, private flag, declared by, declared at, de
+          +tected at, acknowledged at, mitigated at, resolved at, closed 
+          +at, war-room URL, Slack channel, merged into, delete after (de
+          +clared at + 90 days) |                                        
+      252 +| **SeverityChangeRequest** | id, incident, requested by, from
+          +, to, reason, status (pending/approved/rejected), decided by, 
+          +decided at |                                                  
+      253  | **IncidentRole** | incident, user, role, assigned at, assign
+           ed by, unassigned at |
+      254  | **TimelineEntry** | id, incident, type (system/note/update/a
+           ction/attachment), actor, event time, recorded time, body, key
+           -event flag, hidden flag |
+      255  | **StatusUpdate** | id, incident, audience, status, body, nex
+           t update due, published by, published at |
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      256  | **ActionItem** | id, incident, type (mitigation/follow-up),
+           title, description, owner, priority, due at, status, external
+           link |
+      257  | **Attachment** | id, incident, uploader, kind (link/file/ima
+           ge), URL or storage key |
+      258  | **Postmortem** | id, incident, owner, due date, status, sect
+           ions (rich text), root cause category, reviewers |
+      259 -| **Subscription** | user, target (incident/service/severity),
+          - channel (email/chat) |                                       
+      259 +| **Subscription** | user, target (incident/service/severity),
+          + channel (in-app/email/Slack) |                               
+      260  | **AuditLog** | actor, action, target, before, after, timesta
+           mp |
+      261 
+      262  ## 9. Key User Stories and Acceptance Criteria
+
+⏺ Update(requirement.md)
+  ⎿  Added 7 lines, removed 1 line
+      264  **US-1 — Declare an incident (Responder)**
+      265  *As an on-call engineer, I want to declare an incident in a fe
+           w clicks so that help arrives fast.*
+      266  - Given I am logged in, when I submit a title and a severity,
+           an incident is created with a unique ID, I am set as IC, and s
+           tatus is Investigating.
+      267 -- The owning team of each selected service is notified within 
+          -30 seconds.                                                   
+      267 +- The current primary on-call engineer of each selected servic
+          +e's team (from the built-in rota) is paged by in-app, email an
+          +d Slack DM within 30 seconds.                                 
+      268  - The incident appears on the home dashboard for all users wit
+           h access.
+      269 
+      270 +**US-1a — Change severity (Admin)**                           
+      271 +*As an Admin, I want to be the only one who can change an inci
+          +dent's severity, so that paging, update cadence and postmortem
+          + rules aren't changed by mistake.*                            
+      272 +- Given I am a Responder (even the IC), the severity control i
+          +s read-only and offers "Request change"; a direct API call to 
+          +change severity returns 403.                                  
+      273 +- When a Responder submits a request with a reason, all Admins
+          + are notified, and the incident shows "Severity change request
+          +ed: SEV3 → SEV1".                                             
+      274 +- When an Admin approves it, the severity changes, the new cad
+          +ence and paging rules apply at once, and the timeline records 
+          +the requester, Admin, old and new values and reason.          
+      275 +                                                              
+      276  **US-2 — See the current picture (Stakeholder)**
+      277  *As a support lead, I want one page that tells me what's broke
+           n, impact and next update time, without reading the engineerin
+           g discussion.*
+      278  - The incident page header shows: severity, status, affected s
+           ervices, impact summary, IC, latest stakeholder update, and ne
+           xt update due.
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      303  | NFR-04 | Scalability | Support 1,000 users, 50 concurrent ac
+           tive incidents, and 200 concurrent viewers on a single SEV1 in
+           cident. |
+      304  | NFR-05 | Security | TLS in transit, encryption at rest, SSO,
+            role-based access, private incidents enforced server-side, AP
+           I tokens scoped and revocable. Follow OWASP Top 10. |
+      305  | NFR-06 | Data integrity | Timeline is append-only; all edits
+            are audited. Daily backups, RPO ≤ 1 h, RTO ≤ 4 h. |
+      306 -| NFR-07 | Retention | Incident data retained for at least 3 y
+          -ears (configurable). |                                        
+      306 +| NFR-07 | Retention | **No data is kept longer than 90 days.*
+          +* Incidents and all related records are permanently deleted 90
+          + days after declaration (FR-ADM-06); Admins may set a shorter 
+          +period but never a longer one. To make sure no copy outlives 9
+          +0 days, live data is purged at day 83 and backups are kept for
+          + 7 days. The same 90-day limit applies to attachments in objec
+          +t storage, application logs and the audit log. Slack messages 
+          +already posted are outside the tool's control. |              
+      307  | NFR-08 | Usability | Core flows (declare, update, add action
+           , add note) reachable in ≤ 3 clicks; works on mobile browsers
+           for on-call use. |
+      308  | NFR-09 | Accessibility | WCAG 2.1 AA. Severity and status ne
+           ver conveyed by color alone. |
+      309  | NFR-10 | Observability | The application emits its own logs,
+            metrics and health checks; notification delivery failures are
+            logged and retried. |
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      307  | NFR-08 | Usability | Core flows (declare, update, add action
+           , add note) reachable in ≤ 3 clicks; works on mobile browsers
+           for on-call use. |
+      308  | NFR-09 | Accessibility | WCAG 2.1 AA. Severity and status ne
+           ver conveyed by color alone. |
+      309  | NFR-10 | Observability | The application emits its own logs,
+            metrics and health checks; notification delivery failures are
+            logged and retried. |
+      310 -| NFR-11 | Degraded mode | If chat/email integrations fail, th
+          -e incident page still works and shows a banner; queued notific
+          -ations are retried. |                                         
+      310 +| NFR-11 | Degraded mode | If Slack or email delivery fails, t
+          +he incident page still works and shows a banner; in-app notifi
+          +cations still arrive; queued notifications are retried. |     
+      311 
+      312  ## 11. Suggested Architecture (non-binding)
+      313 
+
+⏺ Update(requirement.md)
+  ⎿  Added 2 lines, removed 1 line
+      314  - **Frontend:** single-page web app (e.g., React + TypeScript)
+           , responsive for mobile.
+      315  - **Backend:** REST API (e.g., Node.js/NestJS, Java/Spring Boo
+           t or Python/FastAPI) with WebSocket/SSE for real-time updates.
+      316  - **Database:** PostgreSQL (relational data, full-text search)
+           ; object storage for attachments.
+      317 -- **Async work:** job queue (e.g., Redis-based or a managed qu
+          -eue) for notifications, reminders and escalations.            
+      317 +- **Async work:** job queue (e.g., Redis-based or a managed qu
+          +eue) for notifications, reminders, escalations, on-call handof
+          +fs and the daily retention purge.                             
+      318 +- **Slack:** a Slack app (bot token + slash command + interact
+          +ive messages) for notifications, channel broadcasts and acknow
+          +ledgements.                                                   
+      319  - **Auth:** OIDC/SAML SSO provider.
+      320  - **Deployment:** containerized, deployed to an environment is
+           olated from the production systems it monitors.
+      321 
+
+⏺ Update(requirement.md)
+  ⎿  Added 3 lines, removed 3 lines
+      323 
+      324  | Phase | Scope |
+      325  |---|---|
+      326 -| **MVP** | All **P0** requirements: declare/manage incidents,
+          - roles and responders, service catalog and status dashboard, s
+          -tructured updates with email subscriptions, action items, auto
+          -matic timeline, postmortem template, search/list, SSO and RBAC
+          -. |                                                           
+      327 -| **v1** | **P1**: alert webhooks, Slack/Teams, update reminde
+          -rs, escalation, simple on-call rota, metrics (MTTA/MTTR), repo
+          -rts, exports, private incidents, merge. |                     
+      328 -| **Later** | **P2**: public status page, external on-call too
+          -ls, Jira sync, dependency map, per-incident chat channels, out
+          -bound webhooks, update approval. |                            
+      326 +| **MVP** | All **P0** requirements: declare/manage incidents,
+          + Admin-only severity changes with change requests, roles and r
+          +esponders, built-in on-call rota, service catalog and internal
+          + status page, structured updates with in-app/email subscriptio
+          +ns, action items, automatic timeline, postmortem template, sea
+          +rch/list, SSO and RBAC, 90-day retention purge. |             
+      327 +| **v1** | **P1**: alert webhooks, Slack notifications/broadca
+          +sts and Slack app, update reminders, escalation, metrics (MTTA
+          +/MTTR), reports, exports, private incidents, merge, pre-deleti
+          +on warnings. |                                                
+      328 +| **Later** | **P2**: Jira sync, dependency map, per-incident 
+          +Slack channels, outbound webhooks, update approval. |         
+      329 
+      330  ## 13. Success Metrics
+      331 
+
+⏺ Update(requirement.md)
+  ⎿  Added 18 lines, removed 9 lines
+      340 
+      341  - The organization has (or will set up) an SSO provider.
+      342  - Monitoring tools can send webhooks.
+      343 -- An email service (SMTP or provider API) is available; chat i
+          -ntegrations require workspace admin approval.                 
+      344 -- Teams will keep the service catalog and ownership up to date
+          -.                                                             
+      343 +- An email service (SMTP or provider API) is available; instal
+          +ling the Slack app requires Slack workspace admin approval.   
+      344 +- Teams will keep the service catalog, ownership and on-call r
+          +otas up to date.                                              
+      345 +- Teams accept that incident history, postmortems and trend da
+          +ta older than 90 days are not available in the tool.          
+      346 +- At least one Admin is reachable at all hours to approve SEV 
+          +changes on SEV1/SEV2 incidents.                               
+      347 
+      346 -## 15. Open Questions                                         
+      348 +## 15. Decisions (resolved open questions)                    
+      349 
+      348 -1. Should v1 integrate with an existing on-call tool, or is th
+          -e built-in rota enough?                                       
+      349 -2. Is a public, customer-facing status page needed in v1, or o
+          -nly internal status?                                          
+      350 -3. Which chat platform is primary — Slack or Microsoft Teams? 
+      351 -4. Are there compliance requirements (e.g., SOC 2, ISO 27001) 
+          -that dictate retention, audit or data residency?              
+      352 -5. Should SMS/phone-call paging be in scope, or delegated to a
+          -n external on-call tool?                                      
+      353 -6. Who has authority to change severity — any responder, or on
+          -ly the IC?                                                    
+      350 +| # | Question | Decision | Where reflected |                 
+      351 +|---|---|---|---|                                             
+      352 +| 1 | External on-call tool or built-in rota? | **Built-in rot
+          +a is enough.** No external on-call integration. | §2.2, FR-PPL
+          +-05–08, §8, §12 |                                             
+      353 +| 2 | Public status page or internal only? | **Internal only.*
+          +* No public status page. | §2.2, FR-COM-08, §12 |             
+      354 +| 3 | Primary chat platform? | **Slack.** No Microsoft Teams. 
+          +| FR-COM-05/06/10, FR-INT-02/06, §11 |                        
+      355 +| 4 | Data retention? | **Keep data no more than 90 days.** Au
+          +tomatic permanent deletion. | FR-ADM-06/07, NFR-07, FR-RPT-03,
+          + FR-DOC-07 |                                                  
+      356 +| 5 | SMS/phone-call paging? | **Not for now.** Paging via in-
+          +app, email and Slack only. | §2.2, FR-PPL-08, FR-INT-02 |     
+      357 +| 6 | Who can change severity? | **Admin only.** Declarer sets
+          + initial severity; others can request a change. | FR-INC-04/11
+          +/12, FR-ADM-02, US-1a |                                       
+      358 +                                                              
+      359 +### Interpretations to confirm                                
+      360 +                                                              
+      361 +- **90 days is counted from when the incident is declared**, n
+          +ot from when it is closed. This is the strictest reading. It m
+          +eans an incident whose follow-up actions are still open will b
+          +e deleted at day 90 unless those items are moved to an externa
+          +l tracker. If you'd rather count from closure, change FR-ADM-0
+          +6 and NFR-07.                                                 
+      362 +- **"Admin only" applies to changes after declaration.** The p
+          +erson declaring the incident still picks the initial severity 
+          +so paging starts immediately, without waiting for an Admin.   
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ I've updated requirement.md with all six decisions; it's now version 1.1. The
+  old open-questions section (§15) is now a decisions table that shows where
+  each answer is applied.
+
+  1. Built-in rota:
+     - The rota is now part of the first release. Each team gets a primary and a
+       secondary on-call person, a rotation schedule, and temporary swaps for
+       leave.
+     - There's a new "who's on call now" view.
+     - Unanswered pages go from primary to secondary to the team lead.
+     - Connecting to outside on-call tools is out of scope.
+  2. Internal status only: the public status page is removed. The status page is
+     now an internal one that needs a login, and it's in the first release.
+  3. Slack: every mention of Teams or "chat" now says Slack. I added a Slack
+     app: a /incident command to declare an incident, posting updates, and
+     acknowledging pages from Slack.
+  4. 90 days:
+     - A daily job permanently deletes incidents and everything attached to
+       them.
+     - Admins can set a shorter period but not a longer one.
+     - Owners get a warning 14 days before deletion.
+     - Reports only cover the last 90 days.
+     - To make sure backups don't hold data past 90 days, live data is deleted
+       at day 83 and backups are kept for 7 days.
+  5. No SMS or phone calls: paging is in-app, email and Slack DM only.
+  6. Admin-only severity: only Admins can change severity, and the server
+     rejects attempts from anyone else. Other users can request a change, and
+     Admins approve or reject it. I added a user story with acceptance criteria
+     for this.
+
+  I made two assumptions where your answers were open. They're listed at the end
+  of §15:
+
+  - The 90 days start when the incident is declared, not when it's closed. This
+    is the strictest reading. The catch is that follow-up tasks still open at
+    day 90 are deleted unless someone moves them to Jira first. If you'd rather
+    count from closure, that's a two-line change.
+  - The person declaring an incident still sets its first severity, so paging
+    starts right away. Only changes after that need an Admin. Because of this,
+    the doc assumes an Admin can be reached at any hour for SEV1 and SEV2
+    incidents.
+
+✻ Cogitated for 1m 36s · done 3:26 PM
+
+❯ count 90 days from closure instead                                            
+
+  Searched for 1 pattern, read 1 file (ctrl+o to expand)
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      35  - SMS or phone-call paging. Notifications go by email, Slack an
+          d in-app only.
+      36  - A public, customer-facing status page. All status information
+           is internal and requires login.
+      37  - Microsoft Teams or any chat platform other than Slack.
+      38 -- Long-term archiving. Data is kept for at most 90 days (§10, N
+         -FR-07).                                                        
+      38 +- Long-term archiving. Incident data is kept for at most 90 day
+         +s after the incident is closed (§10, NFR-07).                  
+      39 
+      40  ## 3. Users and Personas
+      41 
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      136  | FR-ACT-04 | Action item changes appear on the incident timel
+           ine. | P0 |
+      137  | FR-ACT-05 | Owners are notified on assignment and when an it
+           em is overdue. | P1 |
+      138  | FR-ACT-06 | "My action items" view across all incidents for
+           the logged-in user. | P0 |
+      139 -| FR-ACT-07 | Follow-up action items can be exported to / sync
+          -ed with an external tracker (e.g., Jira) with a back-link. Ite
+          -ms still open when their incident nears the 90-day limit (NFR-
+          -07) must be moved to such a tracker to keep them. | P2 |      
+      139 +| FR-ACT-07 | Follow-up action items can be exported to / sync
+          +ed with an external tracker (e.g., Jira) with a back-link. Ite
+          +ms still open when their incident nears its deletion date (90 
+          +days after closure, NFR-07) must be moved to such a tracker to
+          + keep them. | P2 |                                            
+      140  | FR-ACT-08 | Report of open follow-up items by team and age.
+           | P1 |
+      141 
+      142  ### 5.6 Timeline and Documentation
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      170  |---|---|---|
+      171  | FR-RPT-01 | Home dashboard: active incidents sorted by sever
+           ity, then age; my roles and my open action items. | P0 |
+      172  | FR-RPT-02 | Incident list with filters: status, severity, se
+           rvice, team, tag, date range, IC; full-text search on title, d
+           escription and timeline. | P0 |
+      173 -| FR-RPT-03 | Reports: incident count by severity/service/team
+          - over time, MTTA/MTTR trends, root cause breakdown, follow-up 
+          -completion rate. Reports cover at most the last 90 days, the d
+          -ata that is retained. | P1 |                                  
+      173 +| FR-RPT-03 | Reports: incident count by severity/service/team
+          + over time, MTTA/MTTR trends, root cause breakdown, follow-up 
+          +completion rate. Reports cover the data that is retained: open
+          + incidents plus incidents closed in the last 90 days. | P1 |  
+      174  | FR-RPT-04 | Export incident list and reports to CSV. | P1 |
+      175 
+      176  ### 5.9 Integrations
+
+⏺ Update(requirement.md)
+  ⎿  Added 2 lines, removed 1 line
+      193  | FR-ADM-03 | Admins manage users, teams, on-call rotas, servi
+           ces, severity definitions, update cadences and templates. | P0
+            |
+      194  | FR-ADM-04 | Configurable severity levels with descriptions a
+           nd examples shown at declaration time. | P0 |
+      195  | FR-ADM-05 | Audit log of administrative and access changes,
+           including every severity change and request. | P1 |
+      196 -| FR-ADM-06 | Data retention: a daily job permanently deletes 
+          -each incident and everything attached to it (timeline, updates
+          -, action items, attachments, postmortem, related audit and not
+          -ification records) once it is older than the retention period 
+          -(default and maximum: 90 days from declaration; see NFR-07). |
+          - P0 |                                                         
+      196 +| FR-ADM-06 | Data retention: a daily job permanently deletes 
+          +each incident and everything attached to it (timeline, updates
+          +, action items, attachments, postmortem, related audit and not
+          +ification records) once the retention period has passed since 
+          +the incident was **closed** (default and maximum: 90 days afte
+          +r it reaches Closed or Cancelled; see NFR-07). Incidents that 
+          +are not yet closed are never deleted. If a closed incident is 
+          +reopened, its deletion date is cleared and set again when it c
+          +loses. | P0 |                                                 
+      197  | FR-ADM-07 | 14 days before deletion, the IC and owners of op
+           en action items are notified (in-app, email, Slack) and the in
+           cident shows a "Deletes on <date>" banner. | P1 |
+      198 +| FR-ADM-08 | Because the retention clock starts only at closu
+          +re, incidents left in Resolved for more than 30 days without b
+          +eing closed (e.g., waiting on a postmortem) are listed for Adm
+          +ins and the IC and postmortem owner are reminded weekly. | P1 
+          +|                                                             
+      199 
+      200  ## 6. Incident Lifecycle
+      201 
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      227  - An incident declared by mistake can be marked **Cancelled**
+           from any state before Resolved, with a reason.
+      228  - Every transition records user, time and an optional note on
+           the timeline.
+      229  - Severity can be changed in any state before Closed, by an Ad
+           min only (FR-INC-11).
+      230 -- Whatever the state, an incident is permanently deleted 90 da
+          -ys after declaration (FR-ADM-06).                             
+      230 +- An incident is permanently deleted 90 days after it reaches 
+          +Closed or Cancelled (FR-ADM-06). Reopening it clears the delet
+          +ion date.                                                     
+      231 
+      232  ## 7. Severity Definitions (default, configurable)
+      233 
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      249  | **OnCallRota** | id, team, rotation length, start date, orde
+           red members (primary/secondary), handoff time and timezone |
+      250  | **OnCallOverride** | id, rota, user, replaces user, start, e
+           nd, reason |
+      251  | **Service** | id, name, description, owning team, tier, depe
+           ndencies[], runbook URL, dashboard URLs, current status |
+      252 -| **Incident** | id, display key (`INC-…`), title, description
+          -, severity, status, affected services (+ per-service status), 
+          -impact fields, tags, private flag, declared by, declared at, d
+          -etected at, acknowledged at, mitigated at, resolved at, closed
+          - at, war-room URL, Slack channel, merged into, delete after (d
+          -eclared at + 90 days) |                                       
+      252 +| **Incident** | id, display key (`INC-…`), title, description
+          +, severity, status, affected services (+ per-service status), 
+          +impact fields, tags, private flag, declared by, declared at, d
+          +etected at, acknowledged at, mitigated at, resolved at, closed
+          + at, war-room URL, Slack channel, merged into, delete after (c
+          +losed/cancelled at + 90 days; empty while open) |             
+      253  | **SeverityChangeRequest** | id, incident, requested by, from
+           , to, reason, status (pending/approved/rejected), decided by,
+           decided at |
+      254  | **IncidentRole** | incident, user, role, assigned at, assign
+           ed by, unassigned at |
+      255  | **TimelineEntry** | id, incident, type (system/note/update/a
+           ction/attachment), actor, event time, recorded time, body, key
+           -event flag, hidden flag |
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      304  | NFR-04 | Scalability | Support 1,000 users, 50 concurrent ac
+           tive incidents, and 200 concurrent viewers on a single SEV1 in
+           cident. |
+      305  | NFR-05 | Security | TLS in transit, encryption at rest, SSO,
+            role-based access, private incidents enforced server-side, AP
+           I tokens scoped and revocable. Follow OWASP Top 10. |
+      306  | NFR-06 | Data integrity | Timeline is append-only; all edits
+            are audited. Daily backups, RPO ≤ 1 h, RTO ≤ 4 h. |
+      307 -| NFR-07 | Retention | **No data is kept longer than 90 days.*
+          -* Incidents and all related records are permanently deleted 90
+          - days after declaration (FR-ADM-06); Admins may set a shorter 
+          -period but never a longer one. To make sure no copy outlives 9
+          -0 days, live data is purged at day 83 and backups are kept for
+          - 7 days. The same 90-day limit applies to attachments in objec
+          -t storage, application logs and the audit log. Slack messages 
+          -already posted are outside the tool's control. |              
+      307 +| NFR-07 | Retention | **No incident data is kept longer than 
+          +90 days after the incident is closed.** Incidents and all rela
+          +ted records (including their attachments in object storage and
+          + their audit entries) are permanently deleted 90 days after th
+          +ey reach Closed or Cancelled (FR-ADM-06); Admins may set a sho
+          +rter period but never a longer one. Open incidents are kept un
+          +til they close. To make sure no copy outlives the limit, live 
+          +data is purged at day 83 after closure and backups are kept fo
+          +r 7 days. Records not tied to an incident (application logs, a
+          +dministrative audit entries) are kept for 90 days from when th
+          +ey are written. Slack messages already posted are outside the 
+          +tool's control. |                                             
+      308  | NFR-08 | Usability | Core flows (declare, update, add action
+           , add note) reachable in ≤ 3 clicks; works on mobile browsers
+           for on-call use. |
+      309  | NFR-09 | Accessibility | WCAG 2.1 AA. Severity and status ne
+           ver conveyed by color alone. |
+      310  | NFR-10 | Observability | The application emits its own logs,
+            metrics and health checks; notification delivery failures are
+            logged and retried. |
+
+⏺ Update(requirement.md)  ⎿  Added 1 line, removed 1 line
+      343  - Monitoring tools can send webhooks.
+      344  - An email service (SMTP or provider API) is available; instal
+           ling the Slack app requires Slack workspace admin approval.
+      345  - Teams will keep the service catalog, ownership and on-call r
+           otas up to date.
+      346 -- Teams accept that incident history, postmortems and trend da
+          -ta older than 90 days are not available in the tool.          
+      346 +- Teams accept that incidents, postmortems and trend data are 
+          +no longer available in the tool 90 days after an incident clos
+          +es.                                                           
+      347  - At least one Admin is reachable at all hours to approve SEV
+           changes on SEV1/SEV2 incidents.
+      348 
+      349  ## 15. Decisions (resolved open questions)
+
+⏺ Update(requirement.md)
+  ⎿  Added 1 line, removed 1 line
+      353  | 1 | External on-call tool or built-in rota? | **Built-in rot
+           a is enough.** No external on-call integration. | §2.2, FR-PPL
+           -05–08, §8, §12 |
+      354  | 2 | Public status page or internal only? | **Internal only.*
+           * No public status page. | §2.2, FR-COM-08, §12 |
+      355  | 3 | Primary chat platform? | **Slack.** No Microsoft Teams.
+           | FR-COM-05/06/10, FR-INT-02/06, §11 |
+      356 -| 4 | Data retention? | **Keep data no more than 90 days.** Au
+          -tomatic permanent deletion. | FR-ADM-06/07, NFR-07, FR-RPT-03,
+          - FR-DOC-07 |                                                  
+      356 +| 4 | Data retention? | **Keep data no more than 90 days, coun
+          +ted from incident closure.** Automatic permanent deletion. | F
+          +R-ADM-06/07/08, NFR-07, FR-RPT-03, FR-DOC-07, §6 |            
+      357  | 5 | SMS/phone-call paging? | **Not for now.** Paging via in-
+           app, email and Slack only. | §2.2, FR-PPL-08, FR-INT-02 |
+      358  | 6 | Who can change severity? | **Admin only.** Declarer sets
+            initial severity; others can request a change. | FR-INC-04/11
+           /12, FR-ADM-02, US-1a |
+      359 
+
+⏺ Update(requirement.md)
+  ⎿  Added 2 lines, removed 2 lines
+      357  | 5 | SMS/phone-call paging? | **Not for now.** Paging via in-
+           app, email and Slack only. | §2.2, FR-PPL-08, FR-INT-02 |
+      358  | 6 | Who can change severity? | **Admin only.** Declarer sets
+            initial severity; others can request a change. | FR-INC-04/11
+           /12, FR-ADM-02, US-1a |
+      359 
+      360 -### Interpretations to confirm                                
+      360 +### Clarifications                                            
+      361 
+      362 -- **90 days is counted from when the incident is declared**, n
+          -ot from when it is closed. This is the strictest reading. It m
+          -eans an incident whose follow-up actions are still open will b
+          -e deleted at day 90 unless those items are moved to an externa
+          -l tracker. If you'd rather count from closure, change FR-ADM-0
+          -6 and NFR-07.                                                 
+      362 +- **The 90 days start when the incident is closed** (Closed or
+          + Cancelled). Open incidents are never deleted; reopening a clo
+          +sed incident resets the clock. Follow-up actions still open 90
+          + days after closure are deleted with the incident unless moved
+          + to an external tracker.                                      
+      363  - **"Admin only" applies to changes after declaration.** The p
+           erson declaring the incident still picks the initial severity
+           so paging starts immediately, without waiting for an Admin.
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ I've changed requirement.md so the 90 days count from when an incident is
+  closed, not from when it was declared. Every place that mentioned retention
+  now uses that rule.
+
+  How it now works:
+  - When the clock starts: when the incident is marked Closed or Cancelled. Open
+    incidents are never deleted.
+  - Reopening: if a closed incident is reopened, its deletion date is cleared,
+    and the 90 days start again when it closes.
+  - Deletion: the incident and everything attached to it (files, postmortem,
+    history entries) are deleted 90 days after closure. Live data is deleted at
+    day 83 and backups are kept for 7 days, so no copy lasts past 90 days.
+  - Records not tied to an incident: application logs and admin audit entries
+    are still kept for 90 days from when they're written. They have no closure
+    date to count from.
+  - Reports: they cover open incidents plus incidents closed in the last 90
+    days.
+
+  I added one requirement because of this change, FR-ADM-08. An incident only
+  starts counting down once it's closed, so one left in Resolved while it waits
+  on a postmortem would be kept indefinitely. FR-ADM-08 lists incidents that
+  have been Resolved for more than 30 days for Admins, and reminds the incident
+  lead and postmortem owner each week.
+
+  The other open assumption from last time is now noted as a clarification in
+  §15: the person declaring an incident sets its first severity, and only an
+  Admin can change it after that.
+
+✻ Baked for 37s · done 3:27 PM
+
+❯ Great, now based on this requirment.md create a modular structure (no code),  
+  it should create a feature wise module under modules folder, each module to   
+  have below files                                                              
+  - Spec.md (Specification related to the module, this wil be mostly feature    
+  requirements)                                                                 
+  - test-cases.md (Test cases for the module, based on which all the unit tests 
+  will be written and executed to ensure quality)                               
+  - Plan.md (This will be served as plan for Claude to implement each feature   
+  in details)                                                                   
+  - design.html (The design specific to this module)                            
+  - tasks.md (Task tracker to maintain idempotency)                             
+  - ux-review.md (This will be the Ux review report of the module)              
+                                                                                
+  Expectations                                                                  
+  - Create all the above files in every module folder                           
+  - Do not deviate from the requirement.md or spec.md                           
+  - Do not create other files before Spec.md is created                         
+                                                                                
+  Out of Scope                                                                  
+  - No code changes expected                                                    
+  - No implementation at all                                                    
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ I'm writing the module specs first, then deriving the other five files for
+  each of the eleven modules from them. · summary
+
+⏺ Write(modules/01-access-administration/Spec.md)
+  ⎿  Wrote 130 lines to modules/01-access-administration/Spec.md
+       1 # Module 01 — Access & Administration — Specification
+       2 
+       3 | Field | Value |
+       4 |---|---|
+       5 | Module | `01-access-administration` |
+       6 | Source | requirement.md v1.1 — §3 (Administrator), §5.10 FR-AD
+         M-01 to FR-ADM-05, §7, §8 (User, Team, AuditLog), NFR-05, NFR-07
+          |
+       7 | Priorities covered | P0, P1 |
+       8 | Status | Draft |
+     … +122 lines (ctrl+o to expand)
+
+⏺ Write(modules/02-notifications-integrations/Spec.md)
+  ⎿  Wrote 131 lines to modules/02-notifications-integrations/Spec.md
+       1 # Module 02 — Notifications & Integrations — Specification
+       2 
+       3 | Field | Value |
+       4 |---|---|
+       5 | Module | `02-notifications-integrations` |
+       6 | Source | requirement.md v1.1 — §5.9 FR-INT-01 to FR-INT-06, §2
+         .2, §7 (paging channels), §11 (Slack app), NFR-02, NFR-05, NFR-1
+         0, NFR-11 |
+       7 | Priorities covered | P0, P1, P2 |
+       8 | Status | Draft |
+     … +123 lines (ctrl+o to expand)
+
+⏺ Write(modules/03-service-catalog/Spec.md)
+  ⎿  Wrote 131 lines to modules/03-service-catalog/Spec.md
+       1 # Module 03 — Service Catalog & System Health — Specification
+       2 
+       3 | Field | Value |
+       4 |---|---|
+       5 | Module | `03-service-catalog` |
+       6 | Source | requirement.md v1.1 — §5.3 FR-SVC-01 to FR-SVC-08, §8
+          (Service, Attachment), US-2, NFR-03, NFR-07 |
+       7 | Priorities covered | P0, P1, P2 |
+       8 | Status | Draft |
+       9 
+     … +122 lines (ctrl+o to expand)
+
+⏺ Write(modules/04-incident-management/Spec.md)
+  ⎿  Wrote 182 lines to modules/04-incident-management/Spec.md
+       1 # Module 04 — Incident Management — Specification
+       2 
+       3 | Field | Value |
+       4 |---|---|
+       5 | Module | `04-incident-management` |
+       6 | Source | requirement.md v1.1 — §5.1 FR-INC-01 to FR-INC-12, §6
+          lifecycle, §7 severities, §8 (Incident, SeverityChangeRequest),
+          US-1, US-1a, US-2, NFR-02, NFR-03, NFR-05 |
+       7 | Priorities covered | P0, P1, P2 |
+       8 | Status | Draft |
+     … +174 lines (ctrl+o to expand)
+
+⏺ Write(modules/05-timeline-documentation/Spec.md)
+  ⎿  Wrote 127 lines to modules/05-timeline-documentation/Spec.md
+       1 # Module 05 — Timeline & Documentation — Specification
+       2 
+       3 | Field | Value |
+       4 |---|---|
+       5 | Module | `05-timeline-documentation` |
+       6 | Source | requirement.md v1.1 — §5.6 FR-DOC-01 to FR-DOC-07, §8
+          (TimelineEntry), NFR-03, NFR-06, NFR-07 |
+       7 | Priorities covered | P0, P1 |
+       8 | Status | Draft |
+       9 
+     … +118 lines (ctrl+o to expand)
+
+⏺ Write(modules/06-people-oncall/Spec.md)
+  ⎿  Wrote 150 lines to modules/06-people-oncall/Spec.md
+       1 # Module 06 — People, Roles & On-call — Specification
+       2 
+       3 | Field | Value |
+       4 |---|---|
+       5 | Module | `06-people-oncall` |
+       6 | Source | requirement.md v1.1 — §5.2 FR-PPL-01 to FR-PPL-10, §7
+          (paging), §8 (OnCallRota, OnCallOverride, IncidentRole), US-1,
+         NFR-02, NFR-03 |
+       7 | Priorities covered | P0, P1 |
+       8 | Status | Draft |
+     … +142 lines (ctrl+o to expand)
+
+⏺ Write(modules/07-communication/Spec.md)
+  ⎿  Wrote 153 lines to modules/07-communication/Spec.md
+       1 # Module 07 — Communication & Updates — Specification
+       2 
+       3 | Field | Value |
+       4 |---|---|
+       5 | Module | `07-communication` |
+       6 | Source | requirement.md v1.1 — §5.4 FR-COM-01 to FR-COM-10, §7
+          (update cadence), §8 (StatusUpdate, Subscription), US-2, US-3,
+         NFR-02, NFR-03, NFR-11 |
+       7 | Priorities covered | P0, P1, P2 |
+       8 | Status | Draft |
+     … +145 lines (ctrl+o to expand)
+
+⏺ Write(modules/08-action-tracking/Spec.md)
+  ⎿  Wrote 128 lines to modules/08-action-tracking/Spec.md
+       1 # Module 08 — Action Tracking — Specification
+       2 
+       3 | Field | Value |
+       4 |---|---|
+       5 | Module | `08-action-tracking` |
+       6 | Source | requirement.md v1.1 — §5.5 FR-ACT-01 to FR-ACT-08, §8
+          (ActionItem), US-4, US-5, NFR-03, NFR-07 |
+       7 | Priorities covered | P0, P1, P2 |
+       8 | Status | Draft |
+       9 
+     … +119 lines (ctrl+o to expand)
+
+⏺ Write(modules/09-postmortem/Spec.md)
+  ⎿  Wrote 135 lines to modules/09-postmortem/Spec.md
+       1 # Module 09 — Postmortem — Specification
+       2 
+       3 | Field | Value |
+       4 |---|---|
+       5 | Module | `09-postmortem` |
+       6 | Source | requirement.md v1.1 — §5.7 FR-PM-01 to FR-PM-08, §6 (
+         Close rule), §7 (postmortem column), §8 (Postmortem), US-5, FR-A
+         DM-08 |
+       7 | Priorities covered | P0, P1 |
+       8 | Status | Draft |
+     … +127 lines (ctrl+o to expand)
+
+⏺ Write(modules/10-dashboards-reporting/Spec.md)
+  ⎿  Wrote 107 lines to modules/10-dashboards-reporting/Spec.md
+       1 # Module 10 — Dashboards, Search & Reporting — Specification
+       2 
+       3 | Field | Value |
+       4 |---|---|
+       5 | Module | `10-dashboards-reporting` |
+       6 | Source | requirement.md v1.1 — §5.8 FR-RPT-01 to FR-RPT-04, FR
+         -ACT-08 (data), FR-PM-07 (data), FR-DOC-06 (data), §13, NFR-02,
+         NFR-03, NFR-07 |
+       7 | Priorities covered | P0, P1 |
+       8 | Status | Draft |
+     … +99 lines (ctrl+o to expand)
+
+⏺ Write(modules/11-data-retention/Spec.md)
+  ⎿  Wrote 109 lines to modules/11-data-retention/Spec.md
+       1 # Module 11 — Data Retention — Specification
+       2 
+       3 | Field | Value |
+       4 |---|---|
+       5 | Module | `11-data-retention` |
+       6 | Source | requirement.md v1.1 — §5.10 FR-ADM-06 to FR-ADM-08, §
+         6 (retention rules), §8 (Incident.delete after), NFR-06, NFR-07,
+          §14, §15 decision 4 and Clarifications |
+       7 | Priorities covered | P0, P1 |
+       8 | Status | Draft |
+     … +101 lines (ctrl+o to expand)
+
+⏺ All 11 Spec.md files are written. Now I'll generate the other five files per
+  module in parallel. Each run gets a shared brief so the design system, IDs and
+  conventions match across modules.
+
+⏺ Agent(Module files 01 and 02)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+⏺ Write(~/.claude/jobs/d970eff0/tmp/BRIEF.md)
+  ⎿  Wrote 126 lines to ~/.claude/jobs/d970eff0/tmp/BRIEF.md
+       1 # Shared brief — System Tracker module documentation
+       2 
+       3 Project root: /Users/sameerkhan/WorkLab/B36-Assignment
+       4 
+       5 ## What exists
+       6 - `requirement.md` — the product requirements (source of truth).
+       7 - `modules/<NN-name>/Spec.md` for 11 modules — already written.
+         Each lists FRs with acceptance criteria (AC-x.y), business rules
+          (BR-n), data, interfaces (§7), NFRs and Open points (OP-n).
+       8 
+     … +118 lines (ctrl+o to expand)
+
+› Message from general-purpose
+  I created no files, because the brief at
+  /Users/sameerkhan/.claude/jobs/d970eff0/tmp/BRIEF.md does not exist. The tmp/
+  folder is empty, and the job's state.json and timeline.jsonl don't contain or
+  mention its text.
+
+  The brief is what defines the five file names per module, the conventions, the
+  design tokens and the sample data. Nothing in the repo shows them instead:
+  all 11 module folders, including mine, contain only Spec.md. If I guessed the
+  file set and format, my output wouldn't line up with the other modules'
+  agents, so I stopped rather than invent it.
+
+  To unblock this, write BRIEF.md at that path, or paste its contents into a
+  follow-up message, and I'll produce the five files each for
+  modules/01-access-administration (ADM) and
+  modules/02-notifications-integrations (INT). I'll also report test-case and
+  task counts and any mismatches between Spec.md and requirement.md.
+
+  The other module agents were probably pointed at the same missing file, so
+  they may be blocked or guessing too.
+
+  Files created: none. Test cases and tasks: 0 for both modules. I didn't read
+  Spec.md or requirement.md, so I have no inconsistencies to report yet.
+
+⏺ Agent "Module files 01 and 02" finished · 15s  ⎿  Resuming agent a25433b
+
+⏺ 5 background agents launched (↓ to manage)
+   ├ Module files 03 and 04
+   ├ Module files 05 and 06
+   ├ Module files 07 and 08
+   ├ Module files 09 and 10
+   └ Module files 11
+
+⏺ All 11 Spec.md files are written, under modules/ in
+  /Users/sameerkhan/WorkLab/B36-Assignment. Six helper agents are now writing
+  the other five files for every module (test-cases.md, Plan.md, design.html,
+  tasks.md, ux-review.md). None of those files exists yet; I'll check them when
+  the agents finish.
+
+  The first agent started before its instructions file existed. It noticed,
+  wrote nothing, and has been restarted with the instructions in place, so it
+  isn't working from guesses.
+
+  All the agents work from the same instructions:
+  - Traceability: every test, task, plan step and screen must point back to a
+    requirement ID in that module's spec. Nothing beyond the spec is added.
+  - No code: the .md files have no code or pseudo-code. design.html is a static
+    mockup with no JavaScript.
+  - Shared design: the same colours, sample data and labels in every module.
+    Severity and status always show text, never colour alone.
+  - Open questions: where the spec hasn't decided something, the affected tests
+    and tasks are marked as blocked by it rather than guessed.
+  - Repeat-safe tasks: tasks.md starts with rules so that running the build
+    again skips finished work instead of redoing it.
+
+  Writing the specs turned up one conflict in requirement.md you should settle.
+  FR-INC-01 says any signed-in user can declare an incident. FR-ADM-02 says
+  Viewers are read-only. Until you decide, the specs follow FR-ADM-02, so
+  Viewers can't declare. Each spec also lists, in its §11, other points
+  requirement.md leaves open. They are mostly about who may do what, plus exact
+  formulas such as how the response-time metrics are calculated.
+
+  When the agents finish, I'll check that each folder has all six files and that
+  every acceptance criterion has a test case. Then I'll send you a final
+  report.
+
+✻ Cooked for 7m 55s · done 3:35 PM
+
+› Message from general-purpose
+  I created all five files for `modules/11-data-retention` (RET). I did not
+  touch `Spec.md`, `requirement.md` or any other folder, and wrote no scratch
+  files.
+
+  **Files** (all in
+  /Users/sameerkhan/WorkLab/B36-Assignment/modules/11-data-retention/):
+  - `test-cases.md`: **48 test cases** (TC-RET-001 to 048).
+    - Every AC from AC-06.1 to AC-08.2, BR-1 to BR-4, the §3 permissions and
+  NFR-06, -07 and -10 are in the coverage matrix.
+    - 4 cases are blocked: TC-RET-006 (OP-2 in
+  `04-incident-management/Spec.md`), TC-RET-020 (OP-2), TC-RET-021 (OP-4) and
+  TC-RET-029 (OP-5).
+    - I added five test-only incidents for boundary cases (INC-2026-0019, -0022,
+  -0025, -0010, -0030), labelled as not part of the shared sample. The shared
+  sample has no incident that has been Resolved for more than 30 days.
+  - `Plan.md`
+  - `tasks.md`: **28 tasks** (T-RET-001 to 028).
+    - MVP: 16 tasks, 3 of them Blocked (OP-4, OP-5, 04's OP-2).
+    - v1: 11 tasks, 1 Blocked (OP-2).
+    - Later: 1 final verification task. The module has no P2 scope.
+  - `design.html`: about 38 KB, no JavaScript. Six screens, including a 360 px
+  mobile frame.
+  - `ux-review.md`: 14 findings. 12 are fixed in the design and 2 are open
+  (UX-RET-09 and UX-RET-12).
+
+  **Where the specs disagree with each other or with `requirement.md`:**
+  1. **Purge at day 90 or day 83.** `04-incident-management/Spec.md` AC-05.6
+  sets "delete after" to closure + 90 days, fixed. Module 11's AC-06.1 uses
+  closure plus the configurable period, and AC-06.4/06.5 purge at day 83 (period
+  − 7, OP-1). `requirement.md` §8 also says closure + 90 days.
+  2. **Reopening a Closed incident.** FR-ADM-06, AC-06.3 and AC-07.4 assume a
+  Closed incident can be reopened. `requirement.md` §6 only defines reopening
+  from Resolved, and 04's OP-2 allows reopen only from Resolved. AC-06.3 cannot
+  be tested end to end until that is decided.
+  3. **AC-06.6 against OP-2.** AC-06.6 states as a rule that a changed period
+  applies to all closed incidents, while OP-2 says this is not specified. Also,
+  if a shorter period applies retroactively, incidents can reach their purge
+  date without the 14-day warning, which conflicts with AC-07.1. That part has
+  no reading, so it is blocked.
+  4. **Reminder channels.** AC-08.2 (weekly "still Resolved" reminder) names no
+  channels, while FR-ADM-07 names in-app, email and Slack for the warning.
+  5. **Missing data field.** Spec §6 has no field to record that a reminder was
+  sent, but AC-08.2 needs one so the weekly reminder is never sent twice.
+  `Plan.md` adds it and flags it.
+  6. **Audit of setting changes.** `01-access-administration/Spec.md` AC-05.1
+  says retention setting changes are audited. Module 11's Spec does not mention
+  this.
+  7. **Daily job timing.** The Spec does not say when the daily job runs. A
+  daily run can purge up to about a day after the purge time, so with 7-day
+  backups a copy could outlive 90 days by up to a day.
+  8. **A 7-day period.** OP-4 covers periods below 7 days. A period of exactly 7
+  gives a purge at day 0, which is also unaddressed.
+  9. **Stuck-incident reminders after reopen.** AC-08.2 says reminders stop when
+  the incident is "reopened". With the default 72-hour reopen window, an
+  incident that has been Resolved for more than 30 days can no longer be
+  reopened.
+
+⏺ The data retention module's files are done (48 test cases, 28 tasks). I'll
+  hold its notes on where the specs disagree until the other agents finish, so I
+  don't change a spec while another agent is reading it. Still running: modules
+  01–10.
+
+✻ Baked for 6s · done 3:45 PM
+
+⏺ Agent "Module files 11" finished · 9m 58s
+
+› Message from general-purpose
+  I created all ten files, five in each module folder. Every acceptance
+  criterion in both Spec.md files appears in its module's coverage matrix: I
+  checked this with a script and none were missing. I did not edit Spec.md,
+  requirement.md or any other module's folder, and created no other files.
+
+  **Files created**
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/03-service-catalog/test-cas
+  es.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/03-service-catalog/Plan.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/03-service-catalog/design.h
+  tml (about 31 KB, 6 screens, the last one a 360 px mobile view of the status
+  dashboard)
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/03-service-catalog/tasks.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/03-service-catalog/ux-revie
+  w.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/04-incident-management/test
+  -cases.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/04-incident-management/Plan
+  .md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/04-incident-management/desi
+  gn.html (about 34 KB, 8 screens, the last one a 360 px mobile view of the
+  incident page)
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/04-incident-management/task
+  s.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/04-incident-management/ux-r
+  eview.md
+
+  **Counts**
+
+  | Module | Test cases | Tasks | Blocked test cases | Blocked tasks | UX
+  findings |
+  |---|---|---|---|---|---|
+  | SVC | 49 (TC-SVC-001 to 049) | 32 (T-SVC-001 to 032) | 3 (OP-3, OP-4, OP-5)
+  | 3 | 8 (2 Major; 2 fixed in design) |
+  | INC | 77 (TC-INC-001 to 077) | 40 (T-INC-001 to 040) | 4 (OP-3, OP-4, OP-5,
+  OP-7) | 4 | 8 (2 Major; 1 fixed in design) |
+
+  TC-INC-077 is listed under FR-INC-12 rather than at the end of the file,
+  because I added it after the others were numbered.
+
+  **Inconsistencies between Spec.md and requirement.md (not fixed)**
+
+  Module 04 (INC):
+  1. **Reopening a Closed incident.** The Spec's lifecycle table has a row
+  "Closed → Investigating (reopen), see OP-2", but OP-2 says reopen is allowed
+  only from Resolved. requirement.md §6 ("Reopening it clears the deletion
+  date") and FR-ADM-06 ("If a closed incident is reopened…") both assume a
+  Closed incident can be reopened. So OP-2's claim that this "is not specified"
+  doesn't match requirement.md, and the Spec contradicts itself. Because of
+  this, the "reopening clears delete after" part of AC-05.6 can never happen
+  under the current reading.
+  2. **"New linked incident" depends on a later feature.** AC-05.5 (part of a P0
+  requirement) offers a "new incident linked to the old one", but linking
+  incidents (FR-INC-07) is P2.
+  3. **"Impact summary" has no field.** FR-INC-04 and US-2 use it, but the
+  Incident entity in requirement.md §8 and Spec §6 has no impact-summary field.
+  4. **Delete-after date.** AC-05.6 fixes it at closure + 90 days.
+  requirement.md NFR-07 lets Admins set a shorter period and purges live data at
+  day 83, and module 11's OP-1 already uses day 83 for the banner. AC-05.6
+  should probably say "closure + retention period".
+  5. **Requests need a reason but changes don't.** AC-11.4 says an Admin change
+  "requires a reason"; requirement.md only says the reason is recorded. This is
+  minor.
+  6. **P0 items that rely on P1 features.** AC-12.2 (P0) requires Slack
+  notification, but Slack is P1 (FR-INT-02). AC-12.5 (P0) requires an audit-log
+  entry, but the audit log (FR-ADM-05) is P1. I phased both as v1 tasks.
+  7. **Viewer declaring.** FR-INC-01 says any authenticated user can declare,
+  while FR-ADM-02 makes Viewers read-only. This is already raised as module 01's
+  OP-1, and I followed its provisional reading that Viewers cannot declare.
+  8. **Spec header is incomplete.** Its Source line lists NFR-02, 03 and 05
+  only, but §8 also applies NFR-04, 08 and 09.
+
+  Module 03 (SVC):
+  9. **Code snippets have no attachment kind.** AC-05.1 requires code snippets
+  as evidence, but the attachment kinds (§8, AC-05.2) are only link, file and
+  image.
+  10. **Private incidents on the status dashboard.** The Spec doesn't say
+  whether a private incident's service impact counts toward the status
+  non-members see. §3 hides "service impact" from them, but AC-03.2 derives
+  status from all open incidents. There is no OP for this. I held back the
+  status assertion in TC-SVC-020 and noted it in the Plan and UX review.
+  11. **P0 item that relies on a P1 feature.** AC-01.4 (P0) requires audit of
+  service changes, but FR-ADM-05 is P1. I scheduled it as v1 task T-SVC-021.
+  12. **Service vocabulary on an incident.** FR-SVC-02 lets an incident list an
+  affected service as "Operational". requirement.md has the same wording, so it
+  is not a conflict, but it is odd and worth confirming.
+
+  **Judgement calls**
+  - **Fixture assumption.** The brief doesn't say which service the private
+  incident INC-2026-0040 affects; my SVC test fixtures assume Auth Service.
+  - **Unlisted incident key.** The INC merge screen uses INC-2026-0043 as the
+  duplicate, a key that isn't in the shared sample data.
+  - **Delivery-failure banner.** The INC incident page (Screen 2) shows a banner
+  when Slack delivery fails. It is labelled as provided by module 02 under
+  NFR-11, which is not in the INC Spec's own NFR list. I kept it because the
+  brief asks for degraded-mode banners where relevant.
+
+⏺ Modules 03 and 04 are done: 49 and 77 test cases, 32 and 40 tasks. I'm noting
+  their spec issues to resolve together at the end. Still running: modules 01,
+  02, 05–10.
+
+✻ Cooked for 3s · done 3:47 PM
+
+⏺ Agent "Module files 03 and 04" finished · 12m 10s
+
+› Message from general-purpose
+  I created all ten files: five in each of my two module folders. I did not edit
+  `Spec.md`, `requirement.md` or any other module's folder, and I made no other
+  project files. My only automated check was a script: every AC in both Specs
+  appears in its module's coverage matrix, and neither `design.html` contains
+  `<script>`. I did not open the two mockups in a browser.
+
+  **Files created**
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/09-postmortem/test-cases.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/09-postmortem/Plan.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/09-postmortem/design.html
+  (about 31 KB, 6 screens, one at 360 px mobile)
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/09-postmortem/tasks.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/09-postmortem/ux-review.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/10-dashboards-reporting/tes
+  t-cases.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/10-dashboards-reporting/Pla
+  n.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/10-dashboards-reporting/des
+  ign.html (about 29 KB, 5 screens, including the 360 px mobile home)
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/10-dashboards-reporting/tas
+  ks.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/10-dashboards-reporting/ux-
+  review.md
+
+  **Counts**
+
+  | Module | Test cases | Tasks | UX findings |
+  |---|---|---|---|
+  | PM | 54 (TC-PM-001 to 054), 6 blocked by OP-1, 2, 4, 5, 6, 7 | 33 (T-PM-001
+  to 033): 18 MVP, 15 v1, none in Later; 6 blocked | 8 (3 Major, 4 Minor, 1
+  Suggestion); 1 fixed in the design |
+  | RPT | 46 (TC-RPT-001 to 046), 7 blocked by OP-3, 4, 5 or a Spec gap | 30
+  (T-RPT-001 to 030): 15 MVP, 15 v1, none in Later; 6 blocked | 8 (2 Major, 5
+  Minor, 1 Suggestion); 1 fixed in the design |
+
+  Neither Spec has any P2 items, so both Later tables are empty.
+
+  **Departure from the brief:** two RPT tasks are marked "Blocked (Spec gap
+  G-n)" rather than "Blocked (OP-n)". They depend on details the Spec leaves
+  undecided but does not list as an open point. Those are items 1 and 2 in the
+  RPT list below.
+
+  **Spec.md vs requirement.md inconsistencies and gaps (not fixed)**
+
+  *09-postmortem*
+  1. **P0 depends on P1.** FR-PM-02 pre-fill is P0, but three of its sources are
+  P1: impact fields (FR-INC-10), key events (FR-DOC-03) and metrics
+  (FR-DOC-06). My plan pre-fills only the summary and responders in MVP and
+  verifies the full pre-fill in v1.
+  2. **Sample data vs default due date.** The shared sample gives INC-2026-0038
+  a due date of 2026-12-26. It was resolved on Saturday 2026-12-19, so under
+  OP-1's Monday–Friday reading the default is Friday 2026-12-25 (also a public
+  holiday). The files treat 26 Dec as a manually set date. The brief's sample
+  data may want correcting.
+  3. **Viewer read of unpublished postmortems.** §3 only says Viewers can read
+  Published postmortems; Draft and In Review are not covered and there is no
+  open point for it. My plan serves Viewers only Published content until this is
+  clarified.
+  4. **Severity lowered after a draft exists.** AC-01.4 covers raising severity
+  but not lowering it. Reopening and resolving again (a possible second draft)
+  is also not addressed.
+  5. **Missing NFRs.** §8 leaves out NFR-08 (mobile), though requirement.md
+  applies it to core flows and the brief asks for a mobile frame.
+  6. **Postmortem comment entity.** The Spec adds it (§6), but requirement.md
+  §8's Postmortem entity has no comments. It is implied by FR-PM-05, so this is
+  minor.
+
+  *10-dashboards-reporting*
+  1. **Date-range filter (gap G-1).** FR-RPT-02 does not say which date it
+  filters on (declared, resolved or closed), and there is no open point for it.
+  The test and task are blocked.
+  2. **Follow-up completion rate (gap G-2).** AC-03.4 gives no formula: how
+  Won't Do counts and over what window are undecided, and there is no open
+  point. The formula part is blocked.
+  3. **"By team" in reports.** OP-5 only covers the team filter; the "by team"
+  report in AC-03.1 has the same ambiguity. I blocked it by extension of OP-5.
+  4. **AC-04.3 goes beyond the requirement.** It puts a retention notice on CSV
+  export, but requirement.md only requires that notice for the FR-DOC-07
+  Markdown/PDF export, not FR-RPT-04. I kept it because it is in the Spec.
+  5. **AC-02.3 is not in requirement.md.** "Hidden entries not searchable by
+  non-Admins" is derived from FR-DOC-04 rather than stated.
+  6. **P0 row needs a P1 flag.** The AC-01.2 row (P0) includes the "Update
+  overdue" badge, which depends on FR-COM-04 (P1). The badge is planned for v1.
+  7. **§13 cited with nothing behind it.** The Spec's Source line cites
+  requirement.md §13 (success metrics), but no FR or AC uses it.
+  8. **No Viewer row for declaring.** AC-01.6 offers "Declare incident" to
+  everyone, but declaring as a Viewer is unresolved (`04` §3 and `01` OP-1). The
+  RPT Viewer screen hides the button.
+
+⏺ Modules 09 and 10 are done: 54 and 46 test cases, 33 and 30 tasks. Still
+  running: modules 01, 02, 05–08.
+
+✻ Cogitated for 2s · done 3:48 PM
+
+⏺ Agent "Module files 09 and 10" finished · 13m 31s
+
+› Message from general-purpose
+  I created all five files in both of my module folders. I did not edit any
+  Spec.md, requirement.md or other module folder. The only scratch files went to
+  the job tmp directory.
+
+  **Files created**
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/07-communication/test-cases
+  .md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/07-communication/Plan.md
+  -
+  /Users/sameerkhan/WorkLab/B36-Assignment/modules/07-communication/design.html
+  (about 38 KB, 8 screens including a 360 px mobile frame)
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/07-communication/tasks.md
+  -
+  /Users/sameerkhan/WorkLab/B36-Assignment/modules/07-communication/ux-review.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/08-action-tracking/test-cas
+  es.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/08-action-tracking/Plan.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/08-action-tracking/design.h
+  tml (about 33 KB, 7 screens including a 360 px mobile frame)
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/08-action-tracking/tasks.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/08-action-tracking/ux-revie
+  w.md
+
+  **Counts**
+
+  | Module | Test cases | Tasks | UX findings | Blocked |
+  |---|---|---|---|---|
+  | COM | 62 (TC-COM-001–062) | 41 (T-COM-001–041) | 11 (3 fixed in design) |
+  T-COM-037 by OP-4; TC-COM-045 partly blocked by OP-4 |
+  | ACT | 43 (TC-ACT-001–043) | 33 (T-ACT-001–033) | 9 (2 fixed in design) |
+  T-ACT-005, 006, 007, 024, 025 by OP-1, OP-6, OP-3, OP-4, OP-5; TC-ACT-006,
+  007, 036 fully blocked; TC-ACT-008 and 039 partly blocked |
+
+  - A script confirmed that every AC in both Spec.md files appears in its
+  coverage matrix. All BRs are covered too.
+  - Where the Spec gives a provisional reading, I followed it and cited the OP:
+  COM OP-1, OP-2, OP-3, OP-5 and ACT OP-2.
+
+  **Inconsistencies and gaps between the Specs and requirement.md (not fixed)**
+
+  *07-communication*
+  1. **SEV1/SEV2 subscribers left out.** AC-05.3 only notifies subscribers of
+  the incident and its affected services. FR-COM-05 and AC-05.1 also allow "all
+  SEV1/SEV2" subscriptions, but no AC says those subscribers receive updates.
+  TC-COM-033 follows FR-COM-05.
+  2. **Next update time vs SEV3/SEV4.** AC-01.2 makes all four parts, including
+  next update time, required. requirement.md does not say that. For SEV3/SEV4
+  the cadence is "on status change", so there is no natural next-update time.
+  3. **Who owns the cadence.**
+     - COM §6 claims ownership of the cadence configuration.
+     - 01 Spec AC-04.1 and AC-04.3 make update cadence part of 01's severity
+  definition, while 01 §2.2 hands the screen to 07.
+     - FR-ADM-03 (P0) says Admins manage cadences and templates, but FR-COM-03
+  and FR-COM-04 are P1.
+  4. **Comments on the timeline.** COM §7 says "comment added" goes to the 05
+  timeline. 05 Spec §2.2 and its OP-4 say it is undecided whether comments
+  appear there.
+  5. **"Open incidents" on the status page.** AC-08.2 doesn't define it, so it's
+  unclear whether Resolved incidents count. This relates to 10's OP-2.
+  6. **Internal updates and cadence.** The Spec doesn't say whether an internal
+  update resets the cadence or overdue state. My design ties "next update due"
+  to the latest stakeholder update.
+  7. **Mirrored Slack messages.** AC-10.2 doesn't define which channel messages
+  are "key messages", and there is no OP for it.
+  8. **Viewers reading comments.** Viewer read access to the discussion thread
+  is not listed in COM §3.
+  9. **Timing after a severity change.** AC-04.5 doesn't say what time the first
+  due time is counted from after a severity change.
+
+  *08-action-tracking*
+  1. **Mandatory owner (and title).** requirement.md Goal 4 says every item has
+  an owner, status and due time. The Spec has OP-6 for due time but no AC or OP
+  on whether owner (or title) is mandatory.
+  2. **US-4 has no AC.** US-4 says the incident page lists open action items
+  with owner and status. ACT has no AC for this; it is only referenced in §9.
+  TC-ACT-042 traces to US-4.
+  3. **"Nears its deletion date" has no threshold.** AC-07.2 doesn't set one. I
+  used 11's 14-day warning date (FR-ADM-07) and flagged it in TC-ACT-034.
+  4. **"By age" can't be computed.** FR-ACT-08 groups by age, but the ActionItem
+  data model (requirement.md §8 and Spec §6) has no created-at field, and no
+  age buckets are defined.
+  5. **Viewer access to the report is unclear.** §3 shows "✔ (OP-5)" for
+  Viewers, but OP-5 gives no reading. I treated it as blocked.
+  6. **Missing NFRs.** ACT §8 leaves out NFR-02 (notify within 30 s) and NFR-05
+  (private incidents enforced server-side), although AC-05 and BR-2 imply them.
+  7. **Missing dependency.** ACT §10 doesn't list 11-data-retention, even though
+  BR-2 (deletion hook) and AC-07.2 (deletion date) depend on it.
+
+  *requirement.md itself*
+  - The §3 Communications Lead persona says "broadcast to channels and status
+  page". That is consistent only because the status page is internal; the
+  wording could suggest otherwise.
+
+⏺ Modules 07 and 08 are done: 62 and 43 test cases, 41 and 33 tasks. Still
+  running: modules 01, 02, 05 and 06.
+
+✻ Brewed for 3s · done 3:50 PM
+
+⏺ Agent "Module files 07 and 08" finished · 14m 47s
+
+› Message from general-purpose
+  All 10 files are written: five in each of my two module folders. I did not
+  change Spec.md, requirement.md or any other module's folder. The only other
+  files I created are two scratch pieces in the job tmp folder, which I used to
+  build the second mockup.
+
+  **Files created**
+  - 05 Timeline & Documentation (DOC), in
+  /Users/sameerkhan/WorkLab/B36-Assignment/modules/05-timeline-documentation/:
+  test-cases.md, Plan.md, design.html, tasks.md, ux-review.md
+  - 06 People & On-call (PPL), in
+  /Users/sameerkhan/WorkLab/B36-Assignment/modules/06-people-oncall/:
+  test-cases.md, Plan.md, design.html, tasks.md, ux-review.md
+
+  **Counts**
+
+  | Module | Test cases | Blocked test cases | Tasks | Blocked tasks | UX
+  findings |
+  |---|---|---|---|---|---|
+  | DOC | 49 (TC-DOC-001–049) | 3 (OP-2, OP-3, OP-4) | 28 (T-DOC-001–028): 16
+  MVP, 12 v1, none Later | 3 | 11 (0 Critical, 2 Major, 7 Minor, 2 Suggestion; 3
+  fixed in the design) |
+  | PPL | 64 (TC-PPL-001–064) | 5 (OP-2, OP-3, OP-4, OP-7, plus the SEV2/SEV3
+  escalation defaults case) | 32 (T-PPL-001–032): 21 MVP, 11 v1, none Later | 4
+  | 11 (0 Critical, 1 Major, 8 Minor, 2 Suggestion; 2 fixed in the design) |
+
+  - I checked with a script that every AC and BR in each Spec.md appears in that
+  module's coverage matrix: 25 ACs for DOC, 30 for PPL.
+  - Every TC and task ID cited in Plan.md, tasks.md, ux-review.md and
+  design.html exists.
+  - The two design.html files are about 37 KB each, with no JavaScript and
+  balanced tags. Each has 7 screens, including a 360 px mobile frame.
+  - No P2 items exist in either module.
+
+  **Things I added that go beyond my own Spec.md**
+  - **TC-PPL-063 and T-PPL-013:** a deletion hook for the retention purge.
+  Module 11's Spec says it calls this hook on every module, including 06, but
+  06's Spec doesn't list it.
+  - **TC-PPL-064 and T-PPL-032:** writing an audit entry for rota changes.
+  Module 01's AC-05.1 requires it, but 06's Spec doesn't mention it.
+
+  **Inconsistencies between Spec.md and requirement.md (not fixed)**
+
+  DOC (05):
+  1. **Priority mismatch (inherited from requirement.md):** the postmortem
+  pre-fill (FR-PM-02) is P0, but the key events and metrics it reads (FR-DOC-03,
+  FR-DOC-06; AC-03.3 and AC-06.4) are P1.
+  2. **Audit dependency:** hiding an entry (FR-DOC-04, AC-04.3) is P0 and needs
+  an audit record, but the audit log (FR-ADM-05) is P1.
+  3. **Extra fields:** Spec §6 and AC-01.2 add key-event kind, hide reason and a
+  "corrects entry" reference, which requirement.md §8 TimelineEntry doesn't
+  have. The type list also has no type for a correction.
+  4. **Admin exports:** AC-07.3 implies Admins' exports include hidden entries.
+  requirement.md doesn't say this. TC-DOC-042 follows the Spec's reading.
+  5. **Minor:** the header's Source line cites NFR-03/06/07, but §8 also applies
+  NFR-04 and NFR-08.
+
+  PPL (06):
+  1. **Extra trigger:** AC-05.1 also pages when a service is added to an
+  existing incident. FR-PPL-05 and US-1 only mention paging on declaration.
+  2. **Inferred rule:** AC-05.3 ("the first acknowledgement sets acknowledged
+  at") is not stated in requirement.md.
+  3. **Extra entities:** Spec §6 adds Page and participant records that
+  requirement.md §8 doesn't have.
+  4. **Missing interfaces:** Spec §7 leaves out the two interfaces listed under
+  "beyond my own Spec" above.
+  5. **Gaps with no open point:**
+     - The rotation order is unclear. I read "ordered members giving primary and
+  secondary" as moving one place each period.
+     - The wait before the team-lead escalation step is not stated.
+     - It's not said what happens when the team lead is also the primary or
+  secondary. In the sample data both Payments and Platform leads are their own
+  team's primary.
+     - No Spec says where the escalation time is configured. Module 01's
+  severity definitions don't include it.
+     - Escalation for pages sent to a named person, who has no secondary, is not
+  covered.
+     - It's not said whether a team already paged is paged again when another of
+  its services is added.
+     - Plan.md and the tests follow a stated reading, or check only the order of
+  steps, and are marked "stop and ask".
+  6. **Unclear permission:** in Spec §3, the Viewer column for "Acknowledge a
+  page sent to self" is "—", which leaves open whether Viewers can be on a rota.
+  7. **Minor:** the header's Source line cites NFR-02/03, but §8 also applies
+  NFR-08/10/11.
+  8. **Sample data (for the brief owner):** Checkout Web is owned by the Web
+  team, which has no rota. So INC-2026-0042's auto-page for Web falls under
+  OP-4. The design only shows "No rota — see OP-4".
+
+  **Open points**
+  - Where the Spec gave a provisional reading, I followed it and cited it: DOC
+  OP-1 (metric formulas) and PPL OP-1, OP-5 and OP-6.
+  - Everything else is marked Blocked: DOC OP-2, OP-3, OP-4 and PPL OP-2, OP-3,
+  OP-4, OP-7.
+
+⏺ Modules 05 and 06 are done: 49 and 64 test cases, 28 and 32 tasks. Still
+  running: modules 01 and 02.
+
+✻ Baked for 2s · done 3:50 PM
+
+⏺ Agent "Module files 05 and 06" finished · 15m 39s
+
+⏺ Agent "Module files 01 and 02" finished · 15m 40s
+
+› Message from general-purpose
+  All ten files are written: five in each of my two module folders, following
+  the brief. I checked the result: every acceptance criterion and business rule
+  in each Spec.md appears in that module's coverage matrix, every test case is
+  listed there, and the UX finding IDs match between ux-review.md and tasks.md.
+  I did not edit Spec.md, requirement.md or any other module. The only other
+  files I wrote are scratch files in /Users/sameerkhan/.claude/jobs/d970eff0/tmp
+  (style.css, int-body.html).
+
+  **Files created**
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/01-access-administration/te
+  st-cases.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/01-access-administration/Pl
+  an.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/01-access-administration/de
+  sign.html (about 45 KB, 9 screens including a 360 px mobile frame)
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/01-access-administration/ta
+  sks.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/01-access-administration/ux
+  -review.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/02-notifications-integratio
+  ns/test-cases.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/02-notifications-integratio
+  ns/Plan.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/02-notifications-integratio
+  ns/design.html (about 48 KB, 9 screens including the Slack app and a 360 px
+  mobile frame)
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/02-notifications-integratio
+  ns/tasks.md
+  - /Users/sameerkhan/WorkLab/B36-Assignment/modules/02-notifications-integratio
+  ns/ux-review.md
+
+  **Counts**
+
+  | Module | Test cases | Tasks | UX findings |
+  |---|---|---|---|
+  | ADM | 59 (TC-ADM-001 to 059) | 34: MVP 25, v1 9, Later 0 (no P2 scope) | 8:
+  2 Major, 5 Minor, 1 Suggestion; 2 fixed in the design |
+  | INT | 56 (TC-INT-001 to 056) | 41: MVP 16, v1 19, Later 6 | 9: 3 Major, 5
+  Minor, 1 Suggestion; 1 fixed in the design |
+
+  **Blocked work**
+  - **ADM:** 3 test cases and 3 tasks are blocked by its open points.
+    - OP-3: TC-ADM-004 and T-ADM-005.
+    - OP-4: TC-ADM-008 and T-ADM-007.
+    - OP-5: TC-ADM-034 and T-ADM-014.
+    - OP-1 (Viewers cannot declare) and OP-2 (Admins have Responder abilities)
+  follow the Spec's provisional readings.
+  - **INT:** 6 test cases and 6 tasks are blocked.
+    - OP-1: TC-INT-026 and T-INT-023.
+    - OP-2: TC-INT-024, TC-INT-025 and T-INT-022. Without a decided severity and
+  declarer, no incident can be created from an alert at all.
+    - OP-3: TC-INT-011 and T-INT-006.
+    - OP-4: TC-INT-020 and T-INT-013.
+    - OP-5: TC-INT-036 and T-INT-025.
+
+  **Inconsistencies between Spec.md and requirement.md (not fixed)**
+  1. **Slack paging in the MVP.** requirement.md §7 and US-1 say a page goes by
+  in-app, email and Slack DM within 30 s. FR-PPL-05 and FR-INC-12, which
+  notifies Admins by Slack too, are P0. But FR-INT-02, and the INT Spec, make
+  Slack P1. My plan has the MVP page by in-app and email only and adds Slack DM
+  in v1, and flags this as a risk.
+  2. **API token identity and scope.** AC-03.3 says the API follows the same
+  permission and private-incident rules as the UI. Neither requirement.md nor
+  the Spec says which user or role a token acts as, or what scopes exist. This
+  is not listed as an open point in the INT Spec, and the plan says to stop and
+  ask before T-INT-031.
+  3. **Admin console navigation.** ADM AC-03.3 lists the Admin console entries,
+  but not one for Integrations. INT Spec §3 says Admins configure email, Slack,
+  webhooks, tokens and Jira. I added an Integrations entry in both designs and
+  flagged it as UX-ADM-08.
+  4. **Audit write users.** ADM Spec §7 lists the modules that use the audit
+  write as 04, 06, 03, 07, 02 and 11. It omits 05, which uses it for hiding
+  timeline entries per 05's Spec §7.
+  5. **INT dependencies.** INT Spec §10 lists only 01 as an internal dependency.
+  Its own §7 also needs 04 (declare and events), 06 (acknowledge), 07
+  (post-update handler) and 08 (Jira).
+  6. **Severity levels left unspecified.** FR-ADM-04 says "configurable severity
+  levels". The ADM Spec does not say whether levels can be added or removed,
+  what values custom paging rules and cadences may take, or when edits apply to
+  incidents that are already open. These are not open points, so I noted them in
+  the ADM ux-review §6 only.
+  7. **Notifications not tied to an incident.** NFR-07 gives 90 days for records
+  not tied to an incident, but names only application logs and admin audit
+  entries. INT AC-02.7 covers only notifications tied to an incident, so
+  retention for the others is unspecified.
+  8. **Contradictions inside requirement.md:**
+     - FR-INC-01 ("any authenticated user can declare") conflicts with FR-ADM-02
+  (Viewers read-only). The ADM Spec already records this as its OP-1.
+     - The §3 persona for the Communications Lead mentions broadcasting to the
+  "status page" with no "internal" qualifier, while §2.2 rules out a public
+  status page.
+  9. **Spec additions.** ADM AC-03.1 adds "deactivate" users and AC-03.2 adds
+  "delete" teams. requirement.md only says "manage". These are reasonable
+  readings, and team deletion is OP-5 in the Spec.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The project folder has changed while the agents worked: it is now a git repo,
+  with .claude/skills and a lot of other files. I'll leave those alone and check
+  only modules/.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 11 module folders under modules/ now have the six files: Spec.md,
+  test-cases.md, Plan.md, design.html, tasks.md and ux-review.md. Every Spec.md
+  was written before any other file, and nothing was implemented. I checked the
+  folders myself. Every module has all six files, and none of the 11 design.html
+  mockups contains any JavaScript. The agents also used scripts to confirm that
+  every acceptance criterion in each spec has at least one test case.
+
+  ┌───────────────────────────────┬────────────┬───────┐
+  │            Module             │ Test cases │ Tasks │
+  ├───────────────────────────────┼────────────┼───────┤
+  │ 01-access-administration      │ 59         │ 34    │
+  ├───────────────────────────────┼────────────┼───────┤
+  │ 02-notifications-integrations │ 56         │ 41    │
+  ├───────────────────────────────┼────────────┼───────┤
+  │ 03-service-catalog            │ 49         │ 32    │
+  ├───────────────────────────────┼────────────┼───────┤
+  │ 04-incident-management        │ 77         │ 40    │
+  ├───────────────────────────────┼────────────┼───────┤
+  │ 05-timeline-documentation     │ 49         │ 28    │
+  ├───────────────────────────────┼────────────┼───────┤
+  │ 06-people-oncall              │ 64         │ 32    │
+  ├───────────────────────────────┼────────────┼───────┤
+  │ 07-communication              │ 62         │ 41    │
+  ├───────────────────────────────┼────────────┼───────┤
+  │ 08-action-tracking            │ 43         │ 33    │
+  ├───────────────────────────────┼────────────┼───────┤
+  │ 09-postmortem                 │ 54         │ 33    │
+  ├───────────────────────────────┼────────────┼───────┤
+  │ 10-dashboards-reporting       │ 46         │ 30    │
+  ├───────────────────────────────┼────────────┼───────┤
+  │ 11-data-retention             │ 48         │ 28    │
+  ├───────────────────────────────┼────────────┼───────┤
+  │ Total                         │ 607        │ 372   │
+  └───────────────────────────────┴────────────┴───────┘
+
+  Where a spec left something undecided, the tests and tasks that depend on it
+  are marked "Blocked" instead of guessed. Every task starts as "To do" or
+  "Blocked".
+
+  Decisions needed. These come from conflicts inside requirement.md, so I
+  haven't picked an answer:
+  1. Can a Closed incident be reopened? The lifecycle in §6 only allows
+     reopening from Resolved. FR-ADM-06 describes what happens when a closed
+     incident is reopened.
+  2. Can Viewers declare incidents? FR-INC-01 says any signed-in user can.
+     FR-ADM-02 says Viewers are read-only. For now the files follow FR-ADM-02,
+     so Viewers can't.
+  3. First-release (P0) features that depend on later (P1) ones:
+     - Paging is meant to go by Slack DM, but Slack is P1.
+     - Several first-release actions must write to the audit log, which is P1.
+     - The postmortem pre-fill needs key events and metrics, which are P1.
+
+     For now the plans move those pieces to v1.
+  4. When is data deleted: day 83 or day 90 after closure? FR-ADM-06 says 90,
+     while NFR-07 says live data is deleted at day 83. Module 11 follows NFR-07.
+  5. Incidents created from alerts: nothing says what severity they get or who
+     becomes the incident lead. All of FR-INT-01 is blocked until that's
+     decided.
+
+  Mistakes in my specs. The agents also found smaller gaps and errors in the
+  specs I wrote. Some examples:
+  - Subscribers to all SEV1/SEV2 incidents never receive updates.
+  - "Code snippet" is missing as an evidence type.
+  - US-4 has no acceptance criterion in module 08.
+  - A few dependency and source lists are incomplete.
+
+  None of these change requirements. I can fix them and update the affected test
+  and task files in one pass, with each change recorded in that module's
+  tasks.md change log.
+
+  Something to check: while the agents were working, the project folder became a
+  git repo. It now also has backend/, frontend/, node_modules/ and
+  .claude/skills/module-docs/, which has its own templates for spec, plan and
+  test files. I didn't touch any of it. If that skill is the format you want,
+  the module files may need to be reshaped to match it. The new module files
+  aren't committed yet.
+
+✻ Baked for 24m 2s · done 3:51 PM
+
+❯ keep the decision needs documented for now, we will revisit thes in sometime  
+  ⎿  2 skills available
+
+  Ran 3 shell commands, wrote 1 memory (ctrl+o to expand)
+
+⏺ I've written the five decisions into requirement.md as a new §16, "Pending
+  Decisions (deferred)". Each one is marked Deferred, so you can come back to
+  them later:
+
+  ┌──────┬───────────────────────────────────────┬──────────────────────────┐
+  │  #   │               Decision                │     Current handling     │
+  ├──────┼───────────────────────────────────────┼──────────────────────────┤
+  │ PD-1 │ Can a Closed incident be reopened?    │ Only Resolved incidents  │
+  │      │                                       │ can be reopened          │
+  ├──────┼───────────────────────────────────────┼──────────────────────────┤
+  │ PD-2 │ Can Viewers declare incidents?        │ No, Viewers are          │
+  │      │                                       │ read-only                │
+  ├──────┼───────────────────────────────────────┼──────────────────────────┤
+  │ PD-3 │ First-release (P0) features that rely │ The dependent parts move │
+  │      │  on later (P1) ones                   │  to v1                   │
+  ├──────┼───────────────────────────────────────┼──────────────────────────┤
+  │ PD-4 │ Delete data at day 83 or day 90 after │ Day 83                   │
+  │      │  closure?                             │                          │
+  ├──────┼───────────────────────────────────────┼──────────────────────────┤
+  │ PD-5 │ Severity and incident lead for        │ Blocked                  │
+  │      │ incidents created from alerts         │                          │
+  └──────┴───────────────────────────────────────┴──────────────────────────┘
+
+  For each one, the table also records the conflicting requirement IDs and which
+  modules are affected. It also says how to close it out when you decide:
+  update §16, the affected Spec.md files and their tasks.md change logs. The
+  document's status line now points to §16. I didn't change any requirement.
+
+  I also saved a memory note so future sessions follow the current handling and
+  don't decide these on their own.
+
+  Two things are still open:
+  - The fixes to my own spec mistakes haven't been made. I can do those whenever
+    you want.
+  - The repo now has a module-docs skill, and its file set differs from what you
+    asked for. It has status.md where these folders have tasks.md and
+    ux-review.md, and it uses lowercase plan.md and Design.html. I've left the
+    folders as you specified. If you plan to use that skill, the folders may
+    need reshaping to match it.
+
+  None of the new files are committed yet.
+
+✻ Churned for 29s · done 3:53 PM
+
+❯ mark the open thing in the doc, not fixing them right now                     
+
+  Ran 2 shell commands (ctrl+o to expand)
+⏺ I've added the open issues to requirement.md as a new §17, "Known Issues in
+  Module Docs". All 50 are marked Open and nothing has been fixed.
+
+  - Cross-cutting (2): the repo's module-docs skill expects different file names
+    than the module folders use, and the Communications Lead role mentions a
+    "status page" without saying it's internal.
+  - By module (48): each has an ID like KI-INC-3, the module it belongs to and a
+    one-line description. Examples are the missing "impact summary" field,
+    subscribers to all SEV1/SEV2 incidents never getting updates, and the
+    undefined date for the incident list's date-range filter.
+
+  None of these change a requirement. The conflicts within requirement.md itself
+  are still the five pending decisions in §16. §17 also says how to close an
+  issue later: fix the module's Spec.md and the files built from it, add a line
+  to that module's tasks.md change log, and set the issue to Fixed.
+
+  The document's status line now points to both §16 and §17. I've also updated
+  my memory note so later sessions leave these alone until you ask.
+
+  Nothing is committed yet.
+
+✻ Crunched for 50s · done 3:54 PM

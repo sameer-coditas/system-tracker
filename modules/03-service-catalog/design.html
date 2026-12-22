@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Tracker — Service Catalog &amp; System Health — Design</title>
+<style>
+:root{
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --bg:#F6F7F9;--surface:#FFFFFF;--border:#DDE1E7;--text:#161A20;--muted:#555E6C;
+  --primary:#2952CC;--primary-hover:#1F3FA3;--radius:8px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --sev1-t:#8A1C12;--sev1-b:#FDE7E4;--sev1-o:#F2B8B0;
+  --sev2-t:#7A3E00;--sev2-b:#FEF0D9;--sev2-o:#F5CD8A;
+  --sev3-t:#1B4C99;--sev3-b:#E3EEFD;--sev3-o:#A9C6F2;
+  --sev4-t:#3D4654;--sev4-b:#EEF0F3;--sev4-o:#CDD2D9;
+  --chip-b:#EEF0F3;--chip-t:#3D4654;
+  --op-t:#1E6B3A;--op-b:#E3F4E8;--dg-t:#7A3E00;--dg-b:#FEF0D9;--po-t:#8A1C12;--po-b:#FDE7E4;--mo-t:#FFFFFF;--mo-b:#B42318;
+  --info:#E3EEFD;--warn:#FEF0D9;--err:#FDE7E4;
+  --ann-b:#FFFBE6;--ann-o:#E8D97A;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+a{color:var(--primary)}
+:focus-visible,.focus{outline:3px solid var(--primary);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.page-h{padding:var(--s5) var(--s6);background:var(--surface);border-bottom:1px solid var(--border)}
+.page-h h1{margin:0 0 var(--s1);font-size:22px}
+.page-h p{margin:var(--s1) 0;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3);align-items:center}
+section.screen{padding:var(--s5) var(--s6)}
+section.screen>h2{font-size:18px;margin:0 0 var(--s3)}
+.row{display:flex;gap:var(--s5);align-items:flex-start;flex-wrap:wrap}
+.frame{flex:1 1 760px;max-width:980px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.frame.mobile{flex:0 0 360px;max-width:360px}
+.urlbar{background:#E9ECF0;padding:6px var(--s3);font-family:var(--mono);font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+.top{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-weight:700;margin-right:var(--s2)}
+.nav{display:flex;gap:2px;flex-wrap:wrap}
+.nav a{padding:6px 10px;border-radius:6px;color:var(--text);text-decoration:none}
+.nav a.on{background:var(--sev3-b);color:var(--sev3-t);font-weight:600;box-shadow:inset 0 -2px 0 var(--primary)}
+.sp{flex:1}
+.btn{display:inline-block;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius);padding:6px 12px;font:inherit;font-weight:600;text-decoration:none}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.pri:hover{background:var(--primary-hover)}
+.btn[disabled]{opacity:.55}
+.bell,.avatar{display:inline-flex;align-items:center;gap:6px}
+.avatar i{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--sev3-b);color:var(--sev3-t);font-style:normal;font-weight:700;font-size:11px;align-items:center;justify-content:center}
+.body{padding:var(--s4)}
+h3{font-size:16px;margin:0 0 var(--s3)}
+h4{font-size:14px;margin:var(--s4) 0 var(--s2)}
+table.t{width:100%;border-collapse:collapse}
+table.t th,table.t td{text-align:left;padding:8px;border-bottom:1px solid var(--border);vertical-align:top}
+table.t th{font-size:12px;color:var(--muted);font-weight:600}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.sev1{color:var(--sev1-t);background:var(--sev1-b);border-color:var(--sev1-o)}
+.sev2{color:var(--sev2-t);background:var(--sev2-b);border-color:var(--sev2-o)}
+.sev3{color:var(--sev3-t);background:var(--sev3-b);border-color:var(--sev3-o)}
+.sev4{color:var(--sev4-t);background:var(--sev4-b);border-color:var(--sev4-o)}
+.chip{color:var(--chip-t);background:var(--chip-b)}
+.overdue{color:#8A1C12;background:#FDE7E4}
+.st-op{color:var(--op-t);background:var(--op-b)}
+.st-dg{color:var(--dg-t);background:var(--dg-b)}
+.st-po{color:var(--po-t);background:var(--po-b)}
+.st-mo{color:var(--mo-t);background:var(--mo-b)}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:#3D4654;color:#fff;vertical-align:middle;margin-left:4px}
+.banner{display:flex;gap:var(--s2);padding:var(--s3);border-radius:var(--radius);margin-bottom:var(--s3);border:1px solid var(--border)}
+.banner.info{background:var(--info)}.banner.warn{background:var(--warn)}.banner.err{background:var(--err)}
+.card{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);margin-bottom:var(--s3);background:var(--surface)}
+.pinned{border-left:4px solid var(--primary)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+label{display:block;font-weight:600;margin:var(--s3) 0 var(--s1)}
+input,select,textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid #8A94A3;border-radius:6px;background:#fff;color:var(--text)}
+.err-in{border:2px solid #B42318}
+.err-msg{color:#8A1C12;font-size:12px;margin-top:4px}
+.req{color:#8A1C12}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.grid2>div>label:first-child{margin-top:0}
+.ann{flex:1 1 280px;max-width:380px;background:var(--ann-b);border:1px solid var(--ann-o);border-radius:var(--radius);padding:var(--s3);font-size:12px}
+.ann h4{margin:0 0 var(--s2);font-size:13px}
+.ann ul{margin:0;padding-left:18px}
+.ann li{margin-bottom:6px}
+.ann code,.ann .id{font-family:var(--mono);font-size:11px}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:var(--s4)}
+.mini{font-size:12px}
+.dim{opacity:.85}
+.pre{font-family:var(--mono);font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:var(--s2);white-space:pre-wrap}
+.state-h{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:var(--s4) 0 var(--s2)}
+.mtop{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-bottom:1px solid var(--border)}
+.mrow{padding:var(--s3);border-bottom:1px solid var(--border)}
+.live{font-size:12px;color:var(--op-t)}
+</style>
+</head>
+<body>
+
+<header class="page-h">
+  <h1>System Tracker — Service Catalog &amp; System Health</h1>
+  <p class="mono">Design v1.0 — 2026-12-22</p>
+  <p>Module <span class="mono">03-service-catalog</span>. Static, pre-implementation mockup. Viewer time zone: IST (UTC+5:30). Every screen is paired with an annotation panel naming the Spec IDs each element satisfies.</p>
+  <div class="legend" aria-label="Legend">
+    <span class="badge st-op">✓ Operational</span>
+    <span class="badge st-dg">◐ Degraded</span>
+    <span class="badge st-po">◑ Partial Outage</span>
+    <span class="badge st-mo">✕ Major Outage</span>
+    <span class="badge sev1">◆ SEV1</span><span class="badge sev2">▲ SEV2</span><span class="badge sev3">● SEV3</span><span class="badge sev4">○ SEV4</span>
+    <span class="tag">P1</span> <span class="small">= v1 element</span>
+    <span class="tag">P2</span> <span class="small">= Later element</span>
+    <span class="small" style="background:var(--ann-b);border:1px solid var(--ann-o);padding:2px 6px;border-radius:4px">Annotation panel</span>
+  </div>
+</header>
+
+<!-- ============ SCREEN 1 ============ -->
+<section class="screen" aria-labelledby="s1">
+<h2 id="s1">Screen 1 — Service catalog</h2>
+<div class="row">
+<div class="frame" role="img" aria-label="Service catalog desktop frame">
+  <div class="urlbar">systemtracker.internal/services</div>
+  <div class="top">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a class="on" href="#" aria-current="page">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#">Admin</a></nav>
+    <span class="sp"></span>
+    <a class="btn pri" href="#">Declare incident</a>
+    <span class="bell" aria-label="Notifications, 2 unread">🔔 2</span>
+    <span class="avatar"><i>PN</i> Priya Nair</span>
+  </div>
+  <div class="body">
+    <p class="small" style="margin:0 0 var(--s3)" aria-label="Services sections"><strong style="border-bottom:3px solid var(--primary);padding-bottom:2px">Catalog</strong> &nbsp;·&nbsp; <a href="#">System status</a></p>
+    <div style="display:flex;gap:var(--s3);align-items:flex-end;margin-bottom:var(--s3)">
+      <div style="flex:1"><label for="q1" style="margin-top:0">Search services</label><input id="q1" class="focus" value="" placeholder="Name, team or description"></div>
+      <a class="btn pri" href="#">+ Add service</a>
+    </div>
+    <table class="t">
+      <thead><tr><th>Service</th><th>Owning team</th><th>Tier</th><th>Depends on</th><th>Current status</th></tr></thead>
+      <tbody>
+        <tr><td><a href="#">Payments API</a></td><td>Payments</td><td>Tier 1</td><td class="muted">—</td><td><span class="badge st-mo">✕ Major Outage</span></td></tr>
+        <tr><td><a href="#">Checkout Web</a></td><td>Web</td><td>Tier 1</td><td>Payments API, Auth Service</td><td><span class="badge st-dg">◐ Degraded</span></td></tr>
+        <tr><td><a href="#">Auth Service</a></td><td>Platform</td><td>Tier 1</td><td class="muted">—</td><td><span class="badge st-op">✓ Operational</span></td></tr>
+        <tr><td><a href="#">Orders DB</a></td><td>Platform</td><td>Tier 1</td><td class="muted">—</td><td><span class="badge st-op">✓ Operational</span></td></tr>
+        <tr><td><a href="#">Notifications Worker</a></td><td>Platform</td><td>Tier 2</td><td class="muted">—</td><td><span class="badge st-op">✓ Operational</span></td></tr>
+        <tr><td><a href="#">Reporting Service</a></td><td>Web</td><td>Tier 3</td><td class="muted">—</td><td><span class="badge st-dg">◐ Degraded</span></td></tr>
+      </tbody>
+    </table>
+    <p class="state-h">State — empty search result</p>
+    <div class="card" style="text-align:center">
+      <p style="margin:0"><strong>No services match "zzz".</strong></p>
+      <p class="muted small" style="margin:4px 0 0">Check the spelling, or search by owning team. <a href="#">Clear search</a></p>
+    </div>
+    <p class="state-h">State — Viewer (Jordan Lee)</p>
+    <div class="banner info" role="note"><span aria-hidden="true">ℹ️</span><span>You have read-only access. Only Admins can add or edit services.</span></div>
+    <p class="small muted" style="margin:0">Same table, no "Add service" button, no Admin item in the navigation.</p>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 1">
+  <h4>Annotations</h4>
+  <ul>
+    <li>Table columns: name, owning team, tier, dependencies — <span class="id">AC-01.1</span></li>
+    <li>Search box and list visible to every role — <span class="id">AC-01.3</span></li>
+    <li>"+ Add service" shown to Admin only; server also returns 403 to others — <span class="id">AC-01.1, §3</span></li>
+    <li>Current status badge with glyph + text, derived from open incidents — <span class="id">AC-02.3, AC-03.2, NFR-09</span></li>
+    <li>Empty search state — <span class="id">AC-01.3</span></li>
+    <li>Viewer read-only banner — <span class="id">§3</span></li>
+    <li>Focus ring shown on search field (3 px, #2952CC).</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 2 ============ -->
+<section class="screen" aria-labelledby="s2">
+<h2 id="s2">Screen 2 — Service detail and edit (Admin)</h2>
+<div class="row">
+<div class="frame" role="img" aria-label="Service edit frame">
+  <div class="urlbar">systemtracker.internal/services/new</div>
+  <div class="top">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a class="on" href="#" aria-current="page">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#">Admin</a></nav>
+    <span class="sp"></span><a class="btn pri" href="#">Declare incident</a><span class="bell" aria-label="Notifications">🔔</span><span class="avatar"><i>PN</i> Priya Nair</span>
+  </div>
+  <div class="body">
+    <h3>Add service</h3>
+    <div class="banner err" role="alert"><span aria-hidden="true">⛔</span><span><strong>1 field needs attention.</strong> Owning team is required so the right on-call engineer can be paged.</span></div>
+    <div class="grid2">
+      <div><label for="n2">Name <span class="req">*</span></label><input id="n2" value="Search API"></div>
+      <div><label for="t2">Owning team <span class="req">*</span></label><select id="t2" class="err-in" aria-invalid="true" aria-describedby="t2e"><option>Select a team</option><option>Payments</option><option>Platform</option><option>Web</option></select><div class="err-msg" id="t2e">⚠ Choose the owning team.</div></div>
+      <div><label for="tier2">Tier / criticality</label><select id="tier2"><option>Tier 2</option></select></div>
+      <div><label for="dep2">Depends on (other services)</label><input id="dep2" value="Auth Service ✕"></div>
+    </div>
+    <label for="d2">Description</label><textarea id="d2" rows="2">Product search for the web storefront.</textarea>
+    <div class="grid2">
+      <div><label for="rb2">Runbook URL</label><input id="rb2" value="https://wiki.example.com/runbooks/search-api"></div>
+      <div><label for="db2">Dashboard URLs</label><input id="db2" value="https://grafana.example.com/d/search"><span class="small"><a href="#">+ Add another dashboard link</a></span></div>
+    </div>
+    <div style="margin-top:var(--s4);display:flex;gap:var(--s2)"><a class="btn pri" href="#">Save service</a><a class="btn" href="#">Cancel</a><span class="sp"></span><a class="btn" href="#" style="color:#8A1C12">Delete service…</a></div>
+    <p class="small muted">Changes are recorded in the audit log. <span class="tag">P1</span></p>
+
+    <p class="state-h">State — Responder calls edit (permission-limited)</p>
+    <div class="banner err" role="alert"><span aria-hidden="true">🚫</span><span><strong>You don't have permission to change services (403).</strong> Only Admins can add, edit or delete services. Ask an Admin, e.g. Priya Nair.</span></div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 2">
+  <h4>Annotations</h4>
+  <ul>
+    <li>All §8 Service fields: name, description, owning team, tier, dependencies, runbook URL, dashboard URLs — <span class="id">AC-01.1</span></li>
+    <li>Owning team marked required; inline error + summary banner, field labelled and linked to its error — <span class="id">AC-01.2</span></li>
+    <li>Dependencies chosen only from other catalog services — <span class="id">AC-01.1</span></li>
+    <li>Delete is Admin-only; behind a confirmation — <span class="id">AC-01.1, §3</span></li>
+    <li>Audit note <span class="tag">P1</span> — <span class="id">AC-01.4</span></li>
+    <li>403 message for non-Admins — <span class="id">§3</span></li>
+    <li>Dashboards are links only; no metrics shown — <span class="id">§2.2</span></li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 3 ============ -->
+<section class="screen" aria-labelledby="s3">
+<h2 id="s3">Screen 3 — System status dashboard</h2>
+<div class="row">
+<div class="frame" role="img" aria-label="Status dashboard frame">
+  <div class="urlbar">systemtracker.internal/services/status</div>
+  <div class="top">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a class="on" href="#" aria-current="page">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+    <span class="sp"></span><a class="btn pri" href="#">Declare incident</a><span class="bell" aria-label="Notifications">🔔</span><span class="avatar"><i>JL</i> Jordan Lee</span>
+  </div>
+  <div class="body">
+    <p class="small" style="margin:0 0 var(--s3)" aria-label="Services sections"><a href="#">Catalog</a> &nbsp;·&nbsp; <strong style="border-bottom:3px solid var(--primary);padding-bottom:2px">System status</strong></p>
+    <div style="display:flex;align-items:baseline;gap:var(--s3)">
+      <h3 style="margin:0">System status</h3>
+      <span class="live">● Live — updated 15:02 IST</span>
+      <span class="sp"></span>
+      <span class="small muted">3 of 6 services affected</span>
+    </div>
+    <p class="small muted">State is derived from open incidents (Investigating, Identified, Mitigated). If several incidents affect a service, the most severe status is shown.</p>
+    <table class="t">
+      <thead><tr><th>Service</th><th>Team</th><th>Status</th><th>Affected by</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Payments API</strong><br><span class="small muted">Tier 1</span></td><td>Payments</td><td><span class="badge st-mo">✕ Major Outage</span></td><td><a href="#" class="mono">INC-2026-0042</a> <span class="badge sev1">◆ SEV1</span> Card payments failing at checkout</td></tr>
+        <tr><td><strong>Checkout Web</strong><br><span class="small muted">Tier 1</span></td><td>Web</td><td><span class="badge st-dg">◐ Degraded</span></td><td><a href="#" class="mono">INC-2026-0042</a> <span class="badge sev1">◆ SEV1</span> Card payments failing at checkout</td></tr>
+        <tr><td><strong>Reporting Service</strong><br><span class="small muted">Tier 3</span></td><td>Web</td><td><span class="badge st-dg">◐ Degraded</span></td><td><a href="#" class="mono">INC-2026-0041</a> <span class="badge sev3">● SEV3</span> Slow report exports</td></tr>
+        <tr><td><strong>Auth Service</strong><br><span class="small muted">Tier 1</span></td><td>Platform</td><td><span class="badge st-op">✓ Operational</span></td><td class="muted">—</td></tr>
+        <tr><td><strong>Orders DB</strong><br><span class="small muted">Tier 1</span></td><td>Platform</td><td><span class="badge st-op">✓ Operational</span></td><td class="muted">—</td></tr>
+        <tr><td><strong>Notifications Worker</strong><br><span class="small muted">Tier 2</span></td><td>Platform</td><td><span class="badge st-op">✓ Operational</span></td><td class="muted">—</td></tr>
+      </tbody>
+    </table>
+    <p class="state-h">Variant — dependency map <span class="tag">P2</span></p>
+    <table class="t">
+      <tbody><tr><td><strong>Checkout Web</strong></td><td>Web</td><td><span class="badge st-op">✓ Operational</span> <span class="badge chip">⚠ Potentially impacted</span></td><td class="small">Depends on Auth Service (<a href="#" class="mono">INC-…</a>). Own status unchanged.</td></tr></tbody>
+    </table>
+    <p class="state-h">State — no open incidents</p>
+    <div class="banner info" role="status"><span aria-hidden="true">✓</span><span><strong>All 6 services are operational.</strong> No open incidents affect any service.</span></div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 3">
+  <h4>Annotations</h4>
+  <ul>
+    <li>Every catalog service listed, affected first — <span class="id">AC-03.1</span></li>
+    <li>Status derived from open incidents, most severe wins; explanatory line — <span class="id">AC-03.2, BR-1, BR-2</span> (OP-1, OP-2 provisional readings)</li>
+    <li>Each non-operational row links to its incident(s); private incidents omitted for non-members (Jordan sees no INC-2026-0040) — <span class="id">AC-03.3</span></li>
+    <li>"● Live — updated 15:02 IST": pushes within 2 s — <span class="id">AC-03.4, NFR-03</span></li>
+    <li>Status and severity always glyph + text — <span class="id">AC-02.3, NFR-09</span></li>
+    <li>"Potentially impacted" marker beside, not replacing, own status <span class="tag">P2</span> — <span class="id">AC-04.1, AC-04.2</span></li>
+    <li>No "Declare incident" restriction shown here; Viewer declare rule is owned by <span class="id">04</span>.</li>
+    <li>Admin nav item hidden for Viewer persona.</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 4 ============ -->
+<section class="screen" aria-labelledby="s4">
+<h2 id="s4">Screen 4 — Incident view: what we know, affected services, evidence</h2>
+<div class="row">
+<div class="frame" role="img" aria-label="Incident view panels frame">
+  <div class="urlbar">systemtracker.internal/incidents/INC-2026-0042</div>
+  <div class="top">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#">Home</a><a class="on" href="#" aria-current="page">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+    <span class="sp"></span><a class="btn pri" href="#">Declare incident</a><span class="bell" aria-label="Notifications">🔔</span><span class="avatar"><i>AC</i> Alex Chen</span>
+  </div>
+  <div class="body">
+    <div style="display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;margin-bottom:var(--s3)">
+      <span class="mono">INC-2026-0042</span><span class="badge sev1">◆ SEV1</span><span class="badge chip">🎯 Identified</span>
+      <strong style="font-size:16px">Card payments failing at checkout</strong>
+    </div>
+    <p class="small muted" style="margin-top:-6px">Incident header (severity, status, IC, updates) is designed in module 04.</p>
+    <div class="card pinned">
+      <div style="display:flex;align-items:center;gap:var(--s2)"><strong>📌 What we know</strong><span class="sp"></span><a class="btn" href="#">Edit</a></div>
+      <p style="margin:var(--s2) 0">Card authorisations to the acquirer time out after the 09:05 UTC config change. Retries are making it worse. Hypothesis: connection pool limit lowered in the change. Rolling back now.</p>
+      <p class="small muted" style="margin:0">Last edited by Mei Tanaka · 15:01 IST (09:31 UTC) · <a href="#">history on timeline</a></p>
+    </div>
+    <div class="cols">
+      <div>
+        <h4>Affected services</h4>
+        <table class="t">
+          <thead><tr><th>Service</th><th>Status on this incident</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Payments API</td><td><label for="ps" class="small" style="margin:0;font-weight:400">Status for Payments API</label><select id="ps"><option>✕ Major Outage</option></select></td><td><a href="#" aria-label="Remove Payments API">Remove</a></td></tr>
+            <tr><td>Checkout Web</td><td><label for="cs" class="small" style="margin:0;font-weight:400">Status for Checkout Web</label><select id="cs"><option>◐ Degraded</option></select></td><td><a href="#" aria-label="Remove Checkout Web">Remove</a></td></tr>
+          </tbody>
+        </table>
+        <p class="small"><a href="#">+ Add affected service</a></p>
+        <p class="small muted"><span class="tag">P2</span> Potentially impacted: none beyond the listed services.</p>
+
+        <h4>Evidence (3)</h4>
+        <div style="display:flex;gap:var(--s2);margin-bottom:var(--s2)"><a class="btn" href="#">+ Add evidence</a></div>
+        <table class="t mini">
+          <tbody>
+            <tr><td>🔗 Link</td><td><a href="#">Payments latency dashboard</a></td><td>Mei Tanaka · 14:52 IST</td></tr>
+            <tr><td>🖼 Screenshot</td><td><a href="#">acquirer-timeouts.png</a> (312 KB)</td><td>Alex Chen · 14:56 IST</td></tr>
+            <tr><td>&lt;/&gt; Snippet</td><td><div class="pre">pool.max_connections: 20  # was 200</div></td><td>Mei Tanaka · 14:58 IST</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h4>Runbook <span class="tag">P1</span></h4>
+        <div class="card mini">
+          <strong>Payments API runbook</strong>
+          <p style="margin:4px 0">1. Check acquirer status. 2. Inspect connection pool saturation. 3. Roll back the last config change…</p>
+          <a href="#">Open full runbook ↗</a>
+          <p class="muted" style="margin:6px 0 0">Checkout Web: No runbook linked.</p>
+        </div>
+        <h4>Recent incidents on these services <span class="tag">P1</span></h4>
+        <div class="card mini">
+          <p class="muted" style="margin:0">No other retained incidents on Payments API or Checkout Web.</p>
+        </div>
+      </div>
+    </div>
+    <p class="state-h">State — Viewer (Jordan Lee)</p>
+    <div class="card pinned dim"><strong>📌 What we know</strong> <span class="small muted">(read-only)</span><p class="small" style="margin:4px 0 0">Same text; no Edit, Remove, Add service or Add evidence controls. Status shown as badges: <span class="badge st-mo">✕ Major Outage</span> <span class="badge st-dg">◐ Degraded</span></p></div>
+    <p class="state-h">State — private incident, not invited</p>
+    <div class="banner err" role="alert"><span aria-hidden="true">🔒</span><span><strong>You don't have access to this incident (403).</strong> It is private. Ask its Incident Commander or an Admin to invite you.</span></div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 4">
+  <h4>Annotations</h4>
+  <ul>
+    <li>"What we know" pinned at the top of the incident body — <span class="id">AC-06.1</span></li>
+    <li>Edit for Admin/Responder; "Last edited by … 15:01 IST (09:31 UTC)" and timeline history — <span class="id">AC-06.2, BR-3</span>; live within 2 s — <span class="id">AC-06.3</span></li>
+    <li>Affected services, each with one of four statuses; add/remove/change go to the timeline — <span class="id">AC-02.1, AC-02.2, BR-1</span></li>
+    <li>Status options carry glyph + text — <span class="id">AC-02.3</span></li>
+    <li>Evidence: link, screenshot, file, code snippet; uploader and time shown — <span class="id">AC-05.1, AC-05.2</span></li>
+    <li>Runbook content shown in place <span class="tag">P1</span>; exact embed/preview form — <span class="id">AC-08.1</span>, OP-5 open</li>
+    <li>Recent incidents list, empty state <span class="tag">P1</span> — <span class="id">AC-07.1, AC-07.2</span>, range OP-4 open</li>
+    <li>Viewer read-only — <span class="id">§3</span>; private-incident 403 — <span class="id">§3, NFR-05</span></li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 5 ============ -->
+<section class="screen" aria-labelledby="s5">
+<h2 id="s5">Screen 5 — Add evidence dialog</h2>
+<div class="row">
+<div class="frame" role="img" aria-label="Add evidence dialog frame" style="max-width:620px">
+  <div class="urlbar">systemtracker.internal/incidents/INC-2026-0042 — dialog</div>
+  <div class="body">
+    <h3>Add evidence to INC-2026-0042</h3>
+    <fieldset style="border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3)">
+      <legend class="small" style="font-weight:600">Type of evidence</legend>
+      <label style="display:inline;font-weight:400;margin-right:12px"><input type="radio" name="k" checked style="width:auto"> 🔗 Link</label>
+      <label style="display:inline;font-weight:400;margin-right:12px"><input type="radio" name="k" style="width:auto"> 🖼 Screenshot</label>
+      <label style="display:inline;font-weight:400;margin-right:12px"><input type="radio" name="k" style="width:auto"> 📄 File</label>
+      <label style="display:inline;font-weight:400"><input type="radio" name="k" style="width:auto"> &lt;/&gt; Code snippet</label>
+    </fieldset>
+    <label for="u5">URL <span class="req">*</span></label>
+    <input id="u5" class="err-in" value="grafana/payments" aria-invalid="true" aria-describedby="u5e">
+    <div class="err-msg" id="u5e">⚠ Enter a full link starting with https://</div>
+    <label for="l5">Label</label><input id="l5" value="Payments latency dashboard">
+    <p class="small muted">Screenshot and file uploads: allowed types and size limit to be confirmed (OP-3). Files are stored encrypted and deleted with the incident.</p>
+    <div style="display:flex;gap:var(--s2)"><a class="btn pri" href="#">Attach</a><a class="btn" href="#">Cancel</a></div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 5">
+  <h4>Annotations</h4>
+  <ul>
+    <li>Four evidence types — <span class="id">AC-05.1</span></li>
+    <li>Kind and URL or storage key recorded; uploader is the current user — <span class="id">AC-05.2</span></li>
+    <li>Attach creates a timeline entry — <span class="id">AC-05.3</span></li>
+    <li>Storage note: encrypted, deleted with incident — <span class="id">AC-05.4, NFR-05, NFR-07</span></li>
+    <li>Validation error inline, linked to field — error prevention</li>
+    <li>Limits not designed: <span class="id">OP-3</span> open</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 6 ============ -->
+<section class="screen" aria-labelledby="s6">
+<h2 id="s6">Screen 6 — System status dashboard, mobile (360 px)</h2>
+<div class="row">
+<div class="frame mobile" role="img" aria-label="Mobile status dashboard frame">
+  <div class="urlbar">…/services/status</div>
+  <div class="mtop">
+    <span aria-label="Menu" style="font-size:18px">☰</span><strong>System Tracker</strong><span class="sp"></span>
+    <a class="btn pri" href="#" style="padding:4px 8px;font-size:12px">Declare</a><span aria-label="Notifications">🔔</span><span class="avatar"><i>MT</i></span>
+  </div>
+  <div class="mrow" style="background:var(--bg)"><strong>Services › Status</strong> <span class="live">● Live</span><br><span class="small muted">3 of 6 affected · 15:02 IST</span></div>
+  <div class="mrow"><strong>Payments API</strong><br><span class="badge st-mo">✕ Major Outage</span><br><a href="#" class="mono small">INC-2026-0042</a> <span class="badge sev1">◆ SEV1</span></div>
+  <div class="mrow"><strong>Checkout Web</strong><br><span class="badge st-dg">◐ Degraded</span><br><a href="#" class="mono small">INC-2026-0042</a> <span class="badge sev1">◆ SEV1</span></div>
+  <div class="mrow"><strong>Reporting Service</strong><br><span class="badge st-dg">◐ Degraded</span><br><a href="#" class="mono small">INC-2026-0041</a> <span class="badge sev3">● SEV3</span></div>
+  <div class="mrow"><strong>Auth Service</strong> <span class="badge st-op">✓ Operational</span></div>
+  <div class="mrow"><strong>Orders DB</strong> <span class="badge st-op">✓ Operational</span></div>
+  <div class="mrow"><strong>Notifications Worker</strong> <span class="badge st-op">✓ Operational</span></div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 6">
+  <h4>Annotations</h4>
+  <ul>
+    <li>Single-column list, affected first; tap targets ≥ 44 px rows — <span class="id">NFR-08</span></li>
+    <li>Same derived status and incident links as desktop — <span class="id">AC-03.1–03.3</span></li>
+    <li>Live indicator, updates within 2 s — <span class="id">AC-03.4</span></li>
+    <li>Glyph + text status — <span class="id">AC-02.3, NFR-09</span></li>
+    <li>"Declare" stays reachable in one tap from the top bar (owned by <span class="id">04</span>).</li>
+    <li>Persona: Mei Tanaka, Payments on-call primary.</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Tracker — People, Roles &amp; On-call — Design</title>
+<style>
+:root{
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --bg:#F6F7F9;--surface:#FFFFFF;--border:#DDE1E7;--text:#161A20;--muted:#555E6C;
+  --primary:#2952CC;--primary-hover:#1F3FA3;--radius:8px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --sev1-t:#8A1C12;--sev1-b:#FDE7E4;--sev1-br:#F2B8B0;
+  --sev2-t:#7A3E00;--sev2-b:#FEF0D9;--sev2-br:#F5CD8A;
+  --sev3-t:#1B4C99;--sev3-b:#E3EEFD;--sev3-br:#A9C6F2;
+  --sev4-t:#3D4654;--sev4-b:#EEF0F3;--sev4-br:#CDD2D9;
+  --chip-b:#EEF0F3;--chip-t:#3D4654;
+  --info:#E3EEFD;--warn:#FEF0D9;--err:#FDE7E4;
+  --ann-b:#FFFBE6;--ann-br:#E8D97A;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+:focus-visible{outline:3px solid #2952CC;outline-offset:2px}
+.mono{font-family:var(--mono)}
+.page{max-width:1280px;margin:0 auto;padding:var(--s6) var(--s5)}
+.page-head h1{margin:0 0 var(--s1);font-size:24px}
+.page-head p{margin:0 0 var(--s3);color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3)}
+.legend b{margin-right:var(--s1)}
+section.screen{margin-top:var(--s6)}
+section.screen>h2{font-size:18px;margin:0 0 var(--s3)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--s4);align-items:start}
+.frame{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.browser-bar{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);background:#EEF0F3;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#CDD2D9;display:block}
+.url{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2px var(--s2);font-family:var(--mono)}
+.topbar{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-weight:700;margin-right:var(--s2)}
+.nav{display:flex;gap:2px;flex-wrap:wrap}
+.nav a{color:var(--muted);text-decoration:none;padding:var(--s1) var(--s2);border-radius:var(--radius);font-size:13px}
+.nav a.on{background:#E3EEFD;color:#1B3A8C;font-weight:600}
+.spacer{flex:1}
+.btn{font:inherit;font-size:13px;border-radius:var(--radius);padding:6px var(--s3);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn.sm{padding:2px var(--s2);font-size:12px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.bell{position:relative;font-size:16px}
+.bell span{position:absolute;top:-6px;right:-8px;background:#B42318;color:#fff;border-radius:10px;font-size:10px;padding:0 4px}
+.avatar{display:flex;align-items:center;gap:var(--s2);font-size:13px}
+.avatar i{width:26px;height:26px;border-radius:50%;background:#DDE1E7;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+.app{padding:var(--s4)}
+.badge{display:inline-flex;align-items:center;gap:4px;border:1px solid;border-radius:999px;padding:1px var(--s2);font-size:12px;font-weight:600;white-space:nowrap}
+.sev1{color:var(--sev1-t);background:var(--sev1-b);border-color:var(--sev1-br)}
+.sev2{color:var(--sev2-t);background:var(--sev2-b);border-color:var(--sev2-br)}
+.sev3{color:var(--sev3-t);background:var(--sev3-b);border-color:var(--sev3-br)}
+.sev4{color:var(--sev4-t);background:var(--sev4-b);border-color:var(--sev4-br)}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px var(--s2);font-size:12px;background:var(--chip-b);color:var(--chip-t);font-weight:600;white-space:nowrap}
+.ovd{color:#8A1C12;background:#FDE7E4}
+.svc-maj{background:#B42318;color:#fff}.svc-deg{background:#FEF0D9;color:#7A3E00}
+.inc-head{border-bottom:1px solid var(--border);padding-bottom:var(--s3);margin-bottom:var(--s3)}
+.inc-head h3{margin:0 0 var(--s2);font-size:18px}
+.meta{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;color:var(--muted);font-size:13px}
+.tabs{display:flex;gap:var(--s4);border-bottom:1px solid var(--border);margin-bottom:var(--s3);font-size:13px}
+.tabs span{padding:var(--s2) 0;color:var(--muted)}
+.tabs span.on{color:var(--text);font-weight:600;border-bottom:2px solid var(--primary)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:var(--s4)}
+.composer{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);margin-bottom:var(--s3);background:#FAFBFC}
+.composer label{display:block;font-size:12px;font-weight:600;margin-bottom:var(--s1)}
+.field{width:100%;font:inherit;border:1px solid #8A93A3;border-radius:var(--radius);padding:6px var(--s2);background:#fff;color:var(--text)}
+.field.err{border:2px solid #B42318}
+.inline{display:flex;gap:var(--s3);align-items:end;flex-wrap:wrap;margin-top:var(--s2)}
+.hint{font-size:12px;color:var(--muted)}
+.errmsg{font-size:12px;color:#8A1C12;font-weight:600;margin-top:var(--s1)}
+ol.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--border);margin-left:6px}
+ol.tl li{position:relative;padding:0 0 var(--s3) var(--s4)}
+ol.tl li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid #8A93A3}
+.entry{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s2) var(--s3);background:var(--surface)}
+.entry.new{border-color:#2952CC;box-shadow:0 0 0 2px #E3EEFD}
+.entry.hidden-e{background:#F3F4F6;border-style:dashed}
+.eh{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;font-size:12px;color:var(--muted)}
+.eh .t{font-family:var(--mono);color:var(--text);font-weight:600}
+.type{font-size:11px;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--border);border-radius:4px;padding:0 4px;color:var(--muted)}
+.mark{display:inline-flex;gap:3px;align-items:center;font-size:11px;font-weight:600;border-radius:4px;padding:0 6px;border:1px solid}
+.m-back{color:#1B4C99;background:#E3EEFD;border-color:#A9C6F2}
+.m-corr{color:#7A3E00;background:#FEF0D9;border-color:#F5CD8A}
+.m-key{color:#3D2C8D;background:#EFEBFF;border-color:#C9BEF5}
+.m-hid{color:#3D4654;background:#EEF0F3;border-color:#CDD2D9}
+.m-new{color:#fff;background:#2952CC;border-color:#2952CC}
+.eb{margin:var(--s1) 0 0}
+.ea{display:flex;gap:var(--s2);margin-top:var(--s2);flex-wrap:wrap}
+.link{color:#2952CC;text-decoration:underline;background:none;border:0;font:inherit;font-size:12px;padding:0;cursor:pointer}
+.side{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3)}
+.side h4{margin:0 0 var(--s2);font-size:13px}
+.metric{display:flex;justify-content:space-between;padding:var(--s1) 0;border-bottom:1px solid #EEF0F3;font-size:13px}
+.metric b{font-family:var(--mono)}
+.p{display:inline-block;font-size:10px;font-weight:700;border:1px solid #8A93A3;color:#3D4654;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:middle;background:#fff}
+.banner{display:flex;gap:var(--s2);align-items:flex-start;border-radius:var(--radius);padding:var(--s2) var(--s3);margin-bottom:var(--s3);font-size:13px}
+.banner.info{background:var(--info)}.banner.warn{background:var(--warn)}.banner.error{background:var(--err)}
+.ann{background:var(--ann-b);border:1px solid var(--ann-br);border-radius:var(--radius);padding:var(--s3);font-size:12px}
+.ann h3{margin:0 0 var(--s2);font-size:13px}
+.ann ul{margin:0;padding-left:18px}
+.ann li{margin-bottom:var(--s1)}
+.ann code,.ann .id{font-family:var(--mono);font-size:11px;background:#fff;border:1px solid var(--ann-br);border-radius:3px;padding:0 3px}
+.dialog{border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.12);background:var(--surface);padding:var(--s4);max-width:480px;margin:var(--s3) auto}
+.dialog h4{margin:0 0 var(--s3);font-size:16px}
+.dialog .foot{display:flex;justify-content:flex-end;gap:var(--s2);margin-top:var(--s4)}
+.menu{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);box-shadow:0 4px 12px rgba(0,0,0,.1);width:240px;padding:var(--s1) 0;font-size:13px}
+.menu div{padding:6px var(--s3)}
+.menu div.h{font-size:11px;color:var(--muted);text-transform:uppercase}
+.menu div.sel{background:#E3EEFD}
+.radio{display:flex;gap:var(--s2);align-items:center;margin:var(--s1) 0}
+.mobile{width:360px;border:1px solid var(--border);border-radius:20px;overflow:hidden;background:var(--surface)}
+.mobile .mtop{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-bottom:1px solid var(--border)}
+.mobile .app{padding:var(--s3)}
+.empty{text-align:center;color:var(--muted);padding:var(--s5);border:1px dashed var(--border);border-radius:var(--radius)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+@media (max-width:1000px){.row{grid-template-columns:1fr}.cols{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+table.t th{font-size:12px;color:var(--muted);font-weight:600}
+.people li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #EEF0F3}
+.people{list-style:none;margin:0;padding:0}
+.role{font-size:12px;font-weight:600;border:1px solid var(--border);border-radius:4px;padding:0 6px;background:#F6F7F9}
+.ok{color:#1E6B3A;background:#E3F4E8;border-color:#A8D5B5}
+.pend{color:#7A3E00;background:#FEF0D9;border-color:#F5CD8A}
+.war{display:inline-flex;align-items:center;gap:6px;background:var(--primary);color:#fff;border-radius:var(--radius);padding:4px 10px;font-weight:600;text-decoration:none;font-size:13px}
+.ro{color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="page-head">
+  <h1>System Tracker — People, Roles &amp; On-call (module 06)</h1>
+  <p>Design v1.0 — 2026-12-22 · Static, pre-implementation mockup. Traces to <span class="mono">modules/06-people-oncall/Spec.md</span>.</p>
+  <div class="legend" aria-label="Legend">
+    <b>Legend:</b>
+    <span class="badge sev1">◆ SEV1</span><span class="badge sev2">▲ SEV2</span><span class="badge sev3">● SEV3</span><span class="badge sev4">○ SEV4</span>
+    <span class="role">★ Incident Commander</span><span class="role">✉ Comms Lead</span><span class="role">✎ Scribe</span><span class="role">◈ SME</span><span class="role">● Responder</span><span class="role">👁 Observer</span>
+    <span class="mark pend">⏳ Awaiting ack</span><span class="mark ok">✓ Acknowledged</span><span class="mark m-corr">⇧ Escalated</span>
+    <span class="p">P1</span> = v1 element
+    <span class="ann" style="padding:2px 8px">Yellow panel = annotation (FR/AC IDs)</span>
+    <span>Viewer time zone: IST (UTC+5:30)</span>
+  </div>
+</header>
+
+<!-- SCREEN 1 -->
+<section class="screen" id="s1" aria-labelledby="s1h">
+<h2 id="s1h">Screen 1 — Incident page: people, paging and war room (IC, desktop)</h2>
+<div class="row">
+<div class="frame">
+  <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">tracker.example.com/incidents/INC-2026-0042</div></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#s1">Home</a><a href="#s1" class="on" aria-current="page">Incidents</a><a href="#s1">Status</a><a href="#s1">On-call</a><a href="#s1">Services</a><a href="#s1">My actions</a><a href="#s1">Reports</a></nav>
+    <span class="spacer"></span>
+    <button class="btn primary">Declare incident</button>
+    <span class="bell" aria-label="Notifications, 2 unread">🔔<span>2</span></span>
+    <span class="avatar"><i>AC</i>Alex Chen</span>
+  </div>
+  <div class="app">
+    <div class="banner warn" role="status">⚠ <span><b>Email delivery is failing.</b> Pages are still delivered in-app; emails are queued and will be retried.</span></div>
+    <div class="inc-head">
+      <h3><span class="mono">INC-2026-0042</span> · Card payments failing at checkout</h3>
+      <div class="meta">
+        <span class="badge sev1">◆ SEV1</span><span class="chip">🎯 Identified</span>
+        <span>IC <b>Alex Chen</b></span>
+        <span class="spacer"></span>
+        <a class="war" href="https://meet.example.com/inc-0042">🎥 Join war room</a><span class="p">P1</span>
+        <button class="btn sm">Edit link</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist"><span>Overview</span><span>Timeline</span><span>Updates</span><span>Actions</span><span class="on" role="tab" aria-selected="true">People</span></div>
+    <div class="cols" style="grid-template-columns:minmax(0,1fr) 300px">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <h4 style="margin:0;font-size:14px">Who's here <span class="ro">· 5 people · live</span></h4>
+          <span class="spacer"></span>
+          <button class="btn">+ Assign role</button>
+          <button class="btn primary">📣 Page…</button>
+        </div>
+        <ul class="people" aria-label="People on this incident">
+          <li><span class="avatar"><i>AC</i></span><b>Alex Chen</b><span class="role">★ Incident Commander</span><span class="spacer"></span><span class="ro">since 14:44 IST</span><button class="btn sm">Reassign IC</button></li>
+          <li><span class="avatar"><i>SO</i></span><b>Sam Ortiz</b><span class="role">✉ Communications Lead</span><span class="spacer"></span><span class="ro">since 14:50 IST</span><button class="btn sm">Change</button></li>
+          <li><span class="avatar"><i>MT</i></span><b>Mei Tanaka</b><span class="role">◈ Subject-Matter Expert</span><span class="spacer"></span><span class="ro">since 14:47 IST</span><button class="btn sm">Change</button></li>
+          <li><span class="avatar"><i>RK</i></span><b>Ravi Kumar</b><span class="role">● Responder</span><span class="mark m-new">● Just joined</span><span class="spacer"></span><button class="btn sm">Assign role</button></li>
+          <li><span class="avatar"><i>JL</i></span><b>Jordan Lee</b><span class="role">👁 Observer</span><span class="spacer"></span><span class="ro">following</span></li>
+        </ul>
+        <p class="ro">You are a participant as Incident Commander. <button class="link">Leave incident</button></p>
+      </div>
+      <aside class="side" aria-label="Pages">
+        <h4>Pages</h4>
+        <table class="t">
+          <tr><td><b>Payments</b> → Mei Tanaka <span class="ro">primary</span><br><span class="ro">Auto · sent 14:44 IST</span></td><td><span class="mark ok">✓ Ack 14:46 IST</span></td></tr>
+          <tr><td><b>Web</b> → <span class="ro">no rota</span><br><span class="ro">Checkout Web owner</span></td><td><span class="mark m-hid">○ No rota — see OP-4</span></td></tr>
+          <tr><td><b>Platform</b> → Ravi Kumar <span class="ro">primary</span><br><span class="ro">By Alex Chen · 15:02 IST</span></td><td><span class="mark pend">⏳ Awaiting ack</span><br><span class="ro">Escalates to Sam Ortiz (secondary) at 15:07 IST <span class="p">P1</span></span></td></tr>
+        </table>
+        <p class="ro">Channels: in-app, email, Slack DM <span class="p">P1</span>. No SMS or phone.</p>
+      </aside>
+    </div>
+  </div>
+</div>
+<div class="ann">
+  <h3>Screen 1 annotations</h3>
+  <ul>
+    <li>Declarer is IC; “Reassign IC” — <span class="id">AC-01.1</span> <span class="id">AC-01.2</span></li>
+    <li>Who's here with role text + glyph, live — <span class="id">AC-09.1</span> <span class="id">AC-09.2</span> <span class="id">NFR-03</span> <span class="id">NFR-09</span></li>
+    <li>Roles IC / Comms Lead / SME / Responder / Observer — <span class="id">AC-02.1</span> <span class="id">AC-03.1</span> <span class="id">AC-03.2</span></li>
+    <li>“Leave incident” — <span class="id">AC-03.3</span></li>
+    <li>“Page…” for IC (and Admin per <span class="id">OP-1</span> provisional) — <span class="id">AC-04.1</span></li>
+    <li>Auto-page of owning team's primary with ack time — <span class="id">AC-05.1</span> <span class="id">AC-05.3</span></li>
+    <li>Web team (no rota) row states the fact only; behaviour is <span class="id">OP-4</span></li>
+    <li>Escalation countdown to secondary — <span class="id">AC-08.1</span> (P1)</li>
+    <li>Channels in-app, email, Slack DM only — <span class="id">AC-04.2</span> <span class="id">AC-08.4</span></li>
+    <li>War-room link prominent in header — <span class="id">AC-10.1</span> <span class="id">AC-10.2</span> (P1); Responder may edit per <span class="id">OP-5</span> provisional</li>
+    <li>Degraded-mode banner; in-app still works — <span class="id">NFR-11</span></li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- SCREEN 2 -->
+<section class="screen" id="s2" aria-labelledby="s2h">
+<h2 id="s2h">Screen 2 — Assign or reassign a role</h2>
+<div class="row">
+<div class="frame">
+  <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">tracker.example.com/incidents/INC-2026-0042/people</div></div>
+  <div class="app">
+    <div class="two">
+      <div class="dialog" role="dialog" aria-labelledby="ar" style="margin:0">
+        <h4 id="ar">Assign role</h4>
+        <label for="ru" style="font-weight:600;font-size:12px">Person</label>
+        <input id="ru" class="field" value="Ravi Kumar">
+        <fieldset style="border:0;padding:0;margin:12px 0 0">
+          <legend style="font-weight:600;font-size:12px">Role</legend>
+          <label class="radio"><input type="radio" name="r" checked> ★ Incident Commander</label>
+          <label class="radio"><input type="radio" name="r"> ✉ Communications Lead</label>
+          <label class="radio"><input type="radio" name="r"> ✎ Scribe</label>
+          <label class="radio"><input type="radio" name="r"> ◈ Subject-Matter Expert</label>
+        </fieldset>
+        <div class="banner info" style="margin-top:12px">ℹ <span>There is one Incident Commander at a time. <b>Ravi Kumar will replace Alex Chen</b> as IC. Alex's IC role ends now.</span></div>
+        <p class="ro">Ravi will be notified.</p>
+        <div class="foot"><button class="btn">Cancel</button><button class="btn primary">Make Ravi IC</button></div>
+      </div>
+      <div>
+        <div class="dialog" role="dialog" aria-labelledby="ar2" style="margin:0 0 12px">
+          <h4 id="ar2">Assign role</h4>
+          <label for="ru2" style="font-weight:600;font-size:12px">Person</label>
+          <input id="ru2" class="field err" value="" aria-invalid="true" aria-describedby="ru2e">
+          <div id="ru2e" class="errmsg" role="alert">⚠ Choose a person to assign.</div>
+          <div class="foot"><button class="btn">Cancel</button><button class="btn primary">Assign</button></div>
+        </div>
+        <div class="frame"><div class="app">
+          <div class="banner error" role="alert">⛔ <span><b>Only the Incident Commander or an Admin can assign roles.</b> (403)</span></div>
+          <p class="ro" style="margin:0">Shown to Mei Tanaka (SME) if a role change is attempted.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="ann">
+  <h3>Screen 2 annotations</h3>
+  <ul>
+    <li>Four roles only — <span class="id">AC-02.1</span></li>
+    <li>New IC replaces old in one step; consequence stated before confirming — <span class="id">AC-02.2</span> <span class="id">BR-1</span> <span class="id">AC-01.2</span></li>
+    <li>“will be notified” — <span class="id">AC-02.3</span>; recorded on timeline — <span class="id">AC-01.3</span></li>
+    <li>Validation error with text — error prevention</li>
+    <li>403 for non-IC responders; Admin allowed per Spec §3 provisional (<span class="id">OP-1</span>)</li>
+    <li>Same person holding several roles / several SMEs not designed — <span class="id">OP-7</span></li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- SCREEN 3 -->
+<section class="screen" id="s3" aria-labelledby="s3h">
+<h2 id="s3h">Screen 3 — Page a team or person from the incident</h2>
+<div class="row">
+<div class="frame">
+  <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">tracker.example.com/incidents/INC-2026-0042/people</div></div>
+  <div class="app">
+    <div class="dialog" role="dialog" aria-labelledby="pg">
+      <h4 id="pg">Page for INC-2026-0042</h4>
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend style="font-weight:600;font-size:12px">Who</legend>
+        <label class="radio"><input type="radio" name="w" checked> A team (pages its current primary on-call)</label>
+        <label class="radio"><input type="radio" name="w"> A person</label>
+      </fieldset>
+      <label for="tm" style="font-weight:600;font-size:12px;display:block;margin-top:8px">Team</label>
+      <input id="tm" class="field" value="Platform">
+      <div class="banner info" style="margin-top:8px">ℹ <span>Will page <b>Ravi Kumar</b> — Platform primary on-call until Mon 28 Dec 09:00 IST. If not acknowledged in 5 min, escalates to Sam Ortiz (secondary), then team lead Ravi Kumar. <span class="p">P1</span></span></div>
+      <label for="pm" style="font-weight:600;font-size:12px;display:block">Message (optional)</label>
+      <textarea id="pm" class="field" rows="2">Orders DB replica lag suspected — need Platform help.</textarea>
+      <p class="ro">Sent by in-app notification and email; Slack DM <span class="p">P1</span>.</p>
+      <div class="foot"><button class="btn">Cancel</button><button class="btn primary">📣 Send page</button></div>
+    </div>
+  </div>
+</div>
+<div class="ann">
+  <h3>Screen 3 annotations</h3>
+  <ul>
+    <li>Team (→ current primary) or a named person — <span class="id">AC-04.1</span></li>
+    <li>Shows who will actually be paged, computed from the rota with overrides — <span class="id">AC-06.3</span> <span class="id">BR-3</span></li>
+    <li>Escalation path preview — <span class="id">AC-08.1</span> (P1)</li>
+    <li>Channels in-app + email; Slack DM in v1 — <span class="id">AC-04.2</span> <span class="id">AC-08.4</span></li>
+    <li>Page and its acknowledgement go to the timeline — <span class="id">AC-04.3</span></li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- SCREEN 4 -->
+<section class="screen" id="s4" aria-labelledby="s4h">
+<h2 id="s4h">Screen 4 — Who's on call now and my upcoming shifts</h2>
+<div class="row">
+<div class="frame">
+  <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">tracker.example.com/on-call</div></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#s4">Home</a><a href="#s4">Incidents</a><a href="#s4">Status</a><a href="#s4" class="on" aria-current="page">On-call</a><a href="#s4">Services</a><a href="#s4">My actions</a><a href="#s4">Reports</a></nav>
+    <span class="spacer"></span>
+    <button class="btn primary">Declare incident</button>
+    <span class="bell" aria-label="Notifications">🔔</span>
+    <span class="avatar"><i>AC</i>Alex Chen</span>
+  </div>
+  <div class="app">
+    <h3 style="margin:0 0 4px;font-size:18px">On-call</h3>
+    <p class="ro" style="margin:0 0 12px">Now: Tue 22 Dec, 14:44 IST (09:14 UTC). Source: System Tracker rotas.</p>
+    <table class="t" aria-label="Who's on call now">
+      <thead><tr><th scope="col">Team</th><th scope="col">Primary</th><th scope="col">Secondary</th><th scope="col">Until</th></tr></thead>
+      <tbody>
+        <tr><td><b>Payments</b><br><span class="ro">lead Mei Tanaka</span></td><td>① Mei Tanaka</td><td>② Alex Chen</td><td class="mono">Mon 28 Dec 09:00 IST</td></tr>
+        <tr><td><b>Platform</b><br><span class="ro">lead Ravi Kumar</span></td><td>① Ravi Kumar</td><td>② Sam Ortiz</td><td class="mono">Mon 28 Dec 09:00 IST</td></tr>
+        <tr><td><b>Web</b><br><span class="ro">lead Sam Ortiz</span></td><td colspan="3"><span class="mark m-hid">○ No rota set up</span> <span class="ro">Ask an Admin to create one.</span></td></tr>
+      </tbody>
+    </table>
+    <h4 style="margin:20px 0 8px;font-size:14px">My upcoming shifts</h4>
+    <table class="t" aria-label="My upcoming shifts">
+      <thead><tr><th scope="col">Team</th><th scope="col">Position</th><th scope="col">From</th><th scope="col">To</th></tr></thead>
+      <tbody>
+        <tr><td>Payments</td><td>② Secondary <span class="mark m-new">● Now</span></td><td class="mono">Mon 21 Dec 09:00 IST</td><td class="mono">Mon 28 Dec 09:00 IST</td></tr>
+        <tr><td>Payments</td><td>① Primary</td><td class="mono">Mon 28 Dec 09:00 IST</td><td class="mono">Mon 04 Jan 09:00 IST</td></tr>
+      </tbody>
+    </table>
+    <p class="ro">Handoffs follow each rota's own time zone; shown here in your zone (IST).</p>
+  </div>
+</div>
+<div class="ann">
+  <h3>Screen 4 annotations</h3>
+  <ul>
+    <li>Each team's current primary and secondary — <span class="id">AC-07.1</span>; computed with overrides — <span class="id">AC-06.3</span></li>
+    <li>Own upcoming shifts — <span class="id">AC-07.2</span></li>
+    <li>Handoff in rota's zone, shown in viewer's zone with label — <span class="id">AC-06.4</span></li>
+    <li>“Source: System Tracker rotas” — only on-call source — <span class="id">AC-06.5</span> <span class="id">BR-3</span></li>
+    <li>Empty state for a team with no rota (display only; paging behaviour is <span class="id">OP-4</span>)</li>
+    <li>① / ② glyphs + text, not colour — <span class="id">NFR-09</span>; visible to all roles — Spec §3</li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- SCREEN 5 -->
+<section class="screen" id="s5" aria-labelledby="s5h">
+<h2 id="s5h">Screen 5 — Manage a rota and overrides (Admin) and read-only state</h2>
+<div class="row">
+<div class="frame">
+  <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">tracker.example.com/admin/rotas/payments</div></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#s5">Home</a><a href="#s5">Incidents</a><a href="#s5">Status</a><a href="#s5" class="on" aria-current="page">On-call</a><a href="#s5">Services</a><a href="#s5">My actions</a><a href="#s5">Reports</a><a href="#s5">Admin</a></nav>
+    <span class="spacer"></span>
+    <button class="btn primary">Declare incident</button>
+    <span class="bell" aria-label="Notifications">🔔</span>
+    <span class="avatar"><i>PN</i>Priya Nair · Admin</span>
+  </div>
+  <div class="app">
+    <div class="two">
+      <form aria-labelledby="rf">
+        <h4 id="rf" style="margin:0 0 8px;font-size:16px">Payments rota</h4>
+        <label for="rl" style="font-weight:600;font-size:12px">Rotation length</label>
+        <input id="rl" class="field" value="1 week (default)">
+        <label for="sd" style="font-weight:600;font-size:12px;display:block;margin-top:8px">Start date</label>
+        <input id="sd" class="field mono" value="2026-12-21">
+        <div class="two" style="margin-top:8px">
+          <div><label for="ht" style="font-weight:600;font-size:12px">Handoff time</label><input id="ht" class="field mono" value="09:00"></div>
+          <div><label for="tz" style="font-weight:600;font-size:12px">Rota time zone</label><input id="tz" class="field err" value="" aria-invalid="true" aria-describedby="tze"><div id="tze" class="errmsg" role="alert">⚠ Choose the time zone handoffs follow.</div></div>
+        </div>
+        <p style="font-weight:600;font-size:12px;margin:12px 0 4px">Members, in order</p>
+        <ol style="margin:0;padding-left:20px"><li>Mei Tanaka <button class="btn sm" aria-label="Move Mei Tanaka down">↓</button></li><li>Alex Chen <button class="btn sm" aria-label="Move Alex Chen up">↑</button></li></ol>
+        <p class="ro">This week: ① Mei Tanaka primary, ② Alex Chen secondary.</p>
+        <div class="foot" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button">Cancel</button><button class="btn primary" type="button">Save rota</button></div>
+      </form>
+      <div>
+        <h4 style="margin:0 0 8px;font-size:14px">Overrides</h4>
+        <table class="t">
+          <thead><tr><th scope="col">Cover</th><th scope="col">Replaces</th><th scope="col">When</th><th scope="col">Reason</th></tr></thead>
+          <tbody><tr><td>Lin Park</td><td>Mei Tanaka</td><td class="mono">Thu 24 Dec 00:00 – Sat 26 Dec 00:00 IST</td><td>Leave</td></tr></tbody>
+        </table>
+        <button class="btn" style="margin-top:8px">+ Add override</button>
+        <div class="dialog" role="dialog" aria-labelledby="ov" style="margin:12px 0 0">
+          <h4 id="ov">Add override</h4>
+          <div class="two"><div><label for="ow" style="font-size:12px;font-weight:600">Cover</label><input id="ow" class="field" value="Alex Chen"></div><div><label for="orp" style="font-size:12px;font-weight:600">Replaces</label><input id="orp" class="field" value="Mei Tanaka"></div></div>
+          <div class="two" style="margin-top:8px"><div><label for="os" style="font-size:12px;font-weight:600">Start (IST)</label><input id="os" class="field mono" value="2026-12-27 18:00"></div><div><label for="oe" style="font-size:12px;font-weight:600">End (IST)</label><input id="oe" class="field mono err" value="2026-12-27 08:00" aria-invalid="true" aria-describedby="oee"></div></div>
+          <div id="oee" class="errmsg" role="alert">⚠ End must be after start.</div>
+          <label for="orr" style="font-size:12px;font-weight:600;display:block;margin-top:8px">Reason (required)</label><input id="orr" class="field" value="Swap">
+          <div class="foot"><button class="btn">Cancel</button><button class="btn primary">Add override</button></div>
+        </div>
+        <div class="frame" style="margin-top:12px"><div class="app">
+          <div class="banner info">ℹ <span>Read-only. Only Admins can change rotas and overrides. (Shown to Ravi Kumar, Platform lead — see <span class="mono">OP-6</span>.)</span></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="ann">
+  <h3>Screen 5 annotations</h3>
+  <ul>
+    <li>Rotation length (default weekly, configurable), start date, ordered members, handoff time and zone — <span class="id">AC-06.1</span></li>
+    <li>Overrides with cover, replaced user, range and required reason — <span class="id">AC-06.2</span></li>
+    <li>Preview of this week's primary/secondary — <span class="id">AC-06.3</span></li>
+    <li>Validation errors with text — <span class="id">TC-PPL-034</span> <span class="id">TC-PPL-038</span></li>
+    <li>Admin-only management; read-only for others, API 403 — Spec §3, <span class="id">FR-ADM-03</span>, <span class="id">OP-6</span></li>
+    <li>No external on-call integration offered — <span class="id">AC-06.5</span></li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- SCREEN 6 -->
+<section class="screen" id="s6" aria-labelledby="s6h">
+<h2 id="s6h">Screen 6 — Viewer on the incident page; private incident 403</h2>
+<div class="row">
+<div class="frame">
+  <div class="browser-bar"><div class="dots"><i></i><i></i><i></i></div><div class="url">tracker.example.com/incidents/INC-2026-0042</div></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#s6">Home</a><a href="#s6" class="on" aria-current="page">Incidents</a><a href="#s6">Status</a><a href="#s6">On-call</a><a href="#s6">Services</a><a href="#s6">My actions</a><a href="#s6">Reports</a></nav>
+    <span class="spacer"></span>
+    <button class="btn primary" disabled aria-disabled="true">Declare incident</button>
+    <span class="bell" aria-label="Notifications">🔔</span>
+    <span class="avatar"><i>JL</i>Jordan Lee · Viewer</span>
+  </div>
+  <div class="app">
+    <div class="inc-head">
+      <h3><span class="mono">INC-2026-0042</span> · Card payments failing at checkout</h3>
+      <div class="meta"><span class="badge sev1">◆ SEV1</span><span class="chip">🎯 Identified</span><span>IC Alex Chen</span><span class="spacer"></span><a class="war" href="https://meet.example.com/inc-0042">🎥 Join war room</a><span class="p">P1</span></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><h4 style="margin:0;font-size:14px">Who's here</h4><span class="spacer"></span><button class="btn">👁 Follow</button><span class="ro">Viewers can follow; joining as responder needs the Responder role.</span></div>
+    <ul class="people">
+      <li><b>Alex Chen</b><span class="role">★ Incident Commander</span></li>
+      <li><b>Sam Ortiz</b><span class="role">✉ Communications Lead</span></li>
+      <li><b>Mei Tanaka</b><span class="role">◈ Subject-Matter Expert</span></li>
+    </ul>
+    <div class="frame" style="margin-top:12px"><div class="app">
+      <div class="banner error" role="alert">⛔ <span><b>This incident is private.</b> Only invited members and Admins can see it or follow it. (403)</span></div>
+    </div></div>
+  </div>
+</div>
+<div class="ann">
+  <h3>Screen 6 annotations</h3>
+  <ul>
+    <li>Viewer: “Follow” only, no Join, no Page, no Assign — <span class="id">AC-03.1</span> <span class="id">AC-03.2</span>, Spec §3</li>
+    <li>Viewer sees who's here and the war-room link — <span class="id">AC-09.1</span> <span class="id">AC-10.2</span></li>
+    <li>Private incident: no follow/join without access, server-side 403 — <span class="id">AC-03.2</span> <span class="id">NFR-05</span></li>
+  </ul>
+</div>
+</div>
+</section>
+
+<!-- SCREEN 7 -->
+<section class="screen" id="s7" aria-labelledby="s7h">
+<h2 id="s7h">Screen 7 — Paged on mobile (360 px): acknowledge and on-call now</h2>
+<div class="row">
+<div style="display:flex;gap:16px;flex-wrap:wrap">
+<div class="mobile" aria-label="Mobile frame 360 pixels wide, page received">
+  <div class="mtop"><span aria-label="Menu">☰</span><b>System Tracker</b><span class="spacer"></span><span class="bell" aria-label="Notifications, 1 unread">🔔<span>1</span></span><span class="avatar"><i>MT</i></span></div>
+  <div class="app">
+    <div class="banner error" role="alert">📣 <span><b>You are paged</b> as Payments primary on-call.</span></div>
+    <div style="font-size:15px;font-weight:600"><span class="mono">INC-2026-0042</span><br>Card payments failing at checkout</div>
+    <div class="meta" style="margin:8px 0"><span class="badge sev1">◆ SEV1</span><span class="chip">🔍 Investigating</span></div>
+    <p class="ro" style="margin:0 0 4px">Auto-paged 14:44 IST because your team owns Payments API (✕ Major Outage)</p>
+    <p class="ro" style="margin:0 0 12px">Not acknowledged — escalates to Alex Chen at 14:49 IST <span class="p">P1</span></p>
+    <button class="btn primary" style="width:100%;min-height:48px;font-size:16px">✓ Acknowledge</button>
+    <a class="war" href="https://meet.example.com/inc-0042" style="width:100%;justify-content:center;margin-top:8px;min-height:44px;background:#fff;color:#2952CC;border:1px solid #2952CC">🎥 Join war room</a>
+    <p class="ro" style="text-align:center">IC: Alex Chen</p>
+  </div>
+</div>
+<div class="mobile" aria-label="Mobile frame 360 pixels wide, on-call now">
+  <div class="mtop"><span aria-label="Menu">☰</span><b>On-call</b><span class="spacer"></span><span class="avatar"><i>MT</i></span></div>
+  <div class="app">
+    <p class="ro" style="margin-top:0">Now 14:46 IST</p>
+    <div class="entry" style="margin-bottom:8px"><b>Payments</b><div>① Mei Tanaka <span class="ro">(you)</span></div><div>② Alex Chen</div><div class="ro mono">until Mon 28 Dec 09:00 IST</div></div>
+    <div class="entry" style="margin-bottom:8px"><b>Platform</b><div>① Ravi Kumar</div><div>② Sam Ortiz</div><div class="ro mono">until Mon 28 Dec 09:00 IST</div></div>
+    <div class="entry"><b>Web</b><div><span class="mark m-hid">○ No rota set up</span></div></div>
+  </div>
+</div>
+</div>
+<div class="ann">
+  <h3>Screen 7 annotations</h3>
+  <ul>
+    <li>On-call use on mobile — <span class="id">NFR-08</span></li>
+    <li>One large “Acknowledge” (≥ 44 px); first ack sets acknowledged at — <span class="id">AC-05.3</span>; stops escalation — <span class="id">AC-08.2</span> (P1)</li>
+    <li>Escalation countdown — <span class="id">AC-08.1</span> (P1)</li>
+    <li>War-room link one tap away — <span class="id">AC-10.2</span> (P1)</li>
+    <li>On-call now stacked as cards — <span class="id">AC-07.1</span></li>
+    <li>Severity/status/service with glyph + text — <span class="id">NFR-09</span></li>
+  </ul>
+</div>
+</div>
+</section>
+
+<footer style="margin-top:var(--s6);color:var(--muted);font-size:12px">Not designed (open points): SEV3 business-hours paging (OP-3), teams with no rota or nobody on call (OP-4), several roles per person or several SMEs/Scribes (OP-7), team-lead rota rights (OP-6), SEV2/SEV3 escalation defaults (OP-2). No SMS/phone, no PagerDuty/Opsgenie.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Tracker — Postmortem — Design</title>
+<style>
+:root{
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bg:#F6F7F9; --surface:#FFFFFF; --border:#DDE1E7; --text:#161A20; --muted:#555E6C;
+  --primary:#2952CC; --primary-hover:#1F3FA3; --radius:8px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --ann-bg:#FFFBE6; --ann-border:#E8D97A;
+  --info:#E3EEFD; --warn:#FEF0D9; --err:#FDE7E4;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+a{color:var(--primary)}
+:focus-visible{outline:3px solid #2952CC;outline-offset:2px}
+.page-head{padding:var(--s5) var(--s6);background:var(--surface);border-bottom:1px solid var(--border)}
+.page-head h1{margin:0 0 var(--s1);font-size:22px}
+.page-head p{margin:0 0 var(--s2);color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;font-size:12px}
+.screen{padding:var(--s5) var(--s6)}
+.screen>h2{font-size:18px;margin:0 0 var(--s3)}
+.row{display:flex;gap:var(--s4);align-items:flex-start;flex-wrap:wrap}
+.frame{flex:1 1 760px;max-width:1040px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.frame.mobile{flex:0 0 360px;max-width:360px}
+.browser-bar{background:#EEF0F3;padding:var(--s2) var(--s3);font-family:var(--mono);font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+.topbar{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);background:var(--surface);flex-wrap:wrap}
+.brand{font-weight:700;margin-right:var(--s2)}
+.nav{display:flex;gap:var(--s1);flex-wrap:wrap}
+.nav a{padding:var(--s1) var(--s2);border-radius:6px;color:var(--text);text-decoration:none;font-size:13px}
+.nav a.active{background:var(--info);color:#1B4C99;font-weight:600;box-shadow:inset 0 -2px 0 var(--primary)}
+.spacer{flex:1}
+.btn{display:inline-block;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn[disabled]{color:#6B7380;background:#F1F2F4}
+.bell{font-size:16px}
+.avatar{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.avatar span.i{width:26px;height:26px;border-radius:50%;background:#3D4654;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.content{padding:var(--s4)}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:var(--s2)}
+.title-row{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;margin-bottom:var(--s3)}
+.title-row h3{margin:0;font-size:18px}
+.mono{font-family:var(--mono)}
+.badge{display:inline-flex;align-items:center;gap:4px;border:1px solid;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.sev1{color:#8A1C12;background:#FDE7E4;border-color:#F2B8B0}
+.sev2{color:#7A3E00;background:#FEF0D9;border-color:#F5CD8A}
+.sev3{color:#1B4C99;background:#E3EEFD;border-color:#A9C6F2}
+.sev4{color:#3D4654;background:#EEF0F3;border-color:#CDD2D9}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#EEF0F3;color:#3D4654;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.tag{display:inline-block;font-size:10px;font-weight:700;border:1px solid #8A6D00;color:#5C4800;background:#FFF4C2;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:middle}
+.private{color:#3D4654;font-size:12px;font-weight:600}
+.banner{display:flex;gap:var(--s2);align-items:flex-start;border-radius:var(--radius);padding:var(--s2) var(--s3);margin-bottom:var(--s3);border:1px solid var(--border)}
+.banner.info{background:var(--info)} .banner.warn{background:var(--warn)} .banner.err{background:var(--err)}
+.grid2{display:grid;grid-template-columns:1fr 300px;gap:var(--s4)}
+.card{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);background:var(--surface);margin-bottom:var(--s3)}
+.card h4{margin:0 0 var(--s2);font-size:14px}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);margin-bottom:var(--s3)}
+.meta div{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:var(--s2)}
+.meta label,.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px;font-weight:600}
+.section{border-top:1px solid var(--border);padding:var(--s3) 0}
+.section h5{margin:0 0 var(--s1);font-size:14px}
+.section .num{color:var(--muted);font-family:var(--mono);font-size:12px;margin-right:6px}
+.rt{border:1px solid var(--border);border-radius:6px;padding:var(--s2);min-height:40px;background:#fff}
+.toolbar{font-size:12px;color:var(--muted);margin-bottom:4px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+table.t th{font-size:12px;color:var(--muted);font-weight:600}
+input[type=text],select,textarea{font:inherit;font-size:13px;border:1px solid #8C95A3;border-radius:6px;padding:6px 8px;width:100%;background:#fff;color:var(--text)}
+.field{margin-bottom:var(--s3)}
+.field.error input,.field.error textarea{border:2px solid #B42318}
+.errtext{color:#8A1C12;font-size:12px;margin-top:4px}
+.help{color:var(--muted);font-size:12px}
+.comment{border-bottom:1px solid var(--border);padding:var(--s2) 0;font-size:13px}
+.comment .who{font-weight:600}
+.ann{flex:0 0 300px;background:var(--ann-bg);border:1px solid var(--ann-border);border-radius:var(--radius);padding:var(--s3);font-size:12px}
+.ann h3{margin:0 0 var(--s2);font-size:13px}
+.ann ol{margin:0;padding-left:18px}
+.ann li{margin-bottom:6px}
+.ann code,.ann .id{font-family:var(--mono);font-size:11px;background:#FFF3B0;padding:0 3px;border-radius:3px}
+.pin{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#5C4800;color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center;vertical-align:middle;margin-right:4px}
+.dialog{border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.15);background:#fff;max-width:520px;margin:var(--s4) auto;padding:var(--s4)}
+.dialog h4{margin:0 0 var(--s2)}
+.actions{display:flex;gap:var(--s2);justify-content:flex-end;margin-top:var(--s3)}
+.empty{text-align:center;padding:var(--s5);border:1px dashed #A4ACB8;border-radius:var(--radius);color:var(--muted)}
+.check{display:flex;gap:var(--s2);align-items:center;padding:6px 0}
+.mobile .topbar{gap:var(--s2)}
+.mobile .content{padding:var(--s3)}
+.mobile .meta{grid-template-columns:1fr 1fr}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4)}
+@media (max-width:900px){.grid2,.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <h1>Postmortem (module 09-postmortem)</h1>
+  <p>Design v1.0 — 2026-12-22 · Static mockup. Viewer time zone: IST (UTC+5:30); UTC shown where useful.</p>
+  <div class="legend" aria-label="Legend">
+    <span class="badge sev1">◆ SEV1</span><span class="badge sev2">▲ SEV2</span><span class="badge sev3">● SEV3</span><span class="badge sev4">○ SEV4</span>
+    <span class="chip">✓ Resolved</span><span class="chip">■ Closed</span>
+    <span>Postmortem status: <span class="chip">✎ Draft</span> <span class="chip">👁 In Review</span> <span class="chip">📘 Published</span></span>
+    <span><span class="tag">P1</span> = v1 element (FR priority P1)</span>
+    <span><span class="pin">1</span> = annotation number</span>
+  </div>
+</header>
+
+<!-- ============ SCREEN 1 ============ -->
+<section class="screen" aria-labelledby="s1">
+  <h2 id="s1">Screen 1 — Postmortem editor (INC-2026-0038, owner view)</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="browser-bar">systemtracker.internal/incidents/INC-2026-0038/postmortem</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#" class="active" aria-current="page">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+        <span class="spacer"></span>
+        <button class="btn primary">Declare incident</button>
+        <span class="bell" aria-label="Notifications, 2 unread">🔔<small>2</small></span>
+        <span class="avatar"><span class="i">RK</span>Ravi Kumar</span>
+      </div>
+      <div class="content">
+        <div class="crumb">Incidents › <span class="mono">INC-2026-0038</span> › Postmortem</div>
+        <div class="title-row">
+          <h3>Postmortem: Login errors for SSO users</h3>
+          <span class="badge sev2">▲ SEV2</span><span class="chip">✓ Resolved</span>
+          <span class="chip"><span class="pin">1</span>👁 In Review</span><span class="tag">P1</span>
+        </div>
+        <div class="banner info" role="note"><span aria-hidden="true">ℹ️</span><div><span class="pin">2</span><strong>This is a blameless review.</strong> Describe what happened and why the system allowed it. Focus on systems and processes, not on people.</div></div>
+
+        <div class="meta">
+          <div><label>Owner</label><span class="pin">3</span>Ravi Kumar <a href="#" aria-label="Change owner">Change</a></div>
+          <div><label>Due</label>26 Dec 2026 <a href="#" aria-label="Change due date">Change</a><div class="help">Default: 5 business days after resolved</div></div>
+          <div><label>Resolved</label><span class="mono">19 Dec 17:00 IST</span><div class="help mono">11:30 UTC</div></div>
+          <div><label for="rc">Root cause category <span class="tag">P1</span></label><span class="pin">4</span>
+            <select id="rc"><option>config</option><option>deploy/change</option><option>capacity</option><option>dependency</option><option>hardware</option><option>human process</option><option>unknown</option></select></div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <div class="section"><h5><span class="num">1</span>Summary <span class="pin">5</span><span class="help">pre-filled from incident · editable</span></h5>
+              <div class="toolbar">B · I · List · Link · Heading</div>
+              <div class="rt" role="textbox" aria-label="Summary" tabindex="0">SSO users could not log in for 2 h 37 min after an identity-provider signing certificate rotated and Auth Service kept the old certificate cached.</div></div>
+            <div class="section"><h5><span class="num">2</span>Impact <span class="tag">P1</span> <span class="help">pre-filled: impact fields</span></h5>
+              <div class="rt" tabindex="0">Impact start <span class="mono">14:23 IST</span> · Detected <span class="mono">14:35 IST</span> · Users affected: 18% of logins · Regions: all</div></div>
+            <div class="section"><h5><span class="num">3</span>Timeline <span class="tag">P1</span> <span class="help">pre-filled: key events, times in IST</span></h5>
+              <table class="t"><thead><tr><th>Time (IST)</th><th>Key event</th></tr></thead><tbody>
+                <tr><td class="mono">19 Dec 14:35</td><td>Detection — alert on SSO login error rate</td></tr>
+                <tr><td class="mono">19 Dec 15:10</td><td>Root cause found — stale signing certificate in cache</td></tr>
+                <tr><td class="mono">19 Dec 15:45</td><td>Mitigation applied — cache flushed</td></tr>
+                <tr><td class="mono">19 Dec 17:00</td><td>Resolved</td></tr></tbody></table>
+              <p class="help">Responders: Ravi Kumar (IC), Sam Ortiz (Comms Lead), Alex Chen (SME). Metrics <span class="tag">P1</span>: TTD 12 min · TTA 4 min · TTM 1 h 22 min · TTR 2 h 37 min</p></div>
+            <div class="section"><h5><span class="num">4</span>Root Cause(s)</h5><div class="rt" tabindex="0">Auth Service cached the identity provider's signing certificate without honouring its rotation…</div></div>
+            <div class="section"><h5><span class="num">5</span>Contributing Factors</h5><div class="rt" tabindex="0"></div></div>
+            <div class="section"><h5><span class="num">6</span>What Went Well</h5><div class="rt" tabindex="0"></div></div>
+            <div class="section"><h5><span class="num">7</span>What Went Poorly</h5><div class="rt" tabindex="0"></div></div>
+            <div class="section"><h5><span class="num">8</span>Where We Got Lucky</h5><div class="rt" tabindex="0"></div></div>
+            <div class="section"><h5><span class="num">9</span>Action Items <span class="pin">6</span><span class="help">created as Follow-up items in My actions</span></h5>
+              <table class="t"><thead><tr><th>Item</th><th>Owner</th><th>Due (IST)</th><th>Status (live)</th></tr></thead><tbody>
+                <tr><td>Add alert on SSO certificate expiry</td><td>Mei Tanaka</td><td class="mono">29 Dec 18:00</td><td><span class="chip">◔ In Progress</span></td></tr>
+                <tr><td>Honour certificate rotation in Auth Service cache</td><td>Ravi Kumar</td><td class="mono">05 Jan 18:00</td><td><span class="chip">○ Open</span></td></tr></tbody></table>
+              <fieldset style="border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-top:8px"><legend class="help">New follow-up item (fields and rules from 08-action-tracking)</legend>
+              <div class="field error"><label for="ai">Title</label><input id="ai" type="text" value="" aria-invalid="true" aria-describedby="ai-e"><div class="errtext" id="ai-e">⚠ Enter a title for the action item.</div></div>
+              <div class="split" style="gap:8px"><div class="field"><label for="ao">Owner</label><select id="ao"><option>Mei Tanaka</option><option>Ravi Kumar</option></select></div>
+              <div class="field"><label for="ad">Due (IST)</label><input id="ad" type="text" value="29 Dec 2026 18:00 IST"></div></div>
+              <div class="field"><label for="ap">Priority</label><select id="ap"><option>— values per 08 OP-1 —</option></select></div>
+              <button class="btn">+ Add follow-up item</button></fieldset></div>
+          </div>
+          <aside>
+            <div class="card"><h4>Status <span class="tag">P1</span></h4>
+              <p style="margin:0 0 8px">✎ Draft → <strong>👁 In Review</strong> → 📘 Published</p>
+              <button class="btn primary"><span class="pin">7</span>Publish</button></div>
+            <div class="card"><h4>Reviewers <span class="tag">P1</span></h4>
+              <p style="margin:0 0 8px">Mei Tanaka</p><button class="btn">+ Add reviewer</button></div>
+            <div class="card"><h4>Comments <span class="tag">P1</span> <span class="pin">8</span></h4>
+              <div class="comment"><span class="who">Mei Tanaka</span> <span class="help mono">22 Dec 11:02 IST</span><br>Root cause section should mention the cert rotation job.</div>
+              <div class="field"><label for="c1">Add a comment</label><textarea id="c1" rows="2"></textarea></div>
+              <button class="btn">Comment</button></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for Screen 1">
+      <h3>Annotations</h3>
+      <ol>
+        <li><span class="id">FR-PM-05</span> <span class="id">AC-05.1</span> status chip with glyph + text (<span class="id">NFR-09</span>).</li>
+        <li><span class="id">AC-03.3</span> <span class="id">BR-1</span> blameless statement at top of template.</li>
+        <li><span class="id">AC-04.1</span> owner defaults to IC at resolution; <span class="id">AC-04.2</span> due date default; <span class="id">AC-04.3</span> both shown. Change links follow §3 (owner/Admin; <span class="id">OP-3</span> provisional). Due date 26 Dec is a manually set date; the Mon–Fri default would be 25 Dec (<span class="id">OP-1</span>).</li>
+        <li><span class="id">AC-07.1</span> seven categories (<span class="id">OP-5</span> provisional list); feeds <span class="id">AC-07.2</span> reports.</li>
+        <li><span class="id">AC-02.1</span> pre-filled, <span class="id">AC-02.2</span> editable. Sections in fixed order <span class="id">AC-03.1</span>, rich text <span class="id">AC-03.2</span>. Times in IST with zone (<span class="id">BR-3</span>).</li>
+        <li><span class="id">AC-06.1</span> items become Follow-up items in 08; <span class="id">AC-06.2</span> appear in My actions; <span class="id">AC-06.3</span> live status (<span class="id">NFR-03</span>). Validation error state shown.</li>
+        <li>Publish shown to owner/Admin only (§3). Moves In Review → Published and adds a timeline entry (<span class="id">AC-05.3</span>). Edit-after-publish not shown (<span class="id">OP-6</span>).</li>
+        <li><span class="id">AC-05.2</span> reviewer comments. Who else may comment: <span class="id">OP-4</span>.</li>
+      </ol>
+      <p><strong>Read-only state:</strong> a Viewer opening a Published postmortem sees the same layout with no Change links, no category control, no Add buttons, no Publish and no comment box (§3).</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 2 ============ -->
+<section class="screen" aria-labelledby="s2">
+  <h2 id="s2">Screen 2 — Incident page: postmortem card and Close gate</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="browser-bar">systemtracker.internal/incidents/INC-2026-0038</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#" class="active" aria-current="page">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#">Admin</a></nav>
+        <span class="spacer"></span>
+        <button class="btn primary">Declare incident</button>
+        <span class="bell" aria-label="Notifications">🔔</span>
+        <span class="avatar"><span class="i">PN</span>Priya Nair · Admin</span>
+      </div>
+      <div class="content">
+        <div class="title-row"><span class="mono">INC-2026-0038</span><h3>Login errors for SSO users</h3><span class="badge sev2">▲ SEV2</span><span class="chip">✓ Resolved</span></div>
+        <div class="split">
+          <div>
+            <div class="card"><h4><span class="pin">1</span>Postmortem — required for SEV2</h4>
+              <p style="margin:0 0 6px"><span class="chip">👁 In Review</span><span class="tag">P1</span></p>
+              <p style="margin:0">Owner: <strong>Ravi Kumar</strong> · Due: <strong>26 Dec 2026</strong></p>
+              <p style="margin:8px 0 0"><a href="#">Open postmortem</a></p></div>
+            <div class="banner warn" role="alert"><span aria-hidden="true">⚠️</span><div><span class="pin">2</span><strong>Can't close: postmortem is In Review.</strong> Publish it first. <span class="tag">P1</span></div></div>
+            <p><button class="btn" disabled>■ Close incident</button> <button class="btn"><span class="pin">3</span>Close anyway (Admin override)</button></p>
+          </div>
+          <div>
+            <div class="dialog" role="dialog" aria-labelledby="d1" style="margin-top:0">
+              <h4 id="d1">Close INC-2026-0038 without a published postmortem? <span class="tag">P1</span></h4>
+              <p class="help">The override and your reason are recorded on the incident timeline and in the audit log.</p>
+              <div class="field error"><label for="r1">Reason (required)</label><textarea id="r1" rows="3" aria-invalid="true" aria-describedby="r1e"></textarea><div class="errtext" id="r1e">⚠ A reason is required.</div></div>
+              <div class="actions"><button class="btn">Cancel</button><button class="btn primary"><span class="pin">4</span>Close incident</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for Screen 2">
+      <h3>Annotations</h3>
+      <ol>
+        <li><span class="id">AC-04.3</span> owner and due date on the incident; <span class="id">AC-01.1</span> "required for SEV2".</li>
+        <li><span class="id">AC-08.1</span> Close blocked until Published. Warning banner uses icon + text.</li>
+        <li><span class="id">AC-08.2</span> override shown to Admin only (§3). Responders see the banner and the disabled Close button only; an API call returns 403.</li>
+        <li><span class="id">AC-08.2</span> reason mandatory — validation error state; recorded on timeline and audit log.</li>
+      </ol>
+      <p>Incidents that do not require a postmortem show no gate (<span class="id">AC-08.3</span>).</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 3 ============ -->
+<section class="screen" aria-labelledby="s3">
+  <h2 id="s3">Screen 3 — Optional postmortem (INC-2026-0041, SEV3): Responder and Viewer</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="browser-bar">systemtracker.internal/incidents/INC-2026-0041</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#" class="active" aria-current="page">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+        <span class="spacer"></span>
+        <button class="btn primary">Declare incident</button>
+        <span class="bell" aria-label="Notifications">🔔</span>
+        <span class="avatar"><span class="i">RK</span>Ravi Kumar</span>
+      </div>
+      <div class="content">
+        <div class="title-row"><span class="mono">INC-2026-0041</span><h3>Slow report exports</h3><span class="badge sev3">● SEV3</span><span class="chip">🔍 Investigating</span></div>
+        <div class="split">
+          <div>
+            <p class="help"><strong>Ravi Kumar (Responder)</strong></p>
+            <div class="empty"><span class="pin">1</span><strong>Postmortem optional for SEV3</strong><br>No postmortem yet. You can create one; it will be pre-filled from this incident.<br><br><button class="btn primary">Create postmortem</button></div>
+          </div>
+          <div>
+            <p class="help"><strong>Jordan Lee (Viewer) — read-only</strong></p>
+            <div class="empty"><span class="pin">2</span><strong>Postmortem optional for SEV3</strong><br>No postmortem has been written for this incident.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for Screen 3">
+      <h3>Annotations</h3>
+      <ol>
+        <li><span class="id">AC-01.1</span> SEV3 not required by default; <span class="id">AC-01.3</span> Responder creates on demand; pre-fill per <span class="id">AC-02.1</span>.</li>
+        <li>Viewer: no Create button (§3 Viewer ✘); API returns 403. Empty state.</li>
+      </ol>
+      <p>If an Admin raises a Resolved incident to a required level, a draft appears automatically (<span class="id">AC-01.4</span>) and this card switches to the Screen 2 card.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 4 ============ -->
+<section class="screen" aria-labelledby="s4">
+  <h2 id="s4">Screen 4 — Admin: which severities require a postmortem</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="browser-bar">systemtracker.internal/admin/postmortems</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#" class="active" aria-current="page">Admin</a></nav>
+        <span class="spacer"></span>
+        <button class="btn primary">Declare incident</button>
+        <span class="bell" aria-label="Notifications">🔔</span>
+        <span class="avatar"><span class="i">PN</span>Priya Nair · Admin</span>
+      </div>
+      <div class="content split">
+        <div>
+          <h3 style="margin-top:0">Postmortem requirement <span class="pin">1</span></h3>
+          <fieldset style="border:1px solid var(--border);border-radius:8px;padding:12px">
+            <legend>Require a postmortem for</legend>
+            <label class="check"><input type="checkbox" checked> <span class="badge sev1">◆ SEV1</span> Required</label>
+            <label class="check"><input type="checkbox" checked> <span class="badge sev2">▲ SEV2</span> Required</label>
+            <label class="check"><input type="checkbox"> <span class="badge sev3">● SEV3</span> Optional</label>
+            <label class="check"><input type="checkbox"> <span class="badge sev4">○ SEV4</span> Optional</label>
+          </fieldset>
+          <p class="help">Applies to incidents that reach Resolved after you save.</p>
+          <button class="btn primary">Save</button>
+        </div>
+        <div>
+          <p class="help"><strong>Same URL opened by Alex Chen (Responder)</strong></p>
+          <div class="banner err" role="alert"><span aria-hidden="true">⛔</span><div><span class="pin">2</span><strong>You need the Admin role to view this page.</strong> (403)</div></div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for Screen 4">
+      <h3>Annotations</h3>
+      <ol>
+        <li><span class="id">AC-01.1</span> default SEV1/SEV2 required; Admin can change (§3). Severity shown as glyph + text (<span class="id">NFR-09</span>).</li>
+        <li>Permission-limited state: server returns 403 to non-Admins (§3). The Admin nav item is not shown to them.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 5 ============ -->
+<section class="screen" aria-labelledby="s5">
+  <h2 id="s5">Screen 5 — Private incident: no access (INC-2026-0040)</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="browser-bar">systemtracker.internal/incidents/INC-2026-0040/postmortem</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#" class="active" aria-current="page">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+        <span class="spacer"></span>
+        <span class="bell" aria-label="Notifications">🔔</span>
+        <span class="avatar"><span class="i">JL</span>Jordan Lee · Viewer</span>
+      </div>
+      <div class="content">
+        <div class="banner err" role="alert"><span aria-hidden="true">🔒</span><div><span class="pin">1</span><strong>You don't have access to this incident.</strong> It is private. Ask the incident commander or an Admin if you need access.</div></div>
+        <p><a href="#">Back to incidents</a></p>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for Screen 5">
+      <h3>Annotations</h3>
+      <ol>
+        <li><span class="id">BR-2</span> postmortem follows the incident's privacy; enforced server-side (<span class="id">NFR-05</span>). No title, severity or content is leaked. Private incidents are a P1 feature of <span class="id">04</span>.</li>
+      </ol>
+      <p>"Declare incident" is not shown for the Viewer, as `04-incident-management` §3 marks declaring by Viewers ✘ (pending `01` OP-1).</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 6 ============ -->
+<section class="screen" aria-labelledby="s6">
+  <h2 id="s6">Screen 6 — Mobile (360 px): reviewing a postmortem</h2>
+  <div class="row">
+    <div class="frame mobile">
+      <div class="browser-bar">…/INC-2026-0038/postmortem</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span><span class="spacer"></span>
+        <button class="btn primary" aria-label="Declare incident">＋ Declare</button>
+        <span class="bell" aria-label="Notifications">🔔</span>
+        <button class="btn" aria-label="Open menu">☰</button>
+      </div>
+      <div class="content">
+        <div class="crumb"><span class="mono">INC-2026-0038</span> › Postmortem</div>
+        <h3 style="margin:0 0 6px;font-size:16px">Login errors for SSO users</h3>
+        <p style="margin:0 0 8px"><span class="badge sev2">▲ SEV2</span> <span class="chip">👁 In Review</span></p>
+        <div class="banner info"><span aria-hidden="true">ℹ️</span><div>Blameless review: focus on systems, not people.</div></div>
+        <div class="meta"><div><label>Owner</label>Ravi Kumar</div><div><label>Due</label>26 Dec 2026</div></div>
+        <details open><summary><strong>1 Summary</strong></summary><p>SSO users could not log in for 2 h 37 min…</p></details>
+        <details><summary><strong>2 Impact</strong></summary></details>
+        <details><summary><strong>3 Timeline</strong></summary></details>
+        <details><summary><strong>4–8 Analysis sections</strong></summary></details>
+        <details open><summary><strong>9 Action Items (2)</strong></summary>
+          <p style="margin:6px 0">Add alert on SSO certificate expiry<br><span class="help">Mei Tanaka · </span><span class="chip">◔ In Progress</span></p>
+          <p style="margin:6px 0">Honour certificate rotation…<br><span class="help">Ravi Kumar · </span><span class="chip">○ Open</span></p></details>
+        <div class="field" style="margin-top:12px"><label for="mc">Comment <span class="tag">P1</span></label><textarea id="mc" rows="2"></textarea></div>
+        <button class="btn primary" style="width:100%">Comment</button>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for Screen 6">
+      <h3>Annotations</h3>
+      <ol>
+        <li>Mobile layout for on-call use (requirement NFR-08). Sections collapse; order kept (<span class="id">AC-03.1</span>).</li>
+        <li>Status, severity and item status keep text + glyph (<span class="id">NFR-09</span>).</li>
+        <li>Live item status (<span class="id">AC-06.3</span>), reviewer comment (<span class="id">AC-05.2</span>).</li>
+        <li>Signed in as Mei Tanaka (reviewer); editing rights for reviewers are not shown (<span class="id">OP-2</span>).</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+</body>
+</html>

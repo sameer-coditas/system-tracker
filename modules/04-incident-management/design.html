@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Tracker — Incident Management — Design</title>
+<style>
+:root{
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --bg:#F6F7F9;--surface:#FFFFFF;--border:#DDE1E7;--text:#161A20;--muted:#555E6C;
+  --primary:#2952CC;--primary-hover:#1F3FA3;--radius:8px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --sev1-t:#8A1C12;--sev1-b:#FDE7E4;--sev1-o:#F2B8B0;
+  --sev2-t:#7A3E00;--sev2-b:#FEF0D9;--sev2-o:#F5CD8A;
+  --sev3-t:#1B4C99;--sev3-b:#E3EEFD;--sev3-o:#A9C6F2;
+  --sev4-t:#3D4654;--sev4-b:#EEF0F3;--sev4-o:#CDD2D9;
+  --chip-b:#EEF0F3;--chip-t:#3D4654;
+  --op-t:#1E6B3A;--op-b:#E3F4E8;--dg-t:#7A3E00;--dg-b:#FEF0D9;--po-t:#8A1C12;--po-b:#FDE7E4;--mo-t:#FFFFFF;--mo-b:#B42318;
+  --info:#E3EEFD;--warn:#FEF0D9;--err:#FDE7E4;
+  --ann-b:#FFFBE6;--ann-o:#E8D97A;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+a{color:var(--primary)}
+:focus-visible,.focus{outline:3px solid var(--primary);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.page-h{padding:var(--s5) var(--s6);background:var(--surface);border-bottom:1px solid var(--border)}
+.page-h h1{margin:0 0 var(--s1);font-size:22px}
+.page-h p{margin:var(--s1) 0;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3);align-items:center}
+section.screen{padding:var(--s5) var(--s6)}
+section.screen>h2{font-size:18px;margin:0 0 var(--s3)}
+.row{display:flex;gap:var(--s5);align-items:flex-start;flex-wrap:wrap}
+.frame{flex:1 1 760px;max-width:980px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.frame.mobile{flex:0 0 360px;max-width:360px}
+.urlbar{background:#E9ECF0;padding:6px var(--s3);font-family:var(--mono);font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+.top{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.brand{font-weight:700;margin-right:var(--s2)}
+.nav{display:flex;gap:2px;flex-wrap:wrap}
+.nav a{padding:6px 10px;border-radius:6px;color:var(--text);text-decoration:none}
+.nav a.on{background:var(--sev3-b);color:var(--sev3-t);font-weight:600;box-shadow:inset 0 -2px 0 var(--primary)}
+.sp{flex:1}
+.btn{display:inline-block;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius);padding:6px 12px;font:inherit;font-weight:600;text-decoration:none}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.pri:hover{background:var(--primary-hover)}
+.btn[disabled]{opacity:.55}
+.bell,.avatar{display:inline-flex;align-items:center;gap:6px}
+.avatar i{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--sev3-b);color:var(--sev3-t);font-style:normal;font-weight:700;font-size:11px;align-items:center;justify-content:center}
+.body{padding:var(--s4)}
+h3{font-size:16px;margin:0 0 var(--s3)}
+h4{font-size:14px;margin:var(--s4) 0 var(--s2)}
+table.t{width:100%;border-collapse:collapse}
+table.t th,table.t td{text-align:left;padding:8px;border-bottom:1px solid var(--border);vertical-align:top}
+table.t th{font-size:12px;color:var(--muted);font-weight:600}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.sev1{color:var(--sev1-t);background:var(--sev1-b);border-color:var(--sev1-o)}
+.sev2{color:var(--sev2-t);background:var(--sev2-b);border-color:var(--sev2-o)}
+.sev3{color:var(--sev3-t);background:var(--sev3-b);border-color:var(--sev3-o)}
+.sev4{color:var(--sev4-t);background:var(--sev4-b);border-color:var(--sev4-o)}
+.chip{color:var(--chip-t);background:var(--chip-b)}
+.overdue{color:#8A1C12;background:#FDE7E4}
+.st-op{color:var(--op-t);background:var(--op-b)}
+.st-dg{color:var(--dg-t);background:var(--dg-b)}
+.st-po{color:var(--po-t);background:var(--po-b)}
+.st-mo{color:var(--mo-t);background:var(--mo-b)}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:#3D4654;color:#fff;vertical-align:middle;margin-left:4px}
+.banner{display:flex;gap:var(--s2);padding:var(--s3);border-radius:var(--radius);margin-bottom:var(--s3);border:1px solid var(--border)}
+.banner.info{background:var(--info)}.banner.warn{background:var(--warn)}.banner.err{background:var(--err)}
+.card{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);margin-bottom:var(--s3);background:var(--surface)}
+.pinned{border-left:4px solid var(--primary)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+label{display:block;font-weight:600;margin:var(--s3) 0 var(--s1)}
+input,select,textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid #8A94A3;border-radius:6px;background:#fff;color:var(--text)}
+.err-in{border:2px solid #B42318}
+.err-msg{color:#8A1C12;font-size:12px;margin-top:4px}
+.req{color:#8A1C12}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.grid2>div>label:first-child{margin-top:0}
+.ann{flex:1 1 280px;max-width:380px;background:var(--ann-b);border:1px solid var(--ann-o);border-radius:var(--radius);padding:var(--s3);font-size:12px}
+.ann h4{margin:0 0 var(--s2);font-size:13px}
+.ann ul{margin:0;padding-left:18px}
+.ann li{margin-bottom:6px}
+.ann code,.ann .id{font-family:var(--mono);font-size:11px}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:var(--s4)}
+.mini{font-size:12px}
+.dim{opacity:.85}
+.pre{font-family:var(--mono);font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:var(--s2);white-space:pre-wrap}
+.state-h{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:var(--s4) 0 var(--s2)}
+.mtop{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-bottom:1px solid var(--border)}
+.mrow{padding:var(--s3);border-bottom:1px solid var(--border)}
+.live{font-size:12px;color:var(--op-t)}
+.hdr{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);margin-bottom:var(--s3)}
+.hdr .line{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3);margin-top:var(--s3)}
+.kv div span{display:block;font-size:12px;color:var(--muted)}
+.opt{display:block;border:1px solid var(--border);border-radius:var(--radius);padding:var(--s2) var(--s3);margin-bottom:6px}
+.opt.sel{border:2px solid var(--primary);background:#F3F6FD}
+.opt.off{color:var(--muted);background:var(--bg)}
+.dialog{max-width:620px}
+</style>
+</head>
+<body>
+
+<header class="page-h">
+  <h1>System Tracker — Incident Management</h1>
+  <p class="mono">Design v1.0 — 2026-12-22</p>
+  <p>Module <span class="mono">04-incident-management</span>. Static, pre-implementation mockup. Viewer time zone: IST (UTC+5:30). Each screen has an annotation panel naming the Spec IDs it satisfies.</p>
+  <div class="legend" aria-label="Legend">
+    <span class="badge sev1">◆ SEV1</span><span class="badge sev2">▲ SEV2</span><span class="badge sev3">● SEV3</span><span class="badge sev4">○ SEV4</span>
+    <span class="badge chip">🔍 Investigating</span><span class="badge chip">🎯 Identified</span><span class="badge chip">🩹 Mitigated</span><span class="badge chip">✓ Resolved</span><span class="badge chip">■ Closed</span><span class="badge chip">⊘ Cancelled</span>
+    <span class="badge overdue">⏰ Update overdue</span>
+    <span class="tag">P1</span> <span class="small">= v1</span> <span class="tag">P2</span> <span class="small">= Later</span>
+    <span class="small" style="background:var(--ann-b);border:1px solid var(--ann-o);padding:2px 6px;border-radius:4px">Annotation panel</span>
+  </div>
+</header>
+
+<!-- ============ SCREEN 1 ============ -->
+<section class="screen" aria-labelledby="s1">
+<h2 id="s1">Screen 1 — Declare incident</h2>
+<div class="row">
+<div class="frame" role="img" aria-label="Declare incident frame">
+  <div class="urlbar">systemtracker.internal/incidents/new</div>
+  <div class="top">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#">Home</a><a class="on" href="#" aria-current="page">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+    <span class="sp"></span><a class="btn pri focus" href="#">Declare incident</a><span class="bell" aria-label="Notifications">🔔</span><span class="avatar"><i>AC</i> Alex Chen</span>
+  </div>
+  <div class="body">
+    <h3>Declare incident</h3>
+    <div class="banner err" role="alert"><span aria-hidden="true">⛔</span><span><strong>Add a title to declare.</strong> Title and severity are the only required fields.</span></div>
+    <label for="t1">Title <span class="req">*</span></label>
+    <input id="t1" class="err-in" aria-invalid="true" aria-describedby="t1e" value="">
+    <div class="err-msg" id="t1e">⚠ Title is required.</div>
+    <fieldset style="border:0;padding:0;margin:var(--s3) 0 0">
+      <legend style="font-weight:600">Severity <span class="req">*</span></legend>
+      <label class="opt sel"><input type="radio" name="sev" checked style="width:auto"> <span class="badge sev1">◆ SEV1</span> Critical: core service down or data loss/security breach affecting many customers. <span class="muted">e.g. Checkout unavailable for all users</span></label>
+      <label class="opt"><input type="radio" name="sev" style="width:auto"> <span class="badge sev2">▲ SEV2</span> Major: significant degradation or a key feature down for a subset of users. <span class="muted">e.g. Payments failing in one region</span></label>
+      <label class="opt"><input type="radio" name="sev" style="width:auto"> <span class="badge sev3">● SEV3</span> Minor: limited impact, workaround exists. <span class="muted">e.g. Report export slow</span></label>
+      <label class="opt"><input type="radio" name="sev" style="width:auto"> <span class="badge sev4">○ SEV4</span> Low: cosmetic or internal-only, no customer impact. <span class="muted">e.g. Internal dashboard broken</span></label>
+    </fieldset>
+    <p class="small muted">After you declare, only an Admin can change the severity. You can request a change.</p>
+    <label for="sv1">Affected services <span class="muted small">(optional)</span></label>
+    <input id="sv1" value="Payments API ✕  Checkout Web ✕">
+    <p class="small muted" style="margin:4px 0 0">The primary on-call of each service's team is paged when you declare.</p>
+    <label for="d1">Description <span class="muted small">(optional)</span></label>
+    <textarea id="d1" rows="2"></textarea>
+    <div style="margin-top:var(--s4);display:flex;gap:var(--s2)"><a class="btn pri" href="#">Declare</a><a class="btn" href="#">Cancel</a></div>
+    <p class="state-h">State — Viewer (Jordan Lee)</p>
+    <div class="banner info" role="note"><span aria-hidden="true">ℹ️</span><span>You have read-only access and can't declare incidents. Ask a Responder or Admin. <span class="small muted">(Provisional rule, 01 OP-1.)</span></span></div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 1">
+  <h4>Annotations</h4>
+  <ul>
+    <li>Title and severity marked required; description and services optional — <span class="id">AC-01.1</span></li>
+    <li>Severity options show definition and example from Admin settings — <span class="id">AC-01.2, BR-1</span></li>
+    <li>Global "Declare incident" button → form → "Declare": 2–3 clicks from any page — <span class="id">AC-01.4, NFR-08</span></li>
+    <li>Declarer becomes IC; status Investigating (on submit) — <span class="id">AC-01.3</span></li>
+    <li>Paging note — <span class="id">AC-01.5</span> (paging done by <span class="id">06</span>)</li>
+    <li>"Only an Admin can change severity" hint — <span class="id">AC-11.1, AC-11.2</span></li>
+    <li>Error summary + inline error linked to the field — <span class="id">AC-01.1</span>, WCAG 3.3.1</li>
+    <li>Viewer state — <span class="id">§3</span>, 01 OP-1 provisional</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 2 ============ -->
+<section class="screen" aria-labelledby="s2">
+<h2 id="s2">Screen 2 — Incident page header (Responder view)</h2>
+<div class="row">
+<div class="frame" role="img" aria-label="Incident page frame">
+  <div class="urlbar">systemtracker.internal/incidents/INC-2026-0042</div>
+  <div class="top">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#">Home</a><a class="on" href="#" aria-current="page">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+    <span class="sp"></span><a class="btn pri" href="#">Declare incident</a><span class="bell" aria-label="Notifications, 3 unread">🔔 3</span><span class="avatar"><i>AC</i> Alex Chen</span>
+  </div>
+  <div class="body">
+    <div class="banner warn" role="status"><span aria-hidden="true">⚠️</span><span><strong>Slack delivery is failing.</strong> In-app notifications still arrive; Slack and email messages are queued and will be retried.</span></div>
+    <div class="banner info" role="status"><span aria-hidden="true">⇅</span><span><strong>Severity change requested: SEV1 → SEV2</strong> by Mei Tanaka · 15:05 IST · "Only EU cards affected now." Waiting for an Admin. </span></div>
+    <div class="hdr">
+      <div class="line">
+        <span class="mono">INC-2026-0042</span>
+        <span class="badge sev1">◆ SEV1</span>
+        <span class="badge chip">🎯 Identified</span>
+        <span class="badge overdue">⏰ Update overdue</span>
+        <span class="sp"></span>
+        <a class="btn" href="#">Request severity change</a>
+        <a class="btn pri" href="#">Change status</a>
+        <a class="btn" href="#">Edit</a>
+      </div>
+      <h3 style="margin:var(--s2) 0 0;font-size:20px">Card payments failing at checkout</h3>
+      <div class="kv">
+        <div><span>Affected services</span><span class="badge st-mo">✕ Major Outage</span> Payments API<br><span class="badge st-dg">◐ Degraded</span> Checkout Web</div>
+        <div><span>Incident Commander</span>Alex Chen</div>
+        <div><span>Declared</span><span class="mono">14:44 IST</span> by Alex Chen<br><span class="small muted mono">09:14 UTC, 22 Dec 2026</span></div>
+        <div><span>Next update due</span><span class="mono">15:45 IST</span> <span class="small muted">(10:15 UTC)</span></div>
+      </div>
+      <div style="margin-top:var(--s3)"><span class="small muted">Impact summary</span><br>Card payments fail for most customers at checkout; PayPal still works.</div>
+      <div style="margin-top:var(--s3)"><span class="small muted">Latest stakeholder update · 15:01 IST</span><br>We have identified a configuration change as the cause and are rolling it back.</div>
+      <div class="small" style="margin-top:var(--s2)">Tags <span class="tag">P1</span>: <span class="badge chip">payments</span> <span class="badge chip">config-change</span> · War room: <a href="https://meet.example.com/inc-0042">meet.example.com/inc-0042</a></div>
+    </div>
+    <p class="small muted">Below the header (other modules): What we know (03), timeline (05), roles (06), updates (07), action items (08).</p>
+    <p class="state-h">State — Viewer (Jordan Lee)</p>
+    <div class="hdr dim"><div class="line"><span class="mono">INC-2026-0042</span><span class="badge sev1">◆ SEV1</span><span class="badge chip">🎯 Identified</span><span class="sp"></span><a class="btn" href="#">Subscribe</a></div><p class="small" style="margin:6px 0 0">Same header fields; no Request, Change status or Edit buttons.</p></div>
+    <p class="state-h">State — Admin (Priya Nair)</p>
+    <div class="hdr"><div class="line"><span class="badge sev1">◆ SEV1</span><a class="btn" href="#">Change severity</a><span class="sp"></span><a class="btn pri" href="#">Review request (1)</a></div></div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 2">
+  <h4>Annotations</h4>
+  <ul>
+    <li>Header: severity, status, affected services, impact summary, IC, latest stakeholder update, next update due — <span class="id">US-2</span></li>
+    <li>Display key in mono — <span class="id">AC-02.1</span></li>
+    <li>Severity is a read-only badge; Responders get "Request severity change" — <span class="id">AC-11.3, AC-12.1</span>; Admin gets "Change severity" — <span class="id">AC-11.2</span></li>
+    <li>Pending request banner "SEV1 → SEV2" with requester and reason — <span class="id">AC-12.3</span></li>
+    <li>Times in IST with UTC alongside — <span class="id">BR-3</span></li>
+    <li>"⏰ Update overdue" and next-due provided by <span class="id">07</span>; war room by <span class="id">06</span></li>
+    <li>Tags <span class="tag">P1</span> — <span class="id">AC-08.1</span></li>
+    <li>Header values update live — <span class="id">AC-04.4, NFR-03</span></li>
+    <li>Delivery-failure banner (degraded mode, provided by <span class="id">02</span>, NFR-11) — relevant to Admin notification in <span class="id">AC-12.2</span></li>
+    <li>Viewer: read-only except Subscribe — <span class="id">§3</span></li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 3 ============ -->
+<section class="screen" aria-labelledby="s3">
+<h2 id="s3">Screen 3 — Change status dialog</h2>
+<div class="row">
+<div class="frame dialog" role="img" aria-label="Change status dialog frame">
+  <div class="urlbar">INC-2026-0042 — Change status</div>
+  <div class="body">
+    <h3>Change status of INC-2026-0042</h3>
+    <p class="small">Current: <span class="badge chip">🎯 Identified</span></p>
+    <fieldset style="border:0;padding:0;margin:0">
+      <legend class="small" style="font-weight:600">Move to</legend>
+      <label class="opt sel"><input type="radio" name="st" checked style="width:auto"> 🩹 Mitigated — impact stopped / workaround in place</label>
+      <label class="opt"><input type="radio" name="st" style="width:auto"> ✓ Resolved — permanent fix confirmed, monitoring clean</label>
+      <label class="opt"><input type="radio" name="st" style="width:auto"> ⊘ Cancelled — declared by mistake (reason required)</label>
+    </fieldset>
+    <p class="small muted">Not available from Identified: Investigating, Closed.</p>
+    <label for="n3">Note <span class="muted small">(optional, added to the timeline)</span></label>
+    <textarea id="n3" rows="2">Rolled back config change 4821; error rate back to baseline.</textarea>
+    <div style="margin-top:var(--s3);display:flex;gap:var(--s2)"><a class="btn pri" href="#">Move to Mitigated</a><a class="btn" href="#">Cancel</a></div>
+
+    <p class="state-h">State — Cancelled chosen, no reason</p>
+    <label for="r3">Reason for cancelling <span class="req">*</span></label>
+    <textarea id="r3" rows="1" class="err-in" aria-invalid="true" aria-describedby="r3e"></textarea>
+    <div class="err-msg" id="r3e">⚠ Give a reason to cancel this incident.</div>
+
+    <p class="state-h">State — Resolved incident, reopen window passed</p>
+    <div class="banner warn" role="alert"><span aria-hidden="true">⚠️</span><span><strong>This incident was resolved more than 72 hours ago and can't be reopened.</strong> Resolved 19 Dec, 17:00 IST. <a href="#">Declare a new incident linked to INC-2026-0038</a></span></div>
+
+    <p class="state-h">State — Close blocked by postmortem <span class="tag">P1</span></p>
+    <div class="banner err" role="alert"><span aria-hidden="true">⛔</span><span><strong>Can't close yet: the required postmortem is In Review, not Published.</strong> Owner Ravi Kumar, due 26 Dec. Admins can override with a reason.</span></div>
+    <div class="card small"><strong>Admin override</strong> (Priya Nair) <label for="o3">Override reason <span class="req">*</span></label><input id="o3" value=""><a class="btn" href="#" style="margin-top:6px">Close with override</a></div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 3">
+  <h4>Annotations</h4>
+  <ul>
+    <li>Only allowed targets offered; skips allowed (Identified → Resolved) — <span class="id">AC-05.1</span>, lifecycle table</li>
+    <li>Not-allowed targets explained; server also rejects with no change — <span class="id">AC-05.2</span></li>
+    <li>Optional note goes on the timeline with user and time — <span class="id">AC-05.3</span></li>
+    <li>Cancel requires a reason — lifecycle table</li>
+    <li>Reopen window (default 72 h, configurable) passed → offer new linked incident — <span class="id">AC-05.5</span></li>
+    <li>Close gate with Admin override and reason <span class="tag">P1</span> — lifecycle table, FR-PM-08, <span class="id">§3</span></li>
+    <li>No "Reopen" from Closed (OP-2 provisional)</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 4 ============ -->
+<section class="screen" aria-labelledby="s4">
+<h2 id="s4">Screen 4 — Severity: request (Responder) and decide (Admin)</h2>
+<div class="row">
+<div class="frame dialog" role="img" aria-label="Severity request and decision frame">
+  <div class="urlbar">INC-2026-0041 — Request severity change</div>
+  <div class="body">
+    <h3>Request severity change</h3>
+    <p class="small">Current severity: <span class="badge sev3">● SEV3</span>. An Admin must approve. All Admins are notified in-app, by email and Slack <span class="tag">P1</span>.</p>
+    <label for="ns4">Requested severity <span class="req">*</span></label>
+    <select id="ns4"><option>◆ SEV1 — Critical</option></select>
+    <label for="rs4">Reason <span class="req">*</span></label>
+    <textarea id="rs4" rows="2" class="err-in" aria-invalid="true" aria-describedby="rs4e"></textarea>
+    <div class="err-msg" id="rs4e">⚠ Explain why the severity should change.</div>
+    <div style="margin-top:var(--s3);display:flex;gap:var(--s2)"><a class="btn pri" href="#">Send request</a><a class="btn" href="#">Cancel</a></div>
+
+    <p class="state-h">Admin decision panel (Priya Nair)</p>
+    <div class="card">
+      <p style="margin:0"><strong>SEV3 → SEV1</strong> requested by Ravi Kumar · 15:12 IST</p>
+      <p class="small" style="margin:4px 0">"Exports failing for all customers, not just slow."</p>
+      <div style="margin-top:var(--s2);display:flex;gap:var(--s2)"><a class="btn pri" href="#">Approve → SEV1</a><a class="btn" href="#">Reject</a></div>
+      <p class="small muted" style="margin:6px 0 0">On approval, SEV1 paging and the 30-minute update cadence apply at once.</p>
+    </div>
+
+    <p class="state-h">Admin direct change (no request)</p>
+    <div class="card small"><label for="ad4">New severity</label><select id="ad4"><option>▲ SEV2</option></select><label for="ar4">Reason <span class="req">*</span></label><input id="ar4" value="Impact limited to EU region."><a class="btn pri" href="#" style="margin-top:6px">Change severity</a></div>
+
+    <p class="state-h">State — Responder calls change severity directly</p>
+    <div class="banner err" role="alert"><span aria-hidden="true">🚫</span><span><strong>Only Admins can change severity (403).</strong> Use "Request severity change" instead.</span></div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 4">
+  <h4>Annotations</h4>
+  <ul>
+    <li>Target severity + reason required — <span class="id">AC-12.1</span></li>
+    <li>Notification note: in-app, email (P0), Slack <span class="tag">P1</span> — <span class="id">AC-12.2</span></li>
+    <li>Approve / Reject for Admins only — <span class="id">AC-12.4, §3</span></li>
+    <li>Approval applies new paging and cadence at once — <span class="id">AC-11.5</span></li>
+    <li>Admin direct change with required reason; any state before Closed — <span class="id">AC-11.2, AC-11.4</span></li>
+    <li>Request and outcome recorded on timeline and audit — <span class="id">AC-12.5</span></li>
+    <li>403 message for non-Admins — <span class="id">AC-11.3</span></li>
+    <li>Multiple pending requests: not designed, <span class="id">OP-5</span></li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 5 ============ -->
+<section class="screen" aria-labelledby="s5">
+<h2 id="s5">Screen 5 — Edit incident details</h2>
+<div class="row">
+<div class="frame dialog" role="img" aria-label="Edit incident frame">
+  <div class="urlbar">INC-2026-0042 — Edit</div>
+  <div class="body">
+    <h3>Edit INC-2026-0042</h3>
+    <label for="t5">Title</label><input id="t5" value="Card payments failing at checkout">
+    <label for="d5">Description</label><textarea id="d5" rows="2">Card authorisations time out at the acquirer.</textarea>
+    <label for="i5">Impact summary</label><textarea id="i5" rows="2">Card payments fail for most customers at checkout; PayPal still works.</textarea>
+    <p class="small muted">Severity is not edited here. <a href="#">Request severity change</a></p>
+    <h4>Customer impact <span class="tag">P1</span></h4>
+    <div class="grid2">
+      <div><label for="is5">Impact start (IST)</label><input id="is5" value="22 Dec 2026, 14:30 IST"></div>
+      <div><label for="dt5">Detection time (IST)</label><input id="dt5" value="22 Dec 2026, 14:40 IST"></div>
+      <div><label for="ua5">Users affected (number or %)</label><input id="ua5" value="12%"></div>
+      <div><label for="rg5">Regions affected</label><input id="rg5" value="EU, IN"></div>
+    </div>
+    <h4>Tags <span class="tag">P1</span></h4>
+    <input aria-label="Tags" value="payments ✕  config-change ✕">
+    <h4>Privacy <span class="tag">P1</span></h4>
+    <label style="font-weight:400"><input type="checkbox" style="width:auto"> Private (security incident) — only invited members and Admins can see it</label>
+    <p class="small muted">Who besides Admins may set this is not decided (OP-4).</p>
+    <div style="margin-top:var(--s3);display:flex;gap:var(--s2)"><a class="btn pri" href="#">Save changes</a><a class="btn" href="#">Cancel</a></div>
+    <p class="small muted">Every change is recorded on the timeline with who and when.</p>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 5">
+  <h4>Annotations</h4>
+  <ul>
+    <li>Editable: title, description, impact summary — <span class="id">AC-04.1</span>; affected services edited in the 03 panel</li>
+    <li>Timeline note — <span class="id">AC-04.2</span></li>
+    <li>No severity field; link to request — <span class="id">AC-04.3</span></li>
+    <li>Customer impact fields, entered and shown in viewer's zone <span class="tag">P1</span> — <span class="id">AC-10.1, BR-3</span></li>
+    <li>Tags <span class="tag">P1</span> — <span class="id">AC-08.1</span></li>
+    <li>Private toggle <span class="tag">P1</span> — <span class="id">AC-09.1</span>; OP-4 open</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 6 ============ -->
+<section class="screen" aria-labelledby="s6">
+<h2 id="s6">Screen 6 — Merge duplicate and link related incidents</h2>
+<div class="row">
+<div class="frame dialog" role="img" aria-label="Merge and link frame">
+  <div class="urlbar">INC-2026-0043 — Merge</div>
+  <div class="body">
+    <h3>Merge INC-2026-0043 into another incident <span class="tag">P1</span></h3>
+    <label for="m6">Primary incident</label><input id="m6" value="INC-2026-0042 — Card payments failing at checkout">
+    <div class="banner info" role="note"><span aria-hidden="true">ℹ️</span><span>INC-2026-0043 will be marked <strong>merged into INC-2026-0042</strong>. Its timeline stays readable and is linked from the primary. Both timelines record the merge.</span></div>
+    <div style="display:flex;gap:var(--s2)"><a class="btn pri" href="#">Merge into INC-2026-0042</a><a class="btn" href="#">Cancel</a></div>
+    <h4>Related incidents <span class="tag">P2</span></h4>
+    <table class="t mini"><tbody>
+      <tr><td><a href="#" class="mono">INC-2026-0038</a></td><td><span class="badge sev2">▲ SEV2</span></td><td><span class="badge chip">✓ Resolved</span></td><td>Login errors for SSO users</td><td><a href="#">Unlink</a></td></tr>
+    </tbody></table>
+    <p class="small"><a href="#">+ Link a related incident</a></p>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 6">
+  <h4>Annotations</h4>
+  <ul>
+    <li>Merge duplicate into primary <span class="tag">P1</span> — <span class="id">AC-06.1</span></li>
+    <li>Explains "merged into", linked timeline, both timelines record it — <span class="id">AC-06.2, AC-06.3</span></li>
+    <li>Related incidents, shown on both incidents <span class="tag">P2</span> — <span class="id">AC-07.1</span></li>
+    <li>Responders may merge/link (OP-6 provisional); Viewers 403</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 7 ============ -->
+<section class="screen" aria-labelledby="s7">
+<h2 id="s7">Screen 7 — Private incident, not invited <span class="tag">P1</span></h2>
+<div class="row">
+<div class="frame" role="img" aria-label="Private incident 403 frame">
+  <div class="urlbar">systemtracker.internal/incidents/INC-2026-0040</div>
+  <div class="top">
+    <span class="brand">System Tracker</span>
+    <nav class="nav" aria-label="Main"><a href="#">Home</a><a class="on" href="#" aria-current="page">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+    <span class="sp"></span><a class="btn pri" href="#">Declare incident</a><span class="bell" aria-label="Notifications">🔔</span><span class="avatar"><i>JL</i> Jordan Lee</span>
+  </div>
+  <div class="body">
+    <div class="banner err" role="alert"><span aria-hidden="true">🔒</span><span><strong>You don't have access to this incident (403).</strong> It is private. Ask its Incident Commander or an Admin to invite you.</span></div>
+    <p class="small muted">No title, severity, services or timeline are shown. The incident is also left out of lists, search, reports, notifications and the status page for non-members.</p>
+    <p class="state-h">Member view (Ravi Kumar) — header marker</p>
+    <div class="hdr"><div class="line"><span class="mono">INC-2026-0040</span><span class="badge sev2">▲ SEV2</span><span class="badge chip">🔍 Investigating</span><span class="badge chip">🔒 Private</span><strong>Suspicious admin logins</strong></div><p class="small" style="margin:6px 0 0">Members: Ravi Kumar, Priya Nair (Admin). <a href="#">Invite member</a></p></div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 7">
+  <h4>Annotations</h4>
+  <ul>
+    <li>Server-side 403, no data leaked — <span class="id">AC-09.2, NFR-05</span></li>
+    <li>"🔒 Private" marker with text — <span class="id">AC-09.1, NFR-09</span></li>
+    <li>Member list and invite — <span class="id">AC-09.1</span>; who may invite: OP-4</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 8 ============ -->
+<section class="screen" aria-labelledby="s8">
+<h2 id="s8">Screen 8 — Incident page, mobile (360 px)</h2>
+<div class="row">
+<div class="frame mobile" role="img" aria-label="Mobile incident page frame">
+  <div class="urlbar">…/incidents/INC-2026-0042</div>
+  <div class="mtop">
+    <span aria-label="Menu" style="font-size:18px">☰</span><strong>System Tracker</strong><span class="sp"></span>
+    <a class="btn pri" href="#" style="padding:4px 8px;font-size:12px">Declare</a><span aria-label="Notifications">🔔</span><span class="avatar"><i>MT</i></span>
+  </div>
+  <div class="mrow">
+    <span class="mono small">INC-2026-0042</span><br>
+    <strong style="font-size:16px">Card payments failing at checkout</strong><br>
+    <span class="badge sev1">◆ SEV1</span> <span class="badge chip">🎯 Identified</span> <span class="badge overdue">⏰ Update overdue</span>
+  </div>
+  <div class="mrow small" style="background:var(--info)">⇅ <strong>Severity change requested: SEV1 → SEV2</strong> by Mei Tanaka</div>
+  <div class="mrow small">
+    <span class="muted">IC</span> Alex Chen<br>
+    <span class="muted">Declared</span> <span class="mono">14:44 IST</span><br>
+    <span class="muted">Next update due</span> <span class="mono">15:45 IST</span><br>
+    <span class="badge st-mo">✕ Major Outage</span> Payments API<br><span class="badge st-dg">◐ Degraded</span> Checkout Web
+  </div>
+  <div class="mrow" style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)">
+    <a class="btn pri" href="#" style="text-align:center;padding:10px">Change status</a>
+    <a class="btn" href="#" style="text-align:center;padding:10px">Request severity</a>
+    <a class="btn" href="#" style="text-align:center;padding:10px">Edit</a>
+    <a class="btn" href="#" style="text-align:center;padding:10px">More ▾</a>
+  </div>
+  <div class="mrow small"><span class="muted">Impact</span><br>Card payments fail for most customers at checkout; PayPal still works.</div>
+  <div class="mrow small muted">What we know · Timeline · Roles · Updates · Actions ↓</div>
+</div>
+<aside class="ann" aria-label="Annotations for Screen 8">
+  <h4>Annotations</h4>
+  <ul>
+    <li>Most-used screen for on-call (Mei Tanaka, Payments primary) — <span class="id">NFR-08</span></li>
+    <li>Status change in 2 taps from the page (Change status → Move) — <span class="id">NFR-08, AC-05.1</span></li>
+    <li>Pending request banner — <span class="id">AC-12.3</span></li>
+    <li>Glyph + text severity and status — <span class="id">NFR-09</span></li>
+    <li>US-2 header fields stacked — <span class="id">US-2</span></li>
+    <li>Tap targets ≥ 44 px</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Tracker — Access &amp; Administration — Design</title>
+<style>
+:root{
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bg:#F6F7F9; --surface:#FFFFFF; --border:#DDE1E7; --text:#161A20; --muted:#555E6C;
+  --primary:#2952CC; --primary-hover:#1F3FA3; --radius:8px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --sev1-t:#8A1C12; --sev1-b:#FDE7E4; --sev1-br:#F2B8B0;
+  --sev2-t:#7A3E00; --sev2-b:#FEF0D9; --sev2-br:#F5CD8A;
+  --sev3-t:#1B4C99; --sev3-b:#E3EEFD; --sev3-br:#A9C6F2;
+  --sev4-t:#3D4654; --sev4-b:#EEF0F3; --sev4-br:#CDD2D9;
+  --chip-b:#EEF0F3; --chip-t:#3D4654;
+  --info:#E3EEFD; --warn:#FEF0D9; --err:#FDE7E4;
+  --ann-b:#FFFBE6; --ann-br:#E8D97A;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.focus-demo{outline:3px solid var(--primary);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--muted)}
+header.page{padding:var(--s6);background:var(--surface);border-bottom:1px solid var(--border)}
+header.page h1{margin:0 0 var(--s1);font-size:24px}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s3);font-size:13px;align-items:center}
+section.screen{padding:var(--s5) var(--s6)}
+section.screen>h2{font-size:18px;margin:0 0 var(--s3)}
+.row{display:flex;gap:var(--s5);align-items:flex-start;flex-wrap:wrap}
+.frame{flex:1 1 760px;max-width:980px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.frame.mobile{flex:0 0 360px;width:360px;max-width:360px}
+.urlbar{background:#E9ECF0;padding:6px var(--s3);font-family:var(--mono);font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+.topbar{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);background:var(--surface);flex-wrap:wrap}
+.brand{font-weight:700;margin-right:var(--s3)}
+.nav{display:flex;gap:2px;flex-wrap:wrap}
+.nav a{padding:6px 10px;border-radius:6px;color:var(--text);text-decoration:none;font-size:13px}
+.nav a.active{background:var(--sev3-b);color:var(--sev3-t);font-weight:600;box-shadow:inset 0 -2px 0 var(--primary)}
+.spacer{flex:1}
+.btn{display:inline-block;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:6px 12px;border-radius:var(--radius);font:inherit;font-size:13px;cursor:pointer;text-decoration:none;min-height:32px}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-danger{color:var(--sev1-t);border-color:var(--sev1-br)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.bell{position:relative;border:1px solid var(--border);border-radius:var(--radius);padding:4px 8px;font-size:14px}
+.bell .count{font-size:11px;background:var(--primary);color:#fff;border-radius:10px;padding:0 5px;margin-left:2px}
+.avatar{display:flex;align-items:center;gap:6px;font-size:13px}
+.avatar i{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#C9D4F2;color:#1B2A57;font-style:normal;font-weight:700;font-size:11px;align-items:center;justify-content:center}
+.layout{display:flex;min-height:380px}
+.side{width:200px;border-right:1px solid var(--border);padding:var(--s3);background:#FAFBFC;font-size:13px}
+.side h4{margin:var(--s2) 0 var(--s1);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.side a{display:block;padding:6px 8px;border-radius:6px;color:var(--text);text-decoration:none}
+.side a.on{background:var(--sev3-b);color:var(--sev3-t);font-weight:600}
+.side a .ext{color:var(--muted);font-size:11px}
+.main{flex:1;padding:var(--s4) var(--s5);min-width:0}
+.main h3{margin:0 0 var(--s3);font-size:18px}
+.toolbar{display:flex;gap:var(--s2);align-items:center;margin-bottom:var(--s3);flex-wrap:wrap}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);padding:6px 8px}
+table.t td{border-bottom:1px solid var(--border);padding:8px;vertical-align:top}
+.badge{display:inline-block;border:1px solid;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;white-space:nowrap}
+.sev1{color:var(--sev1-t);background:var(--sev1-b);border-color:var(--sev1-br)}
+.sev2{color:var(--sev2-t);background:var(--sev2-b);border-color:var(--sev2-br)}
+.sev3{color:var(--sev3-t);background:var(--sev3-b);border-color:var(--sev3-br)}
+.sev4{color:var(--sev4-t);background:var(--sev4-b);border-color:var(--sev4-br)}
+.chip{display:inline-block;background:var(--chip-b);color:var(--chip-t);border-radius:12px;padding:1px 8px;font-size:12px;white-space:nowrap}
+.banner{display:flex;gap:var(--s2);align-items:flex-start;padding:var(--s3);border-radius:var(--radius);margin-bottom:var(--s3);font-size:13px}
+.banner.info{background:var(--info)} .banner.warn{background:var(--warn)} .banner.err{background:var(--err);color:var(--sev1-t)}
+.banner b{display:block}
+.ptag{display:inline-block;font-size:10px;font-weight:700;border:1px solid var(--muted);color:var(--muted);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:middle}
+.ann{flex:0 1 300px;background:var(--ann-b);border:1px solid var(--ann-br);border-radius:var(--radius);padding:var(--s3) var(--s4);font-size:12px}
+.ann h3{margin:0 0 var(--s2);font-size:13px}
+.ann ol{margin:0;padding-left:18px}
+.ann li{margin-bottom:6px}
+.ann code{font-family:var(--mono);font-size:11px;background:#fff;border:1px solid var(--ann-br);border-radius:4px;padding:0 3px}
+.num{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#7A5B00;color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center;vertical-align:middle;margin-right:2px}
+form .field{margin-bottom:var(--s3)}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:var(--s1)}
+.hint{font-size:12px;color:var(--muted);margin-top:2px}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;max-width:420px;padding:7px 10px;border:1px solid #9AA3B0;border-radius:6px;font:inherit;background:#fff;color:var(--text)}
+.invalid{border-color:#B42318 !important;border-width:2px !important}
+.errmsg{color:#8A1C12;font-size:12px;margin-top:2px;font-weight:600}
+fieldset{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);margin:0 0 var(--s3);max-width:520px}
+legend{font-weight:600;font-size:13px;padding:0 4px}
+.opt{display:flex;gap:var(--s2);align-items:flex-start;margin:4px 0}
+.opt span small{display:block;color:var(--muted)}
+.card{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3) var(--s4);margin-bottom:var(--s3);background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.center{display:flex;justify-content:center;align-items:center;min-height:380px;background:var(--bg)}
+.signin{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:var(--s5);width:360px}
+.divider{display:flex;align-items:center;gap:var(--s2);color:var(--muted);font-size:12px;margin:var(--s4) 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--border)}
+.full{width:100%;text-align:center;padding:10px;min-height:44px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.split>div{border-right:1px solid var(--border)}
+.split>div:last-child{border-right:0}
+.tag-cap{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:var(--s2) var(--s4);background:#FAFBFC;border-bottom:1px solid var(--border)}
+.empty{text-align:center;padding:var(--s6);color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:var(--s1)}
+.m-top{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-bottom:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<header class="page">
+  <h1>Access &amp; Administration <span class="muted" style="font-weight:400">— module 01</span></h1>
+  <div class="muted">Design v1.0 — 2026-12-22 · Pre-implementation static mockup · Viewer time zone IST (UTC+5:30)</div>
+  <div class="legend" aria-label="Legend">
+    <span><span class="num">1</span> numbered marker → annotation item</span>
+    <span class="ptag">P1</span> shipped in v1 (not MVP)
+    <span class="badge sev1">◆ SEV1</span><span class="badge sev2">▲ SEV2</span><span class="badge sev3">● SEV3</span><span class="badge sev4">○ SEV4</span>
+    <span>Severity and status always have glyph + text (NFR-09)</span>
+    <span style="background:var(--ann-b);border:1px solid var(--ann-br);padding:0 6px;border-radius:4px">Annotation panel</span>
+  </div>
+</header>
+
+<!-- ================= Screen 1 ================= -->
+<section class="screen" aria-labelledby="s1">
+  <h2 id="s1">Screen 1 — Sign-in (SSO, with optional email + password fallback, error state)</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar">https://tracker.example.com/sign-in</div>
+      <div class="split">
+        <div>
+          <div class="tag-cap">State A — fallback enabled</div>
+          <div class="center">
+            <div class="signin">
+              <div class="brand" style="font-size:18px">System Tracker</div>
+              <p class="muted" style="margin-top:4px">Sign in to continue.</p>
+              <a class="btn btn-primary full focus-demo" href="#s1"><span class="num">1</span> Sign in with SSO</a>
+              <div class="divider"><span class="num">2</span>or use email and password</div>
+              <form>
+                <div class="field"><label for="em">Work email</label><input id="em" type="email" value="sam.ortiz@example.com"></div>
+                <div class="field"><label for="pw">Password</label><input id="pw" type="password" value="xxxxxxxx"></div>
+                <button class="btn full" type="button">Sign in</button>
+                <div class="errmsg" role="alert" style="margin-top:8px"><span class="num">5</span> ✕ Email or password is not correct.</div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="tag-cap">State B — SSO only, after a failed attempt</div>
+          <div class="center">
+            <div class="signin">
+              <div class="brand" style="font-size:18px">System Tracker</div>
+              <div class="banner err" role="alert" style="margin-top:var(--s3)"><span aria-hidden="true">✕</span><div><b><span class="num">3</span> Sign-in did not complete.</b>Your organization's sign-in was cancelled or failed. Try again.</div></div>
+              <a class="btn btn-primary full" href="#s1">Sign in with SSO</a>
+              <div class="banner err" style="margin-top:var(--s3)"><span aria-hidden="true">⊘</span><div><b><span class="num">4</span> Your account is deactivated.</b>Ask a System Tracker Admin to reactivate it.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 1 annotations">
+      <h3>Screen 1 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Primary action. OIDC or SAML, set by deployment config — <code>FR-ADM-01</code> <code>AC-01.1</code>. Focus ring shown.</li>
+        <li><span class="num">2</span> Email + password block appears only when the fallback is enabled — <code>AC-01.2</code>. Wrong credentials give one generic message (<code>NFR-05</code>). Password rules / reset not shown: <b>OP-4</b>.</li>
+        <li><span class="num">3</span> SSO cancelled / failed error — <code>AC-01.1</code>.</li>
+        <li><span class="num">4</span> Deactivated user — <code>AC-03.1</code>.</li>
+        <li>Any other page opened while signed out lands here — <code>AC-01.3</code>. HTTPS only — <code>AC-01.4</code>.</li>
+        <li><span class="num">5</span> Wrong email or password: one generic message that does not reveal whether the account exists — <code>AC-01.2</code> <code>NFR-05</code>.</li>
+        <li>First-time SSO user role: <b>OP-3</b>, not designed.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= Screen 2 ================= -->
+<section class="screen" aria-labelledby="s2">
+  <h2 id="s2">Screen 2 — Admin console › Users (list)</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar">https://tracker.example.com/admin/users</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#" class="active" aria-current="page">Admin</a></nav>
+        <span class="spacer"></span>
+        <a class="btn btn-primary" href="#">Declare incident</a>
+        <span class="bell" aria-label="Notifications, 2 unread">🔔<span class="count">2</span></span>
+        <span class="avatar"><i>PN</i>Priya Nair</span>
+      </div>
+      <div class="layout">
+        <nav class="side" aria-label="Admin">
+          <span class="num">1</span>
+          <h4>Access</h4>
+          <a href="#" class="on" aria-current="page">Users</a>
+          <a href="#">Teams</a>
+          <h4>Incident rules</h4>
+          <a href="#">Severity levels</a>
+          <a href="#">Update cadences &amp; templates <span class="ext">· 07</span></a>
+          <h4>Operations</h4>
+          <a href="#">On-call rotas <span class="ext">· 06</span></a>
+          <a href="#">Services <span class="ext">· 03</span></a>
+          <a href="#">Integrations <span class="ext">· 02</span></a>
+          <a href="#">Data retention <span class="ext">· 11</span></a>
+          <h4>Records</h4>
+          <a href="#">Audit log <span class="ptag">P1</span></a>
+        </nav>
+        <div class="main">
+          <div class="toolbar"><h3 style="margin:0">Users</h3><span class="spacer"></span><a class="btn btn-primary" href="#s3"><span class="num">2</span> Add user</a></div>
+          <table class="t">
+            <caption class="muted" style="text-align:left;padding-bottom:6px;font-size:12px">7 users · 6 active</caption>
+            <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col"><span class="num">3</span> Global role</th><th scope="col">Teams</th><th scope="col">Time zone</th><th scope="col"><span class="num">4</span> State</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+            <tbody>
+              <tr><td>Priya Nair</td><td>priya.nair@example.com</td><td><span class="chip">★ Admin</span></td><td>—</td><td class="mono">Asia/Kolkata</td><td>✓ Active</td><td><a class="btn" href="#s3">Edit</a></td></tr>
+              <tr><td>Alex Chen</td><td>alex.chen@example.com</td><td><span class="chip">⚒ Responder</span></td><td>Payments</td><td class="mono">Asia/Kolkata</td><td>✓ Active</td><td><a class="btn" href="#s3">Edit</a></td></tr>
+              <tr><td>Sam Ortiz</td><td>sam.ortiz@example.com</td><td><span class="chip">⚒ Responder</span></td><td>Platform, Web (lead)</td><td class="mono">Asia/Kolkata</td><td>✓ Active</td><td><a class="btn" href="#s3">Edit</a></td></tr>
+              <tr><td>Mei Tanaka</td><td>mei.tanaka@example.com</td><td><span class="chip">⚒ Responder</span></td><td>Payments (lead)</td><td class="mono">Asia/Kolkata</td><td>✓ Active</td><td><a class="btn" href="#s3">Edit</a></td></tr>
+              <tr><td>Ravi Kumar</td><td>ravi.kumar@example.com</td><td><span class="chip">⚒ Responder</span></td><td>Platform (lead)</td><td class="mono">Asia/Kolkata</td><td>✓ Active</td><td><a class="btn" href="#s3">Edit</a></td></tr>
+              <tr><td>Jordan Lee</td><td>jordan.lee@example.com</td><td><span class="chip">👁 Viewer</span></td><td>—</td><td class="mono">Asia/Kolkata</td><td>✓ Active</td><td><a class="btn" href="#s3">Edit</a></td></tr>
+              <tr class="muted"><td>Tom Reyes</td><td>tom.reyes@example.com</td><td><span class="chip">⚒ Responder</span></td><td>—</td><td class="mono">Europe/London</td><td>⊘ Inactive</td><td><a class="btn" href="#s3">Edit</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 2 annotations">
+      <h3>Screen 2 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Admin console side navigation: Users, Teams, Severity levels, Audit log (this module) plus On-call rotas (06), Services (03), Update cadences &amp; templates (07), Data retention (11) — <code>AC-03.3</code>. The "· 06" tag shows the owning module (design note, not shown to users). "Integrations" is the entry for module 02's Admin screens (<code>02 §3</code>).</li>
+        <li><span class="num">2</span> Add user — <code>AC-03.1</code>.</li>
+        <li><span class="num">3</span> Exactly one global role per user, shown as glyph + text — <code>AC-02.1</code> <code>BR-1</code> <code>NFR-09</code>.</li>
+        <li><span class="num">4</span> Active / Inactive with glyph — deactivated users are kept, not deleted — <code>AC-03.1</code>.</li>
+        <li>"Admin" top-bar item and this whole console visible to Admins only — <code>AC-03.4</code>.</li>
+        <li>Fields shown = §8 User: name, email, time zone, global role, teams — <code>AC-03.1</code>.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= Screen 3 ================= -->
+<section class="screen" aria-labelledby="s3">
+  <h2 id="s3">Screen 3 — Edit user (validation error state)</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar">https://tracker.example.com/admin/users/jordan-lee</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#" class="active" aria-current="page">Admin</a></nav>
+        <span class="spacer"></span>
+        <a class="btn btn-primary" href="#">Declare incident</a>
+        <span class="bell" aria-label="Notifications, 2 unread">🔔<span class="count">2</span></span>
+        <span class="avatar"><i>PN</i>Priya Nair</span>
+      </div>
+      <div class="main">
+        <p class="muted" style="margin:0 0 4px">Admin › Users › Jordan Lee</p>
+        <h3>Edit user — Jordan Lee</h3>
+        <div class="banner err" role="alert"><span aria-hidden="true">✕</span><div><b><span class="num">1</span> 1 field needs attention. Nothing was saved.</b><a href="#ue" style="color:inherit">Email — enter a full email address</a></div></div>
+        <form>
+          <div class="grid2" style="max-width:860px">
+            <div>
+              <div class="field"><label for="un">Name</label><input id="un" type="text" value="Jordan Lee"></div>
+              <div class="field"><label for="ue">Email</label><input id="ue" type="email" value="jordan.lee@" class="invalid" aria-invalid="true" aria-describedby="ue-err"><div id="ue-err" class="errmsg">✕ Enter a full email address, for example jordan.lee@example.com</div></div>
+              <div class="field"><label for="utz"><span class="num">2</span> Time zone</label><select id="utz"><option>Asia/Kolkata (IST, UTC+5:30)</option></select><div class="hint">All times are shown to Jordan in this zone.</div></div>
+            </div>
+            <div>
+              <fieldset><legend><span class="num">3</span> Global role (one only)</legend>
+                <label class="opt" style="font-weight:400"><input type="radio" name="r"> <span>★ Admin<small>Configures the tool. Only role that can change an incident's severity after declaration.</small></span></label>
+                <label class="opt" style="font-weight:400"><input type="radio" name="r"> <span>⚒ Responder<small>Declares and works incidents, sets initial severity, requests severity changes.</small></span></label>
+                <label class="opt" style="font-weight:400"><input type="radio" name="r" checked> <span>👁 Viewer<small>Read-only. Can manage own subscriptions.</small></span></label>
+              </fieldset>
+              <fieldset><legend>Teams</legend>
+                <label class="opt" style="font-weight:400"><input type="checkbox"> Payments</label>
+                <label class="opt" style="font-weight:400"><input type="checkbox"> Platform</label>
+                <label class="opt" style="font-weight:400"><input type="checkbox"> Web</label>
+              </fieldset>
+            </div>
+          </div>
+          <div class="banner info" style="max-width:860px"><span aria-hidden="true">ℹ</span><div><span class="num">4</span> A role change applies on Jordan's next request — no sign-out needed.</div></div>
+          <div class="toolbar"><button class="btn btn-primary" type="button">Save changes</button><a class="btn" href="#s2">Cancel</a><span class="spacer"></span><button class="btn btn-danger" type="button"><span class="num">5</span> ⊘ Deactivate user</button></div>
+        </form>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 3 annotations">
+      <h3>Screen 3 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Validation error: summary banner + field-level message, field outlined with a thicker border (not colour alone) — <code>AC-03.1</code> <code>NFR-09</code>.</li>
+        <li><span class="num">2</span> Time zone per user — <code>AC-03.1</code>; drives display everywhere (<code>FR-DOC-05</code>).</li>
+        <li><span class="num">3</span> One global role, radio group with plain-language meaning — <code>AC-02.1</code> <code>BR-1</code> <code>FR-ADM-02</code>. Admin includes Responder abilities (<b>OP-2</b> assumption); Viewers cannot declare (<b>OP-1</b> provisional).</li>
+        <li><span class="num">4</span> Role change effective next request — <code>AC-02.5</code>.</li>
+        <li><span class="num">5</span> Deactivate (not delete) — <code>AC-03.1</code>. Audited <span class="ptag">P1</span> — <code>AC-05.2</code>.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= Screen 4 ================= -->
+<section class="screen" aria-labelledby="s4">
+  <h2 id="s4">Screen 4 — Admin console › Teams (list + edit)</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar">https://tracker.example.com/admin/teams/payments</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#" class="active" aria-current="page">Admin</a></nav>
+        <span class="spacer"></span>
+        <a class="btn btn-primary" href="#">Declare incident</a>
+        <span class="bell" aria-label="Notifications, 2 unread">🔔<span class="count">2</span></span>
+        <span class="avatar"><i>PN</i>Priya Nair</span>
+      </div>
+      <div class="layout">
+        <nav class="side" aria-label="Admin">
+          <h4>Access</h4><a href="#">Users</a><a href="#" class="on" aria-current="page">Teams</a>
+          <h4>Incident rules</h4><a href="#">Severity levels</a><a href="#">Update cadences &amp; templates</a>
+          <h4>Operations</h4><a href="#">On-call rotas</a><a href="#">Services</a><a href="#">Integrations</a><a href="#">Data retention</a>
+          <h4>Records</h4><a href="#">Audit log <span class="ptag">P1</span></a>
+        </nav>
+        <div class="main">
+          <div class="toolbar"><h3 style="margin:0">Teams</h3><span class="spacer"></span><a class="btn btn-primary" href="#">Add team</a></div>
+          <table class="t" style="margin-bottom:var(--s4)">
+            <thead><tr><th scope="col">Team</th><th scope="col">Lead</th><th scope="col">Members</th><th scope="col">Slack channel</th><th scope="col">Email list</th></tr></thead>
+            <tbody>
+              <tr style="background:#F3F6FD"><td><b>Payments</b></td><td>Mei Tanaka</td><td>2</td><td class="mono">#team-payments</td><td class="mono">payments@example.com</td></tr>
+              <tr><td>Platform</td><td>Ravi Kumar</td><td>2</td><td class="mono">#team-platform</td><td class="mono">platform@example.com</td></tr>
+              <tr><td>Web</td><td>Sam Ortiz</td><td>1</td><td class="mono">#team-web</td><td class="mono">web@example.com</td></tr>
+            </tbody>
+          </table>
+          <div class="card">
+            <h3 style="font-size:15px"><span class="num">1</span> Edit team — Payments</h3>
+            <form>
+              <div class="grid2">
+                <div class="field"><label for="tn">Team name</label><input id="tn" type="text" value="Payments"></div>
+                <div class="field"><label for="tl">Lead</label><select id="tl"><option>Mei Tanaka</option></select></div>
+                <div class="field"><label for="ts">Slack channel</label><input id="ts" type="text" value="#team-payments"></div>
+                <div class="field"><label for="tm">Email list</label><input id="tm" type="email" value="payments@example.com"></div>
+              </div>
+              <fieldset style="max-width:none"><legend>Members</legend>
+                <span class="chip">Mei Tanaka ✕</span> <span class="chip">Alex Chen ✕</span>
+                <div class="field" style="margin-top:8px"><label for="ta">Add member</label><input id="ta" type="text" placeholder="Type a name"></div>
+              </fieldset>
+              <div class="toolbar"><button class="btn btn-primary" type="button">Save team</button><span class="spacer"></span><button class="btn btn-danger" type="button" disabled aria-describedby="del-note"><span class="num">2</span> Delete team</button></div>
+              <div id="del-note" class="banner warn"><span aria-hidden="true">⚠</span><div><b>Delete rule not decided yet.</b>Payments owns 1 service and 1 on-call rota. Whether a team that owns services or rotas can be deleted is open (OP-5).</div></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 4 annotations">
+      <h3>Screen 4 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Team fields: name, members, lead, Slack channel, email list — <code>AC-03.2</code> (§8 Team). Membership is read by 03, 06, 08, 10 (Spec §7).</li>
+        <li><span class="num">2</span> Delete — allowed for a team that owns nothing (<code>AC-03.2</code>). For a team owning services/rotas the control is shown disabled with the reason: <b>Blocked by OP-5</b>. Implementation must not pick a rule.</li>
+        <li>Slack is the only chat platform; no other chat field exists (requirement §2.2).</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= Screen 5 ================= -->
+<section class="screen" aria-labelledby="s5">
+  <h2 id="s5">Screen 5 — Admin console › Severity levels</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar">https://tracker.example.com/admin/severity-levels</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#" class="active" aria-current="page">Admin</a></nav>
+        <span class="spacer"></span>
+        <a class="btn btn-primary" href="#">Declare incident</a>
+        <span class="bell" aria-label="Notifications, 2 unread">🔔<span class="count">2</span></span>
+        <span class="avatar"><i>PN</i>Priya Nair</span>
+      </div>
+      <div class="layout">
+        <nav class="side" aria-label="Admin">
+          <h4>Access</h4><a href="#">Users</a><a href="#">Teams</a>
+          <h4>Incident rules</h4><a href="#" class="on" aria-current="page">Severity levels</a><a href="#">Update cadences &amp; templates</a>
+          <h4>Operations</h4><a href="#">On-call rotas</a><a href="#">Services</a><a href="#">Integrations</a><a href="#">Data retention</a>
+          <h4>Records</h4><a href="#">Audit log <span class="ptag">P1</span></a>
+        </nav>
+        <div class="main">
+          <h3>Severity levels</h3>
+          <div class="banner info"><span aria-hidden="true">ℹ</span><div><span class="num">1</span> Description and example are shown to people declaring an incident. Paging, cadence and postmortem rules are used by On-call, Communication and Postmortem.</div></div>
+          <table class="t">
+            <thead><tr><th scope="col">Level</th><th scope="col">Definition</th><th scope="col">Example</th><th scope="col"><span class="num">2</span> Page</th><th scope="col">Update cadence</th><th scope="col">Postmortem</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge sev1">◆ SEV1</span></td><td>Critical: core service down or data loss/security breach affecting many customers</td><td>Checkout unavailable for all users</td><td>Primary on-call immediately, all hours</td><td>Every 30 min</td><td>Required</td><td><a class="btn" href="#">Edit</a></td></tr>
+              <tr><td><span class="badge sev2">▲ SEV2</span></td><td>Major: significant degradation or a key feature down for a subset of users</td><td>Payments failing in one region</td><td>Primary on-call immediately, all hours</td><td>Every 60 min</td><td>Required</td><td><a class="btn" href="#">Edit</a></td></tr>
+              <tr style="background:#F3F6FD"><td><span class="badge sev3">● SEV3</span></td><td>Minor: limited impact, workaround exists</td><td>Report export slow</td><td>Business hours</td><td>On status change</td><td>Optional</td><td><a class="btn focus-demo" href="#">Edit</a></td></tr>
+              <tr><td><span class="badge sev4">○ SEV4</span></td><td>Low: cosmetic or internal-only, no customer impact</td><td>Internal dashboard broken</td><td>No page</td><td>On status change</td><td>Optional</td><td><a class="btn" href="#">Edit</a></td></tr>
+            </tbody>
+          </table>
+          <div class="card" style="margin-top:var(--s4)">
+            <h3 style="font-size:15px"><span class="num">3</span> Edit <span class="badge sev3">● SEV3</span></h3>
+            <form>
+              <div class="field"><label for="sd">Definition (shown at declaration)</label><textarea id="sd" rows="2">Minor: limited impact, workaround exists</textarea></div>
+              <div class="field"><label for="sx">Example (shown at declaration)</label><input id="sx" type="text" value="Report export slow for one team"></div>
+              <div class="grid2" style="max-width:640px">
+                <div class="field"><label for="sp">Paging rule</label><select id="sp"><option>Business hours</option><option>Primary on-call immediately, all hours</option><option>No page</option></select><div class="hint">Paging = in-app, email and Slack DM.</div></div>
+                <div class="field"><label for="sc">Update cadence</label><select id="sc"><option>On status change</option><option>Every 30 min</option><option>Every 60 min</option></select></div>
+              </div>
+              <fieldset><legend>Postmortem</legend><label class="opt" style="font-weight:400"><input type="radio" name="pm"> Required</label><label class="opt" style="font-weight:400"><input type="radio" name="pm" checked> Optional</label></fieldset>
+              <div class="toolbar"><button class="btn btn-primary" type="button">Save SEV3</button><a class="btn" href="#">Cancel</a></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 5 annotations">
+      <h3>Screen 5 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Explains who uses each field — <code>AC-04.2</code> <code>AC-04.3</code>.</li>
+        <li><span class="num">2</span> Defaults = requirement.md §7 exactly — <code>AC-04.1</code>.</li>
+        <li><span class="num">3</span> Edit one level: definition, example, paging rule, cadence, postmortem flag — <code>FR-ADM-04</code> <code>AC-04.1</code>. Admin-only (<code>AC-03.4</code>). Audited <span class="ptag">P1</span> (<code>AC-05.1</code>).</li>
+        <li>Paging rule and cadence options shown are the values used by the §7 defaults; the full option set for custom values is not defined in the Spec (see ux-review §6).</li>
+        <li>Badges: glyph + text + colour — <code>NFR-09</code>.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= Screen 6 ================= -->
+<section class="screen" aria-labelledby="s6">
+  <h2 id="s6">Screen 6 — Severity definitions on the declare form (rendered by 04-incident-management)</h2>
+  <div class="row">
+    <div class="frame" style="max-width:640px">
+      <div class="urlbar">https://tracker.example.com/incidents/new</div>
+      <div class="main">
+        <h3>Declare incident</h3>
+        <form>
+          <div class="field"><label for="dt">Title <span class="muted">(required)</span></label><input id="dt" type="text" value="Card payments failing at checkout"></div>
+          <fieldset style="max-width:none"><legend>Severity <span class="muted">(required)</span></legend>
+            <label class="opt card" style="font-weight:400;margin:4px 0;border-color:var(--primary);border-width:2px"><input type="radio" name="sv" checked> <span><span class="badge sev1">◆ SEV1</span> <span class="num">1</span> Critical: core service down or data loss/security breach affecting many customers<small>Example: Checkout unavailable for all users</small></span></label>
+            <label class="opt card" style="font-weight:400;margin:4px 0"><input type="radio" name="sv"> <span><span class="badge sev2">▲ SEV2</span> Major: significant degradation or a key feature down for a subset of users<small>Example: Payments failing in one region</small></span></label>
+            <label class="opt card" style="font-weight:400;margin:4px 0"><input type="radio" name="sv"> <span><span class="badge sev3">● SEV3</span> Minor: limited impact, workaround exists<small>Example: Report export slow for one team</small></span></label>
+            <label class="opt card" style="font-weight:400;margin:4px 0"><input type="radio" name="sv"> <span><span class="badge sev4">○ SEV4</span> Low: cosmetic or internal-only, no customer impact<small>Example: Internal dashboard broken</small></span></label>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 6 annotations">
+      <h3>Screen 6 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Each option shows the level's definition and example from Screen 5 — <code>AC-04.2</code>. SEV3 shows the edited example, proving the read interface (<code>AC-04.3</code>).</li>
+        <li>The form itself, other fields and declare rules are owned by <code>04-incident-management</code>; shown here only for the severity part.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= Screen 7 ================= -->
+<section class="screen" aria-labelledby="s7">
+  <h2 id="s7">Screen 7 — Admin console › Audit log <span class="ptag">P1</span> (results + empty state)</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar">https://tracker.example.com/admin/audit-log</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#" class="active" aria-current="page">Admin</a></nav>
+        <span class="spacer"></span>
+        <a class="btn btn-primary" href="#">Declare incident</a>
+        <span class="bell" aria-label="Notifications, 2 unread">🔔<span class="count">2</span></span>
+        <span class="avatar"><i>PN</i>Priya Nair</span>
+      </div>
+      <div class="main">
+        <h3>Audit log</h3>
+        <form class="toolbar" aria-label="Filters">
+          <span class="num">1</span>
+          <div><label for="fa">Actor</label><select id="fa" style="width:150px"><option>Any</option><option>Priya Nair</option></select></div>
+          <div><label for="fc">Action</label><select id="fc" style="width:170px"><option>Any</option><option>Role changed</option><option>Severity change requested</option></select></div>
+          <div><label for="ft">Target</label><input id="ft" type="text" style="width:150px" placeholder="User, team, INC-…"></div>
+          <div><label for="fd">Date range (IST)</label><input id="fd" type="text" style="width:190px" value="2026-12-22 – 2026-12-22"></div>
+          <div style="align-self:flex-end"><button class="btn" type="button">Clear filters</button></div>
+        </form>
+        <div class="banner info"><span aria-hidden="true">ℹ</span><div><span class="num">2</span> Audit entries cannot be edited or deleted. Entries are kept for 90 days; entries about an incident are removed with that incident.</div></div>
+        <table class="t">
+          <thead><tr><th scope="col"><span class="num">3</span> Time (IST)</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Target</th><th scope="col">Before → After</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">15:10 IST<br><span class="muted">09:40 UTC</span></td><td>Priya Nair</td><td>Severity change approved</td><td class="mono">INC-2026-0041</td><td><span class="badge sev3">● SEV3</span> → <span class="badge sev2">▲ SEV2</span></td></tr>
+            <tr><td class="mono">15:02 IST<br><span class="muted">09:32 UTC</span></td><td>Ravi Kumar</td><td>Severity change requested</td><td class="mono">INC-2026-0041</td><td><span class="badge sev3">● SEV3</span> → <span class="badge sev2">▲ SEV2</span><br><span class="muted">Reason: exports failing for all teams</span></td></tr>
+            <tr><td class="mono">14:20 IST<br><span class="muted">08:50 UTC</span></td><td>Priya Nair</td><td>Role changed</td><td>Jordan Lee</td><td>👁 Viewer → ⚒ Responder</td></tr>
+            <tr><td class="mono">13:55 IST<br><span class="muted">08:25 UTC</span></td><td>Priya Nair</td><td>API token revoked</td><td class="mono">token "ci-reporting"</td><td>Active → Revoked</td></tr>
+            <tr><td class="mono">13:40 IST<br><span class="muted">08:10 UTC</span></td><td>Priya Nair</td><td>Severity level edited</td><td><span class="badge sev3">● SEV3</span></td><td>Example: "Report export slow" → "Report export slow for one team"</td></tr>
+          </tbody>
+        </table>
+        <div class="card" style="margin-top:var(--s4)">
+          <div class="tag-cap" style="margin:-12px -16px 0">State — no matches</div>
+          <div class="empty"><b><span class="num">4</span> No audit entries match these filters</b>Try a wider date range or clear the filters.<br><br><button class="btn" type="button">Clear filters</button></div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 7 annotations">
+      <h3>Screen 7 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Filters: actor, action, target, date range — <code>AC-05.5</code>.</li>
+        <li><span class="num">2</span> Read-only; no edit/delete controls — <code>AC-05.4</code>. Retention wording — <code>BR-3</code> <code>NFR-07</code>.</li>
+        <li><span class="num">3</span> Each row: timestamp, actor, action, target, before, after — <code>AC-05.1</code>. Time in viewer zone with zone, UTC below (<code>FR-DOC-05</code>).</li>
+        <li>Rows show severity request + approval (<code>AC-05.3</code>), role change and token revocation (<code>AC-05.2</code>), severity definition edit (<code>AC-05.1</code>).</li>
+        <li><span class="num">4</span> Empty state with recovery action.</li>
+        <li>Admin-only (<code>AC-03.4</code>); whole screen <span class="ptag">P1</span>.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= Screen 8 ================= -->
+<section class="screen" aria-labelledby="s8">
+  <h2 id="s8">Screen 8 — Permission-limited: Responder / Viewer opens an Admin URL (403)</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar">https://tracker.example.com/admin/users</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><span class="num">1</span><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+        <span class="spacer"></span>
+        <span class="bell" aria-label="Notifications, 1 unread">🔔<span class="count">1</span></span>
+        <span class="avatar"><i>JL</i>Jordan Lee <span class="chip">👁 Viewer</span></span>
+      </div>
+      <div class="main">
+        <div class="empty" style="padding:var(--s6) var(--s4)">
+          <div style="font-size:32px" aria-hidden="true">⊘</div>
+          <b><span class="num">2</span> You don't have access to this page (403)</b>
+          Admin pages need the Admin role. Your role is <b>Viewer</b>.<br>If you need access, ask an Admin, for example Priya Nair.<br><br>
+          <a class="btn btn-primary" href="#">Go to Home</a>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 8 annotations">
+      <h3>Screen 8 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> No "Admin" nav item for non-Admins; Viewer also has no "Declare incident" button (<b>OP-1</b> provisional reading) — <code>AC-02.2</code> <code>AC-03.4</code>.</li>
+        <li><span class="num">2</span> Direct URL → server returns 403 and this page; no data rendered — <code>AC-03.4</code> <code>AC-02.2</code> <code>BR-2</code>.</li>
+        <li>The current role is shown as text so the user understands why.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= Screen 9 ================= -->
+<section class="screen" aria-labelledby="s9">
+  <h2 id="s9">Screen 9 — Mobile (360 px): sign-in and Users list</h2>
+  <div class="row">
+    <div class="frame mobile">
+      <div class="urlbar">tracker.example.com/sign-in</div>
+      <div style="padding:var(--s5) var(--s4)">
+        <div class="brand" style="font-size:18px">System Tracker</div>
+        <p class="muted">Sign in to continue.</p>
+        <a class="btn btn-primary full" href="#">Sign in with SSO</a>
+        <div class="divider">or use email and password</div>
+        <div class="field"><label for="mem">Work email</label><input id="mem" type="email" value="mei.tanaka@example.com" style="min-height:44px"></div>
+        <div class="field"><label for="mpw">Password</label><input id="mpw" type="password" value="xxxxxxxx" style="min-height:44px"></div>
+        <button class="btn full" type="button">Sign in</button>
+      </div>
+    </div>
+    <div class="frame mobile">
+      <div class="urlbar">tracker.example.com/admin/users</div>
+      <div class="m-top"><span aria-hidden="true">☰</span><span class="brand">System Tracker</span><span class="spacer"></span><span class="bell" aria-label="Notifications">🔔</span><span class="avatar"><i>PN</i></span></div>
+      <div style="padding:var(--s3) var(--s4)">
+        <p class="muted" style="margin:0">Admin › Users</p>
+        <div class="toolbar"><h3 style="margin:0;font-size:16px">Users</h3><span class="spacer"></span><a class="btn btn-primary" href="#">Add user</a></div>
+        <div class="card"><b>Alex Chen</b> <span class="chip">⚒ Responder</span><div class="muted">Payments · Asia/Kolkata · ✓ Active</div></div>
+        <div class="card"><b>Jordan Lee</b> <span class="chip">👁 Viewer</span><div class="muted">Asia/Kolkata · ✓ Active</div></div>
+        <div class="card"><b>Tom Reyes</b> <span class="chip">⚒ Responder</span><div class="muted">Europe/London · ⊘ Inactive</div></div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 9 annotations">
+      <h3>Screen 9 — traces</h3>
+      <ol>
+        <li>Sign-in is the step every on-call engineer hits on a phone — <code>NFR-08</code> <code>AC-01.1</code> <code>AC-01.2</code>.</li>
+        <li>Table collapses to cards; touch targets ≥ 44 px; no horizontal page scroll — <code>NFR-08</code>.</li>
+        <li>Main nav moves behind the ☰ menu on mobile; "Declare incident" stays available inside it.</li>
+        <li>Role and state remain glyph + text — <code>NFR-09</code>.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+</body>
+</html>

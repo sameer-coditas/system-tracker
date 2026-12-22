@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Tracker — Notifications &amp; Integrations — Design</title>
+<style>
+:root{
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bg:#F6F7F9; --surface:#FFFFFF; --border:#DDE1E7; --text:#161A20; --muted:#555E6C;
+  --primary:#2952CC; --primary-hover:#1F3FA3; --radius:8px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --sev1-t:#8A1C12; --sev1-b:#FDE7E4; --sev1-br:#F2B8B0;
+  --sev2-t:#7A3E00; --sev2-b:#FEF0D9; --sev2-br:#F5CD8A;
+  --sev3-t:#1B4C99; --sev3-b:#E3EEFD; --sev3-br:#A9C6F2;
+  --sev4-t:#3D4654; --sev4-b:#EEF0F3; --sev4-br:#CDD2D9;
+  --chip-b:#EEF0F3; --chip-t:#3D4654;
+  --info:#E3EEFD; --warn:#FEF0D9; --err:#FDE7E4;
+  --ann-b:#FFFBE6; --ann-br:#E8D97A;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.focus-demo{outline:3px solid var(--primary);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--muted)}
+header.page{padding:var(--s6);background:var(--surface);border-bottom:1px solid var(--border)}
+header.page h1{margin:0 0 var(--s1);font-size:24px}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s3);font-size:13px;align-items:center}
+section.screen{padding:var(--s5) var(--s6)}
+section.screen>h2{font-size:18px;margin:0 0 var(--s3)}
+.row{display:flex;gap:var(--s5);align-items:flex-start;flex-wrap:wrap}
+.frame{flex:1 1 760px;max-width:980px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.frame.mobile{flex:0 0 360px;width:360px;max-width:360px}
+.urlbar{background:#E9ECF0;padding:6px var(--s3);font-family:var(--mono);font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+.topbar{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);background:var(--surface);flex-wrap:wrap}
+.brand{font-weight:700;margin-right:var(--s3)}
+.nav{display:flex;gap:2px;flex-wrap:wrap}
+.nav a{padding:6px 10px;border-radius:6px;color:var(--text);text-decoration:none;font-size:13px}
+.nav a.active{background:var(--sev3-b);color:var(--sev3-t);font-weight:600;box-shadow:inset 0 -2px 0 var(--primary)}
+.spacer{flex:1}
+.btn{display:inline-block;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:6px 12px;border-radius:var(--radius);font:inherit;font-size:13px;cursor:pointer;text-decoration:none;min-height:32px}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-danger{color:var(--sev1-t);border-color:var(--sev1-br)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.bell{position:relative;border:1px solid var(--border);border-radius:var(--radius);padding:4px 8px;font-size:14px}
+.bell .count{font-size:11px;background:var(--primary);color:#fff;border-radius:10px;padding:0 5px;margin-left:2px}
+.avatar{display:flex;align-items:center;gap:6px;font-size:13px}
+.avatar i{display:inline-flex;width:26px;height:26px;border-radius:50%;background:#C9D4F2;color:#1B2A57;font-style:normal;font-weight:700;font-size:11px;align-items:center;justify-content:center}
+.layout{display:flex;min-height:380px}
+.side{width:200px;border-right:1px solid var(--border);padding:var(--s3);background:#FAFBFC;font-size:13px}
+.side h4{margin:var(--s2) 0 var(--s1);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.side a{display:block;padding:6px 8px;border-radius:6px;color:var(--text);text-decoration:none}
+.side a.on{background:var(--sev3-b);color:var(--sev3-t);font-weight:600}
+.side a .ext{color:var(--muted);font-size:11px}
+.main{flex:1;padding:var(--s4) var(--s5);min-width:0}
+.main h3{margin:0 0 var(--s3);font-size:18px}
+.toolbar{display:flex;gap:var(--s2);align-items:center;margin-bottom:var(--s3);flex-wrap:wrap}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);padding:6px 8px}
+table.t td{border-bottom:1px solid var(--border);padding:8px;vertical-align:top}
+.badge{display:inline-block;border:1px solid;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;white-space:nowrap}
+.sev1{color:var(--sev1-t);background:var(--sev1-b);border-color:var(--sev1-br)}
+.sev2{color:var(--sev2-t);background:var(--sev2-b);border-color:var(--sev2-br)}
+.sev3{color:var(--sev3-t);background:var(--sev3-b);border-color:var(--sev3-br)}
+.sev4{color:var(--sev4-t);background:var(--sev4-b);border-color:var(--sev4-br)}
+.chip{display:inline-block;background:var(--chip-b);color:var(--chip-t);border-radius:12px;padding:1px 8px;font-size:12px;white-space:nowrap}
+.banner{display:flex;gap:var(--s2);align-items:flex-start;padding:var(--s3);border-radius:var(--radius);margin-bottom:var(--s3);font-size:13px}
+.banner.info{background:var(--info)} .banner.warn{background:var(--warn)} .banner.err{background:var(--err);color:var(--sev1-t)}
+.banner b{display:block}
+.ptag{display:inline-block;font-size:10px;font-weight:700;border:1px solid var(--muted);color:var(--muted);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:middle}
+.ann{flex:0 1 300px;background:var(--ann-b);border:1px solid var(--ann-br);border-radius:var(--radius);padding:var(--s3) var(--s4);font-size:12px}
+.ann h3{margin:0 0 var(--s2);font-size:13px}
+.ann ol{margin:0;padding-left:18px}
+.ann li{margin-bottom:6px}
+.ann code{font-family:var(--mono);font-size:11px;background:#fff;border:1px solid var(--ann-br);border-radius:4px;padding:0 3px}
+.num{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#7A5B00;color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center;vertical-align:middle;margin-right:2px}
+form .field{margin-bottom:var(--s3)}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:var(--s1)}
+.hint{font-size:12px;color:var(--muted);margin-top:2px}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;max-width:420px;padding:7px 10px;border:1px solid #9AA3B0;border-radius:6px;font:inherit;background:#fff;color:var(--text)}
+.invalid{border-color:#B42318 !important;border-width:2px !important}
+.errmsg{color:#8A1C12;font-size:12px;margin-top:2px;font-weight:600}
+fieldset{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);margin:0 0 var(--s3);max-width:520px}
+legend{font-weight:600;font-size:13px;padding:0 4px}
+.opt{display:flex;gap:var(--s2);align-items:flex-start;margin:4px 0}
+.opt span small{display:block;color:var(--muted)}
+.card{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3) var(--s4);margin-bottom:var(--s3);background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.center{display:flex;justify-content:center;align-items:center;min-height:380px;background:var(--bg)}
+.signin{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:var(--s5);width:360px}
+.divider{display:flex;align-items:center;gap:var(--s2);color:var(--muted);font-size:12px;margin:var(--s4) 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--border)}
+.full{width:100%;text-align:center;padding:10px;min-height:44px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.split>div{border-right:1px solid var(--border)}
+.split>div:last-child{border-right:0}
+.tag-cap{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:var(--s2) var(--s4);background:#FAFBFC;border-bottom:1px solid var(--border)}
+.empty{text-align:center;padding:var(--s6);color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:15px;margin-bottom:var(--s1)}
+.m-top{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-bottom:1px solid var(--border)}
+</style>
+<style>
+.panel{position:absolute;right:16px;top:44px;width:380px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:2}
+.panel header{display:flex;align-items:center;padding:var(--s3) var(--s4);border-bottom:1px solid var(--border)}
+.nitem{display:flex;gap:var(--s2);padding:var(--s3) var(--s4);border-bottom:1px solid var(--border);font-size:13px}
+.nitem.unread{background:#F3F6FD}
+.nitem .dot{width:8px;height:8px;border-radius:50%;background:var(--primary);margin-top:6px;flex:0 0 8px}
+.nitem .dot.read{background:transparent;border:1px solid var(--muted)}
+.rel{position:relative}
+.dim{opacity:.45}
+.inc-h{padding:var(--s4) var(--s5);border-bottom:1px solid var(--border)}
+.inc-h h3{margin:4px 0}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:6px 12px;font-size:13px}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.svc-maj{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;color:#fff;background:#B42318}
+.svc-deg{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;color:#7A3E00;background:#FEF0D9}
+.svc-ok{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;color:#1E6B3A;background:#E3F4E8}
+.overdue{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;color:#8A1C12;background:#FDE7E4}
+.health-ok{color:#1E6B3A;background:#E3F4E8;border-radius:6px;padding:1px 7px;font-weight:600;font-size:12px}
+.health-bad{color:#8A1C12;background:#FDE7E4;border-radius:6px;padding:1px 7px;font-weight:600;font-size:12px}
+.slack{background:#fff;font-family:var(--font)}
+.slack .chan{background:#3F0E40;color:#fff;padding:var(--s2) var(--s4);font-weight:700;font-size:13px}
+.slack .msg{display:flex;gap:var(--s3);padding:var(--s3) var(--s4)}
+.slack .ava{width:32px;height:32px;border-radius:6px;background:#2952CC;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 32px}
+.slack .modal{border:1px solid var(--border);border-radius:var(--radius);margin:var(--s3) var(--s4);padding:var(--s4);box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.slack .btnrow{display:flex;gap:var(--s2);margin-top:var(--s2)}
+.secret{font-family:var(--mono);background:#F3F4F6;border:1px dashed #9AA3B0;padding:6px 10px;border-radius:6px;display:inline-block}
+.blocked{display:inline-block;font-size:11px;font-weight:700;color:#7A3E00;background:var(--warn);border-radius:4px;padding:0 5px}
+</style>
+</head>
+<body>
+
+<header class="page">
+  <h1>Notifications &amp; Integrations <span class="muted" style="font-weight:400">— module 02</span></h1>
+  <div class="muted">Design v1.0 — 2026-12-22 · Pre-implementation static mockup · Viewer time zone IST (UTC+5:30)</div>
+  <div class="legend" aria-label="Legend">
+    <span><span class="num">1</span> marker → annotation item</span>
+    <span class="ptag">P1</span> v1 <span class="ptag">P2</span> Later
+    <span class="blocked">Blocked by OP-n</span> behaviour waits on a Spec open point
+    <span class="badge sev1">◆ SEV1</span><span class="badge sev3">● SEV3</span>
+    <span class="health-ok">✓ Delivering</span><span class="health-bad">✕ Failing</span>
+    <span style="background:var(--ann-b);border:1px solid var(--ann-br);padding:0 6px;border-radius:4px">Annotation panel</span>
+  </div>
+</header>
+
+<!-- ============ Screen 1 ============ -->
+<section class="screen" aria-labelledby="s1">
+  <h2 id="s1">Screen 1 — Notification bell and panel (in-app list)</h2>
+  <div class="row">
+    <div class="frame rel" style="min-height:520px">
+      <div class="urlbar">https://tracker.example.com/home</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#" class="active" aria-current="page">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+        <span class="spacer"></span>
+        <a class="btn btn-primary" href="#">Declare incident</a>
+        <span class="bell focus-demo" aria-label="Notifications, 3 unread" aria-expanded="true"><span class="num">1</span>🔔<span class="count">3</span></span>
+        <span class="avatar"><i>SO</i>Sam Ortiz</span>
+      </div>
+      <div class="main dim" aria-hidden="true"><h3>Home</h3><p>Active incidents…</p></div>
+      <div class="panel" role="dialog" aria-label="Notifications">
+        <header><b>Notifications</b><span class="spacer"></span><a href="#" class="btn"><span class="num">2</span> Mark all read</a>&nbsp;<button class="btn" type="button" aria-label="Close notifications">✕ Close</button></header>
+        <div class="nitem unread"><span class="dot" aria-hidden="true"></span><div><span class="sr">Unread. </span><span class="num">3</span> <span class="badge sev1">◆ SEV1</span> <b>Update due for INC-2026-0042</b><br>"Card payments failing at checkout" — next update was due 15:45 IST.<br><span class="muted mono">15:45 IST · 1 min ago</span></div></div>
+        <div class="nitem unread"><span class="dot" aria-hidden="true"></span><div><span class="sr">Unread. </span><span class="badge sev1">◆ SEV1</span> <b>Alex Chen mentioned you</b><br>INC-2026-0042: "@Sam can you draft the stakeholder update?"<br><span class="muted mono">15:20 IST · 26 min ago</span></div></div>
+        <div class="nitem unread"><span class="dot" aria-hidden="true"></span><div><span class="sr">Unread. </span><b>Action item assigned to you</b><br>"Notify support leads of checkout workaround" on INC-2026-0042.<br><span class="muted mono">14:58 IST</span></div></div>
+        <div class="nitem"><span class="dot read" aria-hidden="true"></span><div><span class="badge sev1">◆ SEV1</span> <b>You were made Comms Lead</b> — INC-2026-0042.<br><span class="muted mono">14:47 IST</span></div></div>
+        <div class="nitem"><span class="dot read" aria-hidden="true"></span><div><span class="badge sev3">● SEV3</span> <b>New incident on a service you follow</b> — INC-2026-0041 "Slow report exports".<br><span class="muted mono">11:32 IST</span></div></div>
+        <div style="padding:var(--s3) var(--s4)"><div class="tag-cap" style="margin:0 -16px 8px">State — no notifications (Jordan Lee)</div><div class="empty" style="padding:var(--s4)"><b><span class="num">4</span> You have no notifications</b>Pages, mentions and updates you follow will appear here.</div></div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 1 annotations">
+      <h3>Screen 1 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Bell with unread count; accessible name includes the count; updates live without refresh, ≤ 2 s — <code>AC-02.2</code> <code>NFR-03</code>.</li>
+        <li><span class="num">2</span> Mark all read / click an item to mark it read and open its link — <code>AC-02.2</code>, Spec §3.</li>
+        <li><span class="num">3</span> Each item: subject, body, link to the related object — <code>AC-02.1</code>. Severity as glyph + text — <code>NFR-09</code>. Time in viewer zone — <code>FR-DOC-05</code>.</li>
+        <li><span class="num">4</span> Empty state.</li>
+        <li>Close button (and Esc) returns focus to the bell — UX-INT-03.</li>
+        <li>Content and recipients come from the calling module (06 pages, 07 reminders, 04 severity requests, 08 assignments) — Spec §2.2. Only the user's own items are listed.</li>
+        <li>No per-user channel preferences shown — <span class="blocked">Blocked by OP-4</span>.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ Screen 2 ============ -->
+<section class="screen" aria-labelledby="s2">
+  <h2 id="s2">Screen 2 — Incident page in degraded mode (email / Slack delivery failing)</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar">https://tracker.example.com/incidents/INC-2026-0042</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#" class="active" aria-current="page">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+        <span class="spacer"></span>
+        <a class="btn btn-primary" href="#">Declare incident</a>
+        <span class="bell" aria-label="Notifications, 1 unread">🔔<span class="count">1</span></span>
+        <span class="avatar"><i>SO</i>Sam Ortiz</span>
+      </div>
+      <div style="padding:var(--s3) var(--s5) 0">
+        <div class="banner warn" role="status"><span aria-hidden="true">⚠</span><div><b><span class="num">1</span> Slack notifications are failing since 15:31 IST (10:01 UTC).</b>This page works normally and in-app notifications still arrive. 7 Slack messages are queued and will be retried. If someone must be reached now, use in-app mentions or email. <span class="ptag">P1</span></div></div>
+        <div class="banner warn" role="status"><span aria-hidden="true">⚠</span><div><b><span class="num">2</span> Email notifications are failing since 15:38 IST (10:08 UTC).</b>In-app notifications still arrive. 3 emails are queued and will be retried.</div></div>
+      </div>
+      <div class="inc-h">
+        <span class="mono muted">INC-2026-0042</span>
+        <h3>Card payments failing at checkout</h3>
+        <span class="badge sev1">◆ SEV1</span> <span class="chip">🎯 Identified</span> <span class="overdue">⏰ Update overdue</span>
+        <dl class="kv" style="margin-top:var(--s3)">
+          <dt>Affected services</dt><dd>Payments API <span class="svc-maj">✕ Major Outage</span> · Checkout Web <span class="svc-deg">◐ Degraded</span></dd>
+          <dt>IC</dt><dd>Alex Chen · Comms Lead Sam Ortiz · SME Mei Tanaka</dd>
+          <dt>Declared</dt><dd class="mono">14:44 IST (09:14 UTC)</dd>
+          <dt>Next update due</dt><dd class="mono">15:45 IST (10:15 UTC)</dd>
+          <dt>War room</dt><dd><a href="#">https://meet.example.com/inc-0042</a></dd>
+        </dl>
+        <div class="toolbar" style="margin-top:var(--s3)"><a class="btn btn-primary" href="#">Post update</a><a class="btn" href="#">Add note</a><a class="btn" href="#">Add action</a></div>
+      </div>
+      <div class="main"><p class="muted">Timeline, actions and discussion continue to work (owned by 04, 05, 07, 08).</p></div>
+    </div>
+    <aside class="ann" aria-label="Screen 2 annotations">
+      <h3>Screen 2 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Slack failing banner <span class="ptag">P1</span> — names the channel, the start time (IST + UTC), the queued count and what still works — <code>AC-02.5</code> <code>NFR-11</code> <code>AC-02.4</code>.</li>
+        <li><span class="num">2</span> Email failing banner (MVP) — <code>AC-02.5</code>. Banners disappear when the channel is healthy again (TC-INT-014).</li>
+        <li>Icon + text, not colour alone — <code>NFR-09</code>. <code>role="status"</code> so screen readers hear it without stealing focus.</li>
+        <li>Page header shown for context only; it is owned by <code>04-incident-management</code>.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ Screen 3 ============ -->
+<section class="screen" aria-labelledby="s3">
+  <h2 id="s3">Screen 3 — Admin › Integrations › Email and Slack delivery</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar">https://tracker.example.com/admin/integrations/delivery</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#" class="active" aria-current="page">Admin</a></nav>
+        <span class="spacer"></span>
+        <a class="btn btn-primary" href="#">Declare incident</a>
+        <span class="bell" aria-label="Notifications">🔔</span>
+        <span class="avatar"><i>PN</i>Priya Nair</span>
+      </div>
+      <div class="layout">
+        <nav class="side" aria-label="Admin">
+          <h4>Access</h4><a href="#">Users</a><a href="#">Teams</a>
+          <h4>Incident rules</h4><a href="#">Severity levels</a><a href="#">Update cadences &amp; templates</a>
+          <h4>Operations</h4><a href="#">On-call rotas</a><a href="#">Services</a><a href="#">Data retention</a>
+          <h4>Integrations</h4>
+          <a href="#" class="on" aria-current="page">Email &amp; Slack</a>
+          <a href="#">Alert sources <span class="ptag">P1</span></a>
+          <a href="#">API tokens <span class="ptag">P1</span></a>
+          <a href="#">Outbound webhooks <span class="ptag">P2</span></a>
+          <a href="#">Jira <span class="ptag">P2</span></a>
+          <h4>Records</h4><a href="#">Audit log <span class="ptag">P1</span></a>
+        </nav>
+        <div class="main">
+          <h3>Email and Slack delivery</h3>
+          <p class="muted" style="margin-top:-6px"><span class="num">1</span> Notifications go by in-app, email and Slack only. Slack is the only chat platform.</p>
+          <div class="card">
+            <div class="toolbar" style="margin:0 0 8px"><b>In-app</b><span class="spacer"></span><span class="health-ok">✓ Delivering</span></div>
+            <div class="muted">Always on. Not affected by email or Slack failures.</div>
+          </div>
+          <div class="card">
+            <div class="toolbar" style="margin:0 0 8px"><b>Email</b><span class="spacer"></span><span class="num">2</span><span class="health-bad">✕ Failing since 15:38 IST (10:08 UTC)</span></div>
+            <div class="muted" style="margin-bottom:8px">Last error: provider refused connection · 3 queued for retry.</div>
+            <form class="grid2">
+              <div class="field"><label for="es">Sender address</label><input id="es" type="email" value="tracker@example.com"></div>
+              <div class="field"><label for="eh">Provider host</label><input id="eh" type="text" value="smtp.example.com"></div>
+              <div class="field"><label for="eu">Username</label><input id="eu" type="text" value="tracker-mailer"></div>
+              <div class="field"><label for="ep">Password / API key</label><input id="ep" type="password" value="xxxxxxxxxxxx"><div class="hint"><span class="num">3</span> Stored encrypted; never shown again.</div></div>
+            </form>
+            <button class="btn btn-primary" type="button">Save email settings</button>
+          </div>
+          <div class="card">
+            <div class="toolbar" style="margin:0 0 8px"><b>Slack</b> <span class="ptag">P1</span><span class="spacer"></span><span class="health-bad">✕ Failing since 15:31 IST (10:01 UTC)</span></div>
+            <div class="muted" style="margin-bottom:8px">Workspace: example.slack.com · Slack app installed · Last error: rate limited · 7 queued for retry.</div>
+            <dl class="kv"><dt>Bot token</dt><dd><span class="secret">xoxb-••••••••••</span> <span class="muted">(encrypted)</span></dd><dt>Used for</dt><dd>Slack DMs (pages, reminders), channel posts, <code class="mono">/incident</code>, post update, acknowledge page</dd></dl>
+            <div class="toolbar" style="margin-top:8px"><button class="btn" type="button">Reconnect Slack app</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 3 annotations">
+      <h3>Screen 3 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Channels: in-app, email, Slack only; no SMS/phone, no Teams — <code>AC-02.6</code> <code>BR-1</code> <code>BR-2</code>.</li>
+        <li><span class="num">2</span> Per-channel health with start time in IST + UTC, last error and queued count — <code>AC-02.4</code> <code>AC-02.5</code> <code>NFR-10</code>.</li>
+        <li><span class="num">3</span> Secrets stored encrypted, masked — <code>BR-4</code> <code>NFR-05</code>. Admin only — Spec §3.</li>
+        <li>Slack block <span class="ptag">P1</span> — <code>FR-INT-02</code> <code>FR-INT-06</code>. Installing needs Slack workspace admin approval (requirement §14).</li>
+        <li>"Integrations" group lives in the 01 Admin console shell (see 01 ux-review UX-ADM-08).</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ Screen 4 ============ -->
+<section class="screen" aria-labelledby="s4">
+  <h2 id="s4">Screen 4 — Admin › Integrations › Alert sources <span class="ptag">P1</span></h2>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar">https://tracker.example.com/admin/integrations/alert-sources</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#" class="active" aria-current="page">Admin</a></nav>
+        <span class="spacer"></span>
+        <a class="btn btn-primary" href="#">Declare incident</a>
+        <span class="bell" aria-label="Notifications">🔔</span>
+        <span class="avatar"><i>PN</i>Priya Nair</span>
+      </div>
+      <div class="main">
+        <div class="toolbar"><h3 style="margin:0">Alert sources</h3><span class="spacer"></span><a class="btn btn-primary" href="#"><span class="num">1</span> Add alert source</a></div>
+        <div class="banner warn"><span aria-hidden="true">⚠</span><div><b><span class="num">2</span> Incident creation from alerts is not switched on yet.</b>Calls are authenticated and their payloads are kept, but which severity and IC an alert-created incident gets (OP-2) and how repeat alerts are matched (OP-1) are still open. <span class="blocked">Blocked by OP-1, OP-2</span></div></div>
+        <table class="t">
+          <thead><tr><th scope="col">Source</th><th scope="col"><span class="num">3</span> Tool</th><th scope="col">Webhook URL</th><th scope="col"><span class="num">4</span> Token</th><th scope="col">Last call</th></tr></thead>
+          <tbody>
+            <tr><td>Prometheus Alertmanager — prod</td><td>Prometheus Alertmanager</td><td class="mono">…/webhooks/alerts/src_01</td><td><span class="secret">••••••••</span></td><td class="mono">15:12 IST ✓ accepted</td></tr>
+            <tr><td>Datadog — prod</td><td>Datadog</td><td class="mono">…/webhooks/alerts/src_02</td><td><span class="secret">••••••••</span></td><td class="mono">14:40 IST ✓ accepted</td></tr>
+            <tr><td>Grafana — prod</td><td>Grafana</td><td class="mono">…/webhooks/alerts/src_03</td><td><span class="secret">••••••••</span></td><td class="mono">13:05 IST <span class="health-bad">✕ rejected: invalid token</span></td></tr>
+            <tr><td>CloudWatch — prod</td><td>CloudWatch</td><td class="mono">…/webhooks/alerts/src_04</td><td><span class="secret">••••••••</span></td><td class="muted">No calls yet</td></tr>
+          </tbody>
+        </table>
+        <div class="card" style="margin-top:var(--s4)">
+          <h3 style="font-size:15px">Add alert source</h3>
+          <form>
+            <div class="grid2">
+              <div class="field"><label for="an">Name</label><input id="an" type="text" value="Grafana — staging"></div>
+              <div class="field"><label for="at">Tool</label><select id="at"><option>Grafana</option><option>Prometheus Alertmanager</option><option>Datadog</option><option>CloudWatch</option></select></div>
+            </div>
+            <div class="banner info"><span aria-hidden="true">ℹ</span><div>A secret token is created for this source when you save. Paste it into the tool's webhook settings.</div></div>
+            <button class="btn btn-primary" type="button">Save source</button> <a class="btn" href="#">Cancel</a>
+          </form>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 4 annotations">
+      <h3>Screen 4 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Admin registers a source — <code>AC-01.1</code>. Admin only.</li>
+        <li><span class="num">2</span> Incident create / update from alerts — <code>AC-01.2</code> <code>AC-01.3</code> — <span class="blocked">Blocked by OP-1, OP-2</span>. Banner is shown until the Spec decides.</li>
+        <li><span class="num">3</span> Tool list = the four sources named in requirement.md — <code>AC-01.5</code>.</li>
+        <li><span class="num">4</span> One token per source, stored encrypted, masked — <code>AC-01.1</code> <code>BR-4</code>. Rejected calls (missing/invalid token) are logged and visible as "Last call" — <code>AC-01.4</code>.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ Screen 5 ============ -->
+<section class="screen" aria-labelledby="s5">
+  <h2 id="s5">Screen 5 — Admin › Integrations › API tokens <span class="ptag">P1</span></h2>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar">https://tracker.example.com/admin/integrations/api-tokens</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#" class="active" aria-current="page">Admin</a></nav>
+        <span class="spacer"></span>
+        <a class="btn btn-primary" href="#">Declare incident</a>
+        <span class="bell" aria-label="Notifications">🔔</span>
+        <span class="avatar"><i>PN</i>Priya Nair</span>
+      </div>
+      <div class="main">
+        <div class="toolbar"><h3 style="margin:0">API tokens</h3><span class="spacer"></span><a class="btn btn-primary" href="#"><span class="num">1</span> Create token</a></div>
+        <div class="banner info"><span aria-hidden="true">✓</span><div><b>Token "status-bot-2" created.</b>Copy it now and store it safely: <span class="secret">st_••••••••••••••••3f9a</span> <button class="btn" type="button">Copy</button></div></div>
+        <table class="t">
+          <thead><tr><th scope="col">Name</th><th scope="col"><span class="num">2</span> Scope</th><th scope="col">Created</th><th scope="col">State</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+          <tbody>
+            <tr><td>ci-reporting</td><td>Incidents (read), Services (read)</td><td class="mono">2026-12-10 · Priya Nair</td><td>✓ Active</td><td><button class="btn btn-danger" type="button"><span class="num">3</span> Revoke</button></td></tr>
+            <tr><td>status-bot</td><td>Incidents (read), Status updates (write)</td><td class="mono">2026-12-15 · Priya Nair</td><td>✓ Active</td><td><button class="btn btn-danger" type="button">Revoke</button></td></tr>
+            <tr><td>status-bot-2</td><td>Incidents (read), Status updates (write)</td><td class="mono">2026-12-22 · Priya Nair</td><td>✓ Active</td><td><button class="btn btn-danger" type="button">Revoke</button></td></tr>
+            <tr class="muted"><td>old-script</td><td>Action items (write)</td><td class="mono">2026-11-02 · Priya Nair</td><td>⊘ Revoked 2026-12-01</td><td></td></tr>
+          </tbody>
+        </table>
+        <div class="card" style="margin-top:var(--s4)">
+          <h3 style="font-size:15px">Create token</h3>
+          <form>
+            <div class="field"><label for="tkn">Token name</label><input id="tkn" type="text" class="invalid" aria-invalid="true" aria-describedby="tkn-e" value=""><div id="tkn-e" class="errmsg">✕ Give the token a name so you can recognise it later.</div></div>
+            <fieldset><legend>Scope — what this token may do</legend>
+              <div class="grid2">
+                <label class="opt" style="font-weight:400"><input type="checkbox" checked> Incidents</label>
+                <label class="opt" style="font-weight:400"><input type="checkbox"> Status updates</label>
+                <label class="opt" style="font-weight:400"><input type="checkbox"> Action items</label>
+                <label class="opt" style="font-weight:400"><input type="checkbox"> Services</label>
+              </div>
+              <div class="hint">The token never bypasses role or private-incident rules.</div>
+            </fieldset>
+            <button class="btn btn-primary" type="button">Create token</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 5 annotations">
+      <h3>Screen 5 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Admin creates scoped tokens — <code>AC-03.2</code> <code>NFR-05</code>; creation audited — <code>AC-03.4</code>.</li>
+        <li><span class="num">2</span> Scope per token. Resource areas = <code>AC-03.1</code> (incidents, status updates, action items, services). The finer scope model (read/write split, identity a token acts as) is <b>not defined in the Spec</b> — values shown are illustrative; see ux-review §6.</li>
+        <li><span class="num">3</span> Revocable — <code>AC-03.2</code>; revocation audited — <code>AC-03.4</code>. Revoked tokens kept in the list, greyed, with glyph + text state.</li>
+        <li>Token stored encrypted; only masked after creation — <code>BR-4</code>.</li>
+        <li>Validation error: empty name.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ Screen 6 ============ -->
+<section class="screen" aria-labelledby="s6">
+  <h2 id="s6">Screen 6 — Slack app: <code>/incident</code>, page DM with Acknowledge, post update, refusal <span class="ptag">P1</span></h2>
+  <div class="row">
+    <div class="frame slack" style="flex-basis:460px;max-width:520px">
+      <div class="chan"># payments-eng</div>
+      <div class="msg"><div class="ava">AC</div><div><b>Alex Chen</b> <span class="muted">14:43</span><br><code class="mono">/incident</code></div></div>
+      <div class="modal" role="dialog" aria-label="Declare incident in Slack">
+        <b><span class="num">1</span> Declare incident — System Tracker</b>
+        <div class="field" style="margin-top:8px"><label for="sl-t">Title (required)</label><input id="sl-t" type="text" value="Card payments failing at checkout"></div>
+        <div class="field"><label for="sl-s">Severity (required)</label><select id="sl-s"><option>◆ SEV1 — Critical: core service down or data loss/security breach affecting many customers</option></select></div>
+        <div class="field"><label for="sl-d">Description (optional)</label><textarea id="sl-d" rows="2">Card payments return 502 at checkout.</textarea></div>
+        <div class="field"><label for="sl-v">Affected services (optional)</label><select id="sl-v"><option>Payments API</option></select></div>
+        <div class="btnrow"><button class="btn btn-primary" type="button">Declare</button><button class="btn" type="button">Cancel</button></div>
+      </div>
+      <div class="msg"><div class="ava">ST</div><div><b>System Tracker</b> <span class="muted">APP 14:44</span><br>✓ Declared <b>INC-2026-0042</b> <span class="badge sev1">◆ SEV1</span> — you are the Incident Commander. <a href="#">Open in System Tracker</a></div></div>
+    </div>
+    <div class="frame slack" style="flex-basis:460px;max-width:520px">
+      <div class="chan">Direct message · System Tracker → Mei Tanaka</div>
+      <div class="msg"><div class="ava">ST</div><div><b>System Tracker</b> <span class="muted">APP 14:44</span><br><span class="num">2</span> <b>You are paged</b> as Payments primary on-call.<br><span class="badge sev1">◆ SEV1</span> <b>INC-2026-0042</b> Card payments failing at checkout<br>Service: Payments API <span class="svc-maj">✕ Major Outage</span><br>War room: <a href="#">meet.example.com/inc-0042</a>
+        <div class="btnrow"><button class="btn btn-primary" type="button">Acknowledge</button><a class="btn" href="#">Open incident</a></div>
+        <div class="muted" style="margin-top:6px">After clicking: <span class="health-ok">✓ Acknowledged by Mei Tanaka at 14:46 IST</span></div></div></div>
+      <div class="chan">Direct message · System Tracker → Sam Ortiz (Comms Lead)</div>
+      <div class="msg"><div class="ava">ST</div><div><b>System Tracker</b> <span class="muted">APP 15:46</span><br><span class="num">3</span> <span class="overdue">⏰ Update overdue</span> INC-2026-0042 — next update was due 15:45 IST.
+        <div class="btnrow"><button class="btn btn-primary" type="button">Post update</button></div></div></div>
+      <div class="modal" role="dialog" aria-label="Post update in Slack">
+        <b>Post update — INC-2026-0042</b>
+        <div class="field" style="margin-top:8px"><label for="pu-s">Current status</label><select id="pu-s"><option>🎯 Identified</option></select></div>
+        <div class="field"><label for="pu-i">Impact</label><input id="pu-i" type="text" value="Card payments fail for ~40% of checkouts"></div>
+        <div class="field"><label for="pu-w">What's being done</label><input id="pu-w" type="text" value="Rolling back gateway config"></div>
+        <div class="field"><label for="pu-n">Next update</label><input id="pu-n" type="text" value="16:15 IST"></div>
+        <div class="field"><label for="pu-a">Audience</label><select id="pu-a"><option>Stakeholder</option><option>Internal</option></select></div>
+        <div class="btnrow"><button class="btn btn-primary" type="button">Publish</button></div>
+      </div>
+      <div class="chan"># support (Jordan Lee, Viewer, and an unlinked user)</div>
+      <div class="msg"><div class="ava">ST</div><div><b>System Tracker</b> <span class="muted">APP</span> <span class="muted">(only visible to the person who typed the command)</span><br><span class="num">4</span> ⊘ Your System Tracker role (Viewer) can't declare incidents.<br>⊘ This Slack account isn't linked to a System Tracker user. <span class="blocked">Linking: OP-5</span></div></div>
+    </div>
+    <aside class="ann" aria-label="Screen 6 annotations">
+      <h3>Screen 6 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> <code>/incident</code>: title + severity required, description + services optional; same rules as the web form; reply has ID and link — <code>AC-06.1</code>. Severity options show the definition (<code>01 AC-04.2</code>).</li>
+        <li><span class="num">2</span> Page by Slack DM with Acknowledge — <code>AC-06.3</code> <code>BR-2</code>; feeds 06 escalation (<code>FR-PPL-08</code>). Acknowledged state shown with glyph + text.</li>
+        <li><span class="num">3</span> Reminder DM (raised by 07) with "Post update" → structured update form (fields owned by 07, <code>FR-COM-01/02</code>) — <code>AC-06.2</code>.</li>
+        <li><span class="num">4</span> Refusals: role not allowed (Viewer, per 01 <b>OP-1</b> reading) and unlinked account — <code>AC-06.4</code>. How accounts are linked: <span class="blocked">Blocked by OP-5</span>.</li>
+        <li>Slack times are shown by Slack in the user's Slack time zone; System Tracker text includes "IST".</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ Screen 7 ============ -->
+<section class="screen" aria-labelledby="s7">
+  <h2 id="s7">Screen 7 — Admin › Integrations › Outbound webhooks and Jira <span class="ptag">P2</span></h2>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar">https://tracker.example.com/admin/integrations/outbound-webhooks</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#" class="active" aria-current="page">Admin</a></nav>
+        <span class="spacer"></span>
+        <a class="btn btn-primary" href="#">Declare incident</a>
+        <span class="bell" aria-label="Notifications">🔔</span>
+        <span class="avatar"><i>PN</i>Priya Nair</span>
+      </div>
+      <div class="main">
+        <h3>Outbound webhooks <span class="ptag">P2</span></h3>
+        <table class="t">
+          <thead><tr><th scope="col">Target URL</th><th scope="col"><span class="num">1</span> Events</th><th scope="col"><span class="num">2</span> Last delivery</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+          <tbody>
+            <tr><td class="mono">https://hooks.example.com/tracker</td><td>Incident created · Resolved</td><td class="mono">15:02 IST <span class="health-bad">✕ HTTP 500 — retrying</span></td><td><a class="btn" href="#">Edit</a></td></tr>
+            <tr><td class="mono">https://bi.example.com/ingest</td><td>Incident created · Severity changed · Resolved</td><td class="mono">14:44 IST <span class="health-ok">✓ 200</span></td><td><a class="btn" href="#">Edit</a></td></tr>
+          </tbody>
+        </table>
+        <div class="card" style="margin-top:var(--s3)">
+          <b>Add target</b>
+          <div class="field" style="margin-top:8px"><label for="ow-u">Target URL</label><input id="ow-u" type="text" value="https://"></div>
+          <fieldset><legend>Send these events</legend>
+            <label class="opt" style="font-weight:400"><input type="checkbox" checked> Incident created</label>
+            <label class="opt" style="font-weight:400"><input type="checkbox"> Severity changed</label>
+            <label class="opt" style="font-weight:400"><input type="checkbox" checked> Resolved</label>
+          </fieldset>
+          <button class="btn btn-primary" type="button">Save target</button>
+        </div>
+        <h3 style="margin-top:var(--s5)">Jira <span class="ptag">P2</span></h3>
+        <div class="card">
+          <div class="toolbar" style="margin:0 0 8px"><b>Jira connection</b><span class="spacer"></span><span class="health-ok">✓ Connected</span></div>
+          <div class="grid2">
+            <div class="field"><label for="j-u">Jira URL</label><input id="j-u" type="text" value="https://example.atlassian.net"></div>
+            <div class="field"><label for="j-k">API credentials</label><input id="j-k" type="password" value="xxxxxxxx"><div class="hint">Stored encrypted.</div></div>
+          </div>
+          <div class="muted"><span class="num">3</span> Used by My actions / postmortem follow-ups to create Jira issues with a link back to System Tracker.</div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 7 annotations">
+      <h3>Screen 7 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Target URL + chosen events, limited to created / severity changed / resolved — <code>AC-04.1</code>.</li>
+        <li><span class="num">2</span> Each result logged; failures retried — <code>AC-04.2</code>. Retry count: <b>OP-3</b>.</li>
+        <li><span class="num">3</span> Connect Jira — <code>AC-05.1</code>; issue creation with back-link is used by 08 — <code>AC-05.2</code>. Credentials encrypted — <code>BR-4</code>.</li>
+        <li>No PagerDuty / Opsgenie or other on-call tools offered (requirement §2.2).</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ Screen 8 ============ -->
+<section class="screen" aria-labelledby="s8">
+  <h2 id="s8">Screen 8 — Permission-limited: Responder opens Admin › Integrations (403)</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="urlbar">https://tracker.example.com/admin/integrations/api-tokens</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+        <span class="spacer"></span>
+        <a class="btn btn-primary" href="#">Declare incident</a>
+        <span class="bell" aria-label="Notifications">🔔</span>
+        <span class="avatar"><i>AC</i>Alex Chen <span class="chip">⚒ Responder</span></span>
+      </div>
+      <div class="main">
+        <div class="empty"><div style="font-size:32px" aria-hidden="true">⊘</div><b><span class="num">1</span> You don't have access to this page (403)</b>Integration settings need the Admin role. Your role is <b>Responder</b>.<br><br><a class="btn btn-primary" href="#">Go to Home</a></div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Screen 8 annotations">
+      <h3>Screen 8 — traces</h3>
+      <ol>
+        <li><span class="num">1</span> Integration configuration is Admin-only; server returns 403 and no settings are rendered — Spec §3, <code>01 AC-03.4</code>. Same 403 for the APIs (TC-INT-023, TC-INT-046, TC-INT-053).</li>
+        <li>No "Admin" nav item for Responders.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ Screen 9 ============ -->
+<section class="screen" aria-labelledby="s9">
+  <h2 id="s9">Screen 9 — Mobile (360 px): notifications and degraded banner</h2>
+  <div class="row">
+    <div class="frame mobile">
+      <div class="urlbar">tracker.example.com/notifications</div>
+      <div class="m-top"><span aria-hidden="true">☰</span><span class="brand">System Tracker</span><span class="spacer"></span><span class="bell focus-demo" aria-label="Notifications, 3 unread">🔔<span class="count">3</span></span><span class="avatar"><i>MT</i></span></div>
+      <div style="padding:var(--s3)">
+        <div class="banner warn" role="status"><span aria-hidden="true">⚠</span><div><b>Slack notifications are failing.</b>In-app still works. 7 queued for retry. <span class="ptag">P1</span></div></div>
+        <div class="toolbar"><h3 style="margin:0;font-size:16px">Notifications</h3><span class="spacer"></span><a class="btn" href="#" style="min-height:44px;line-height:30px">Mark all read</a></div>
+      </div>
+      <div class="nitem unread"><span class="dot" aria-hidden="true"></span><div><span class="badge sev1">◆ SEV1</span> <b>You were paged</b><br>INC-2026-0042 Card payments failing at checkout — Payments primary.<br><span class="muted mono">14:44 IST</span><div class="btnrow" style="margin-top:6px"><a class="btn btn-primary" href="#" style="min-height:44px;line-height:30px">Open incident</a></div></div></div>
+      <div class="nitem unread"><span class="dot" aria-hidden="true"></span><div><span class="badge sev1">◆ SEV1</span> <b>Alex Chen mentioned you</b><br>INC-2026-0042: "@Mei is the gateway rollback done?"<br><span class="muted mono">15:20 IST</span></div></div>
+      <div class="nitem"><span class="dot read" aria-hidden="true"></span><div><b>Action item assigned to you</b><br>"Check gateway error budget".<br><span class="muted mono">14:58 IST</span></div></div>
+    </div>
+    <aside class="ann" aria-label="Screen 9 annotations">
+      <h3>Screen 9 — traces</h3>
+      <ol>
+        <li>Most-used screen for on-call on a phone: bell → item → incident in 2 taps — <code>NFR-08</code>.</li>
+        <li>Full-width list, 44 px touch targets, no horizontal scroll.</li>
+        <li>Degraded banner also on mobile — <code>AC-02.5</code> <code>NFR-11</code>.</li>
+        <li>Severity glyph + text; times with zone — <code>NFR-09</code> <code>FR-DOC-05</code>.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+</body>
+</html>

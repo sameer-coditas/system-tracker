@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Tracker — Dashboards, Search &amp; Reporting — Design</title>
+<style>
+:root{
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bg:#F6F7F9; --surface:#FFFFFF; --border:#DDE1E7; --text:#161A20; --muted:#555E6C;
+  --primary:#2952CC; --primary-hover:#1F3FA3; --radius:8px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --ann-bg:#FFFBE6; --ann-border:#E8D97A;
+  --info:#E3EEFD; --warn:#FEF0D9; --err:#FDE7E4;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+a{color:var(--primary)}
+:focus-visible{outline:3px solid #2952CC;outline-offset:2px}
+.page-head{padding:var(--s5) var(--s6);background:var(--surface);border-bottom:1px solid var(--border)}
+.page-head h1{margin:0 0 var(--s1);font-size:22px}
+.page-head p{margin:0 0 var(--s2);color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;font-size:12px}
+.screen{padding:var(--s5) var(--s6)}
+.screen>h2{font-size:18px;margin:0 0 var(--s3)}
+.row{display:flex;gap:var(--s4);align-items:flex-start;flex-wrap:wrap}
+.frame{flex:1 1 760px;max-width:1040px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.frame.mobile{flex:0 0 360px;max-width:360px}
+.browser-bar{background:#EEF0F3;padding:var(--s2) var(--s3);font-family:var(--mono);font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+.topbar{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);background:var(--surface);flex-wrap:wrap}
+.brand{font-weight:700;margin-right:var(--s2)}
+.nav{display:flex;gap:var(--s1);flex-wrap:wrap}
+.nav a{padding:var(--s1) var(--s2);border-radius:6px;color:var(--text);text-decoration:none;font-size:13px}
+.nav a.active{background:var(--info);color:#1B4C99;font-weight:600;box-shadow:inset 0 -2px 0 var(--primary)}
+.spacer{flex:1}
+.btn{display:inline-block;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:var(--radius);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn[disabled]{color:#6B7380;background:#F1F2F4}
+.bell{font-size:16px}
+.avatar{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.avatar span.i{width:26px;height:26px;border-radius:50%;background:#3D4654;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.content{padding:var(--s4)}
+.crumb{font-size:12px;color:var(--muted);margin-bottom:var(--s2)}
+.title-row{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;margin-bottom:var(--s3)}
+.title-row h3{margin:0;font-size:18px}
+.mono{font-family:var(--mono)}
+.badge{display:inline-flex;align-items:center;gap:4px;border:1px solid;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.sev1{color:#8A1C12;background:#FDE7E4;border-color:#F2B8B0}
+.sev2{color:#7A3E00;background:#FEF0D9;border-color:#F5CD8A}
+.sev3{color:#1B4C99;background:#E3EEFD;border-color:#A9C6F2}
+.sev4{color:#3D4654;background:#EEF0F3;border-color:#CDD2D9}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#EEF0F3;color:#3D4654;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.tag{display:inline-block;font-size:10px;font-weight:700;border:1px solid #8A6D00;color:#5C4800;background:#FFF4C2;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:middle}
+.private{color:#3D4654;font-size:12px;font-weight:600}
+.banner{display:flex;gap:var(--s2);align-items:flex-start;border-radius:var(--radius);padding:var(--s2) var(--s3);margin-bottom:var(--s3);border:1px solid var(--border)}
+.banner.info{background:var(--info)} .banner.warn{background:var(--warn)} .banner.err{background:var(--err)}
+.grid2{display:grid;grid-template-columns:1fr 300px;gap:var(--s4)}
+.card{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);background:var(--surface);margin-bottom:var(--s3)}
+.card h4{margin:0 0 var(--s2);font-size:14px}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);margin-bottom:var(--s3)}
+.meta div{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:var(--s2)}
+.meta label,.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px;font-weight:600}
+.section{border-top:1px solid var(--border);padding:var(--s3) 0}
+.section h5{margin:0 0 var(--s1);font-size:14px}
+.section .num{color:var(--muted);font-family:var(--mono);font-size:12px;margin-right:6px}
+.rt{border:1px solid var(--border);border-radius:6px;padding:var(--s2);min-height:40px;background:#fff}
+.toolbar{font-size:12px;color:var(--muted);margin-bottom:4px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+table.t th{font-size:12px;color:var(--muted);font-weight:600}
+input[type=text],select,textarea{font:inherit;font-size:13px;border:1px solid #8C95A3;border-radius:6px;padding:6px 8px;width:100%;background:#fff;color:var(--text)}
+.field{margin-bottom:var(--s3)}
+.field.error input,.field.error textarea{border:2px solid #B42318}
+.errtext{color:#8A1C12;font-size:12px;margin-top:4px}
+.help{color:var(--muted);font-size:12px}
+.comment{border-bottom:1px solid var(--border);padding:var(--s2) 0;font-size:13px}
+.comment .who{font-weight:600}
+.ann{flex:0 0 300px;background:var(--ann-bg);border:1px solid var(--ann-border);border-radius:var(--radius);padding:var(--s3);font-size:12px}
+.ann h3{margin:0 0 var(--s2);font-size:13px}
+.ann ol{margin:0;padding-left:18px}
+.ann li{margin-bottom:6px}
+.ann code,.ann .id{font-family:var(--mono);font-size:11px;background:#FFF3B0;padding:0 3px;border-radius:3px}
+.pin{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#5C4800;color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center;vertical-align:middle;margin-right:4px}
+.dialog{border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.15);background:#fff;max-width:520px;margin:var(--s4) auto;padding:var(--s4)}
+.dialog h4{margin:0 0 var(--s2)}
+.actions{display:flex;gap:var(--s2);justify-content:flex-end;margin-top:var(--s3)}
+.empty{text-align:center;padding:var(--s5);border:1px dashed #A4ACB8;border-radius:var(--radius);color:var(--muted)}
+.check{display:flex;gap:var(--s2);align-items:center;padding:6px 0}
+.mobile .topbar{gap:var(--s2)}
+.mobile .content{padding:var(--s3)}
+.mobile .meta{grid-template-columns:1fr 1fr}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4)}
+@media (max-width:900px){.grid2,.split{grid-template-columns:1fr}}
+.od{color:#8A1C12;background:#FDE7E4;border-color:#F2B8B0}
+.svc{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:0 6px;margin-left:4px}
+.svc.mo{color:#FFFFFF;background:#B42318}
+.svc.dg{color:#7A3E00;background:#FEF0D9}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px}
+.filters .field{flex:1 1 110px;margin-bottom:0}
+.stat{display:flex;flex-direction:column;gap:2px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px}
+.stat strong{font-size:20px}
+.mrow{display:block;border:1px solid var(--border);border-radius:var(--radius);padding:8px;margin-bottom:8px;color:var(--text);text-decoration:none}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <h1>Dashboards, Search &amp; Reporting (module 10-dashboards-reporting)</h1>
+  <p>Design v1.0 — 2026-12-22 · Static mockup. "Now" = 22 Dec 2026 15:50 IST (10:20 UTC). Viewer time zone: IST (UTC+5:30).</p>
+  <div class="legend" aria-label="Legend">
+    <span class="badge sev1">◆ SEV1</span><span class="badge sev2">▲ SEV2</span><span class="badge sev3">● SEV3</span><span class="badge sev4">○ SEV4</span>
+    <span class="chip">🔍 Investigating</span><span class="chip">🎯 Identified</span><span class="chip">🩹 Mitigated</span><span class="chip">✓ Resolved</span><span class="chip">■ Closed</span><span class="chip">⊘ Cancelled</span>
+    <span class="badge od">⏰ Update overdue</span>
+    <span><span class="tag">P1</span> = v1 element</span>
+    <span><span class="pin">1</span> = annotation number</span>
+  </div>
+</header>
+
+<!-- ============ SCREEN 1 ============ -->
+<section class="screen" aria-labelledby="s1">
+  <h2 id="s1">Screen 1 — Home dashboard (Alex Chen, Responder)</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="browser-bar">systemtracker.internal/</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#" class="active" aria-current="page">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+        <span class="spacer"></span>
+        <button class="btn primary"><span class="pin">1</span>Declare incident</button>
+        <span class="bell" aria-label="Notifications, 3 unread">🔔<small>3</small></span>
+        <span class="avatar"><span class="i">AC</span>Alex Chen</span>
+      </div>
+      <div class="content">
+        <div class="title-row"><h3>Active incidents</h3><span class="help">● Live — updates without refresh</span><span class="pin">2</span></div>
+        <table class="t" aria-describedby="sortnote">
+          <caption id="sortnote" class="help" style="text-align:left;caption-side:top;padding-bottom:4px">Sorted by severity (SEV1 first), then oldest first. Investigating, Identified and Mitigated only.</caption>
+          <thead><tr><th scope="col">Incident</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Affected services</th><th scope="col">IC</th><th scope="col">Age</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mono">INC-2026-0042</span><br><a href="#">Card payments failing at checkout</a><br><span class="badge od"><span class="pin">3</span>⏰ Update overdue</span><span class="tag">P1</span></td><td><span class="badge sev1">◆ SEV1</span></td><td><span class="chip">🎯 Identified</span></td><td>Payments API <span class="svc mo">✕ Major Outage</span><br>Checkout Web <span class="svc dg">◐ Degraded</span></td><td>Alex Chen</td><td class="mono" title="Declared 14:44 IST (09:14 UTC)">1 h 06 min<br><span class="help">since 14:44 IST</span></td></tr>
+            <tr><td><span class="mono">INC-2026-0041</span><br><a href="#">Slow report exports</a></td><td><span class="badge sev3">● SEV3</span></td><td><span class="chip">🔍 Investigating</span></td><td>Reporting Service <span class="svc dg">◐ Degraded</span></td><td>Ravi Kumar</td><td class="mono">4 h 18 min<br><span class="help">since 11:32 IST</span></td></tr>
+          </tbody>
+        </table>
+        <div class="split" style="margin-top:16px">
+          <div class="card"><h4><span class="pin">4</span>My roles</h4>
+            <p style="margin:0"><span class="mono">INC-2026-0042</span> <a href="#">Card payments failing at checkout</a><br><span class="chip">Incident Commander</span> <span class="badge sev1">◆ SEV1</span></p></div>
+          <div class="card"><h4><span class="pin">5</span>My open action items (2)</h4>
+            <table class="t"><tbody>
+              <tr><td>Roll back payment gateway config<br><span class="help mono">INC-2026-0042</span></td><td><span class="chip">◔ In Progress</span></td></tr>
+              <tr><td>Confirm card retries are safe<br><span class="help mono">INC-2026-0042</span></td><td><span class="chip">⛔ Blocked</span></td></tr>
+            </tbody></table>
+            <p style="margin:8px 0 0"><a href="#">View all my action items →</a></p></div>
+        </div>
+        <div class="card" style="margin-top:4px;background:var(--bg)"><h4><span class="pin">6</span>Same list seen by Priya Nair (Admin) <span class="tag">P1</span></h4>
+          <p style="margin:0"><span class="mono">INC-2026-0040</span> Suspicious admin logins <span class="badge sev2">▲ SEV2</span> <span class="chip">🔍 Investigating</span> <span class="private">🔒 Private</span> — listed between the SEV1 and SEV3 rows. Not shown to Alex (not invited).</p></div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for Screen 1">
+      <h3>Annotations</h3>
+      <ol>
+        <li><span class="id">AC-01.6</span> Declare entry point, 1 click (<span class="id">NFR-08</span>).</li>
+        <li><span class="id">AC-01.1</span> active = Investigating / Identified / Mitigated (<span class="id">BR-1</span>; Resolved excluded per <span class="id">OP-2</span>); sort per <span class="id">BR-2</span>, oldest first per <span class="id">OP-1</span>. <span class="id">AC-01.5</span> live ≤ 2 s (<span class="id">NFR-03</span>).</li>
+        <li><span class="id">AC-01.2</span> row fields incl. overdue badge from <span class="id">07</span> (FR-COM-04, P1). Times in IST with zone (<span class="id">BR-3</span>).</li>
+        <li><span class="id">AC-01.3</span> incidents where I hold a role, with the role.</li>
+        <li><span class="id">AC-01.4</span> Open / In Progress / Blocked only; links to <span class="id">08</span> My actions.</li>
+        <li>Private incidents only for invited members and Admins (§3, <span class="id">NFR-05</span>).</li>
+      </ol>
+      <p>Severity, incident status, service status and item status all carry glyph + text (<span class="id">NFR-09</span>).</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 2 ============ -->
+<section class="screen" aria-labelledby="s2">
+  <h2 id="s2">Screen 2 — Incident list, filters and search</h2>
+  <div class="row">
+    <div class="frame">
+      <div class="browser-bar">systemtracker.internal/incidents?severity=SEV2</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#" class="active" aria-current="page">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+        <span class="spacer"></span>
+        <button class="btn primary">Declare incident</button>
+        <span class="bell" aria-label="Notifications">🔔</span>
+        <span class="avatar"><span class="i">AC</span>Alex Chen</span>
+      </div>
+      <div class="content">
+        <div class="field"><label for="q"><span class="pin">1</span>Search title, description and timeline</label><input id="q" type="text" placeholder="e.g. certificate rotation"></div>
+        <div class="filters" role="group" aria-label="Filters"><span class="pin">2</span>
+          <div class="field"><label for="f1">Status</label><select id="f1"><option>Any</option></select></div>
+          <div class="field"><label for="f2">Severity</label><select id="f2"><option>SEV2</option></select></div>
+          <div class="field"><label for="f3">Service</label><select id="f3"><option>Any</option></select></div>
+          <div class="field"><label for="f4">Team <span class="tag">OP-5</span></label><select id="f4" disabled><option>Pending</option></select></div>
+          <div class="field"><label for="f5">Tag <span class="tag">P1</span></label><select id="f5"><option>Any</option></select></div>
+          <div class="field"><label for="f6">Date range <span class="tag">gap</span></label><input id="f6" type="text" disabled value="Pending"></div>
+          <div class="field"><label for="f7">IC</label><select id="f7"><option>Any</option></select></div>
+        </div>
+        <p style="margin:0 0 8px">Active filters: <span class="chip">Severity: SEV2 ✕</span> <a href="#">Clear filters</a> · 2 incidents <span class="spacer"></span> <button class="btn"><span class="pin">3</span>Export CSV</button><span class="tag">P1</span></p>
+        <table class="t">
+          <thead><tr><th scope="col">Incident</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Services</th><th scope="col">IC</th><th scope="col">Declared</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mono">INC-2026-0038</span><br><a href="#">Login errors for SSO users</a></td><td><span class="badge sev2">▲ SEV2</span></td><td><span class="chip">✓ Resolved</span></td><td>Auth Service</td><td>Ravi Kumar</td><td class="mono">19 Dec 2026</td></tr>
+            <tr><td><span class="mono">INC-2026-0031</span><br><a href="#">Orders DB replica lag</a></td><td><span class="badge sev2">▲ SEV2</span></td><td><span class="chip">■ Closed</span></td><td>Orders DB</td><td>—</td><td class="mono">—</td></tr>
+          </tbody>
+        </table>
+        <div class="banner info" style="margin-top:12px"><span aria-hidden="true">ℹ️</span><div><span class="pin">4</span>Only retained incidents are listed: open incidents and incidents closed in the last 90 days.</div></div>
+        <div class="empty"><span class="pin">5</span><strong>No incidents match these filters.</strong><br>Try removing a filter.<br><br><button class="btn">Clear filters</button></div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for Screen 2">
+      <h3>Annotations</h3>
+      <ol>
+        <li><span class="id">AC-02.2</span> full-text over title, description, timeline; hidden entries excluded for non-Admins (<span class="id">AC-02.3</span>).</li>
+        <li><span class="id">AC-02.1</span> all seven filters, combined with AND. Team blocked by <span class="id">OP-5</span>; date range has no named date field (Spec gap G-1); tag depends on FR-INC-08 (P1).</li>
+        <li><span class="id">AC-04.1</span> exports the list with current filters (P1).</li>
+        <li><span class="id">AC-02.4</span> retained incidents only (<span class="id">NFR-07</span>).</li>
+        <li>Empty state for no results.</li>
+      </ol>
+      <p>Viewers (Jordan Lee) see the same screen; no edit controls exist here (§3). Private incidents are omitted for non-invited users, including from the count.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 3 ============ -->
+<section class="screen" aria-labelledby="s3">
+  <h2 id="s3">Screen 3 — Reports <span class="tag">P1</span></h2>
+  <div class="row">
+    <div class="frame">
+      <div class="browser-bar">systemtracker.internal/reports</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#" class="active" aria-current="page">Reports</a></nav>
+        <span class="spacer"></span>
+        <button class="btn primary">Declare incident</button>
+        <span class="bell" aria-label="Notifications">🔔</span>
+        <span class="avatar"><span class="i">MT</span>Mei Tanaka</span>
+      </div>
+      <div class="content">
+        <div class="banner info" role="note"><span aria-hidden="true">ℹ️</span><div><span class="pin">1</span><strong>Covers open incidents and incidents closed in the last 90 days.</strong> Older incidents are deleted and are not counted.</div></div>
+        <div class="filters" role="group" aria-label="Report options">
+          <div class="field"><label for="r1">Time bucket <span class="tag">OP-4</span></label><select id="r1" disabled><option>Pending</option></select></div>
+          <div class="field"><label for="r2">Report</label><select id="r2"><option>All</option></select></div>
+        </div>
+        <div class="split">
+          <div class="card"><h4><span class="pin">2</span>Incidents by severity</h4>
+            <svg viewBox="0 0 300 120" width="100%" role="img" aria-labelledby="c1t"><title id="c1t">Incidents by severity: SEV1 1, SEV2 2, SEV3 1, SEV4 0</title>
+              <g font-size="11" fill="#161A20" font-family="system-ui,sans-serif">
+                <text x="0" y="22">◆ SEV1</text><rect x="60" y="12" width="60" height="14" rx="4" fill="#2952CC"/><text x="126" y="23">1</text>
+                <text x="0" y="48">▲ SEV2</text><rect x="60" y="38" width="120" height="14" rx="4" fill="#2952CC"/><text x="186" y="49">2</text>
+                <text x="0" y="74">● SEV3</text><rect x="60" y="64" width="60" height="14" rx="4" fill="#2952CC"/><text x="126" y="75">1</text>
+                <text x="0" y="100">○ SEV4</text><text x="62" y="101" fill="#555E6C">0</text>
+              </g></svg>
+            <p class="help"><a href="#">View as table</a> · <a href="#">Export CSV</a></p></div>
+          <div class="card"><h4>Incidents by service</h4>
+            <table class="t"><thead><tr><th>Service</th><th>Incidents</th></tr></thead><tbody>
+              <tr><td>Payments API</td><td>1</td></tr><tr><td>Checkout Web</td><td>1</td></tr><tr><td>Auth Service</td><td>1</td></tr><tr><td>Orders DB</td><td>1</td></tr><tr><td>Reporting Service</td><td>1</td></tr><tr><td>Notifications Worker</td><td>0</td></tr></tbody></table>
+            <p class="help"><a href="#">Export CSV</a></p></div>
+          <div class="card"><h4>Incidents by team <span class="tag">OP-5</span></h4>
+            <div class="empty" style="padding:12px">Not available yet: which team an incident belongs to is an open point.</div></div>
+          <div class="card"><h4><span class="pin">3</span>MTTA / MTTR</h4>
+            <div class="split" style="gap:8px"><div class="stat"><span class="help">MTTA</span><strong>4 min</strong></div><div class="stat"><span class="help">MTTR</span><strong>2 h 37 min</strong></div></div>
+            <p class="help">Trend by period appears once the time bucket is decided (OP-4). Resolved incidents with the metric only.</p>
+            <p class="help"><a href="#">Export CSV</a></p></div>
+          <div class="card"><h4><span class="pin">4</span>Root cause breakdown</h4>
+            <table class="t"><thead><tr><th>Category</th><th>Incidents</th></tr></thead><tbody>
+              <tr><td>config</td><td>1</td></tr><tr><td>capacity</td><td>1</td></tr></tbody></table>
+            <p class="help">Categories from postmortems (09). <a href="#">Export CSV</a></p></div>
+          <div class="card"><h4><span class="pin">5</span>Follow-up completion rate</h4>
+            <div class="stat"><strong>—</strong><span class="help">Formula pending (Spec gap G-2). Follow-up items of retained incidents only.</span></div>
+            <p class="help"><a href="#">Export CSV</a></p></div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for Screen 3">
+      <h3>Annotations</h3>
+      <ol>
+        <li><span class="id">AC-03.5</span> scope stated on screen (<span class="id">NFR-07</span>).</li>
+        <li><span class="id">AC-03.1</span> counts by severity and service. Bars use one hue; severity identity comes from the text label (<span class="id">NFR-09</span>); table view available. Buckets over time: <span class="id">OP-4</span>. By team: <span class="id">OP-5</span>.</li>
+        <li><span class="id">AC-03.2</span> MTTA/MTTR from <span class="id">05</span> metrics (formulas per 05 OP-1). Sample values are from INC-2026-0038 only.</li>
+        <li><span class="id">AC-03.3</span> categories from <span class="id">09</span> (FR-PM-07).</li>
+        <li><span class="id">AC-03.4</span> rate from <span class="id">08</span> follow-up items.</li>
+      </ol>
+      <p>Counts shown are for Mei (no private incidents). Private incidents are counted only for invited members and Admins (§3). Viewer access to this screen is <span class="id">OP-3</span>; the Reports nav item and page are not designed for Viewers yet.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 4 ============ -->
+<section class="screen" aria-labelledby="s4">
+  <h2 id="s4">Screen 4 — CSV export dialog <span class="tag">P1</span></h2>
+  <div class="row">
+    <div class="frame">
+      <div class="browser-bar">systemtracker.internal/incidents?severity=SEV2</div>
+      <div class="content">
+        <div class="dialog" role="dialog" aria-labelledby="dx">
+          <h4 id="dx">Export incident list to CSV</h4>
+          <p style="margin:0 0 8px">2 incidents · current filters: Severity SEV2</p>
+          <div class="banner warn" role="note"><span aria-hidden="true">⚠️</span><div><span class="pin">1</span><strong>Exported files are outside System Tracker's retention control.</strong> They are not deleted when the incident data is deleted 90 days after closure. Store and delete them according to your own policy.</div></div>
+          <p class="help"><span class="pin">2</span>Private incidents you can't see are not included.</p>
+          <div class="actions"><button class="btn">Cancel</button><button class="btn primary">Download CSV</button></div>
+        </div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for Screen 4">
+      <h3>Annotations</h3>
+      <ol>
+        <li><span class="id">AC-04.3</span> retention notice (consistent with FR-DOC-07).</li>
+        <li><span class="id">AC-04.2</span> exports respect private visibility. <span class="id">AC-04.1</span> list with current filters; the same dialog is used for each report.</li>
+      </ol>
+      <p>Viewer CSV access: <span class="id">OP-3</span>.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ SCREEN 5 ============ -->
+<section class="screen" aria-labelledby="s5">
+  <h2 id="s5">Screen 5 — Mobile home dashboard (360 px) and Viewer state</h2>
+  <div class="row">
+    <div class="frame mobile">
+      <div class="browser-bar">systemtracker.internal/</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span><span class="spacer"></span>
+        <button class="btn primary" aria-label="Declare incident">＋ Declare</button>
+        <span class="bell" aria-label="Notifications, 3 unread">🔔</span>
+        <button class="btn" aria-label="Open menu">☰</button>
+      </div>
+      <div class="content">
+        <h3 style="margin:0 0 4px;font-size:16px">Active incidents (2)</h3>
+        <p class="help" style="margin:0 0 8px">● Live · SEV1 first, then oldest</p>
+        <a href="#" class="mrow"><span class="mono">INC-2026-0042</span> · 1 h 06 min<br><strong>Card payments failing at checkout</strong><br><span class="badge sev1">◆ SEV1</span> <span class="chip">🎯 Identified</span><br><span class="badge od">⏰ Update overdue</span><span class="tag">P1</span><br><span class="help">IC Alex Chen · Payments API, Checkout Web</span></a>
+        <a href="#" class="mrow"><span class="mono">INC-2026-0041</span> · 4 h 18 min<br><strong>Slow report exports</strong><br><span class="badge sev3">● SEV3</span> <span class="chip">🔍 Investigating</span><br><span class="help">IC Ravi Kumar · Reporting Service</span></a>
+        <h3 style="margin:12px 0 4px;font-size:15px">My roles</h3>
+        <p style="margin:0"><span class="mono">INC-2026-0042</span> · Incident Commander</p>
+        <h3 style="margin:12px 0 4px;font-size:15px">My open action items (2)</h3>
+        <p style="margin:0">Roll back payment gateway config <span class="chip">◔ In Progress</span></p>
+        <p style="margin:4px 0">Confirm card retries are safe <span class="chip">⛔ Blocked</span></p>
+        <a href="#">View all →</a>
+      </div>
+    </div>
+    <div class="frame" style="flex:1 1 420px">
+      <div class="browser-bar">systemtracker.internal/ — Jordan Lee (Viewer)</div>
+      <div class="topbar">
+        <span class="brand">System Tracker</span>
+        <nav class="nav" aria-label="Main"><a href="#" class="active" aria-current="page">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a></nav>
+        <span class="spacer"></span>
+        <span class="bell" aria-label="Notifications">🔔</span>
+        <span class="avatar"><span class="i">JL</span>Jordan Lee · Viewer</span>
+      </div>
+      <div class="content">
+        <p style="margin:0 0 8px"><span class="pin">1</span>Same active list as Alex (2 incidents; private INC-2026-0040 not shown).</p>
+        <div class="card"><h4>My roles</h4><p class="help" style="margin:0">You don't hold a role in any active incident.</p></div>
+        <div class="card"><h4>My open action items</h4><p class="help" style="margin:0">No open action items.</p></div>
+      </div>
+    </div>
+    <aside class="ann" aria-label="Annotations for Screen 5">
+      <h3>Annotations</h3>
+      <ol>
+        <li>Mobile: rows stack as cards; one tap to open an incident or declare (<span class="id">NFR-08</span>, <span class="id">AC-01.6</span>). Labels on every badge (<span class="id">NFR-09</span>).</li>
+        <li>Viewer: read-only, empty states for roles and items (<span class="id">AC-01.3</span>, <span class="id">AC-01.4</span>). No "Declare incident" (04 §3, 01 OP-1). Reports nav item hidden pending <span class="id">OP-3</span>.</li>
+      </ol>
+    </aside>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Tracker — Communication &amp; Updates — Design</title>
+<style>
+:root{
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bg:#F6F7F9; --surface:#FFFFFF; --border:#DDE1E7; --text:#161A20; --muted:#555E6C;
+  --primary:#2952CC; --primary-hover:#1F3FA3; --radius:8px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --sev1-t:#8A1C12; --sev1-b:#FDE7E4; --sev1-r:#F2B8B0;
+  --sev2-t:#7A3E00; --sev2-b:#FEF0D9; --sev2-r:#F5CD8A;
+  --sev3-t:#1B4C99; --sev3-b:#E3EEFD; --sev3-r:#A9C6F2;
+  --sev4-t:#3D4654; --sev4-b:#EEF0F3; --sev4-r:#CDD2D9;
+  --chip-b:#EEF0F3; --chip-t:#3D4654;
+  --ok-t:#1E6B3A; --ok-b:#E3F4E8; --deg-t:#7A3E00; --deg-b:#FEF0D9; --po-t:#8A1C12; --po-b:#FDE7E4; --mo-t:#FFFFFF; --mo-b:#B42318;
+  --info:#E3EEFD; --warn:#FEF0D9; --err:#FDE7E4;
+  --ann-b:#FFFBE6; --ann-r:#E8D97A;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+a{color:var(--primary)}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.page-head{padding:var(--s6);background:var(--surface);border-bottom:1px solid var(--border)}
+.page-head h1{margin:0 0 var(--s1);font-size:24px}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s3);align-items:center}
+main{padding:var(--s5) var(--s6) var(--s6)}
+section.screen{margin-bottom:var(--s6)}
+section.screen>h2{font-size:18px;margin:0 0 var(--s3)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--s4);align-items:start}
+.frame{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.browserbar{display:flex;gap:var(--s2);align-items:center;padding:var(--s2) var(--s3);background:#EEF0F3;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+.dots{display:flex;gap:4px}.dots i{width:10px;height:10px;border-radius:50%;background:#CDD2D9;display:block}
+.url{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px var(--s2);font-family:var(--mono)}
+.topbar{display:flex;align-items:center;gap:var(--s4);padding:var(--s2) var(--s4);border-bottom:1px solid var(--border);background:var(--surface)}
+.brand{font-weight:700}
+nav.main{display:flex;gap:var(--s1);flex:1;flex-wrap:wrap}
+nav.main a{padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--text)}
+nav.main a[aria-current="page"]{background:#E3EAFB;color:var(--primary-hover);font-weight:600;box-shadow:inset 0 -2px 0 var(--primary)}
+.btn{display:inline-flex;align-items:center;gap:6px;font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#FFFFFF}
+.btn.primary:hover{background:var(--primary-hover)}
+.btn.small{padding:3px 8px;font-size:12px}
+.bell{position:relative}
+.avatar{display:flex;align-items:center;gap:6px}
+.avatar b{width:26px;height:26px;border-radius:50%;background:#DDE1E7;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+.content{padding:var(--s4)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;border:1px solid;font-size:12px;font-weight:600;white-space:nowrap}
+.sev1{color:var(--sev1-t);background:var(--sev1-b);border-color:var(--sev1-r)}
+.sev2{color:var(--sev2-t);background:var(--sev2-b);border-color:var(--sev2-r)}
+.sev3{color:var(--sev3-t);background:var(--sev3-b);border-color:var(--sev3-r)}
+.sev4{color:var(--sev4-t);background:var(--sev4-b);border-color:var(--sev4-r)}
+.chip{display:inline-flex;gap:4px;align-items:center;padding:1px 8px;border-radius:999px;background:var(--chip-b);color:var(--chip-t);font-size:12px;font-weight:600;white-space:nowrap}
+.overdue{display:inline-flex;gap:4px;align-items:center;padding:1px 8px;border-radius:999px;background:var(--sev1-b);color:var(--sev1-t);font-size:12px;font-weight:700}
+.svc{display:inline-flex;gap:4px;align-items:center;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.op{color:var(--ok-t);background:var(--ok-b)}.dg{color:var(--deg-t);background:var(--deg-b)}.po{color:var(--po-t);background:var(--po-b)}.mo{color:var(--mo-t);background:var(--mo-b)}
+.aud{display:inline-flex;gap:4px;padding:1px 8px;border-radius:4px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface)}
+.banner{display:flex;gap:var(--s2);align-items:flex-start;padding:var(--s2) var(--s3);border-radius:6px;margin-bottom:var(--s3)}
+.banner.info{background:var(--info)}.banner.warn{background:var(--warn)}.banner.err{background:var(--err)}
+.card{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);background:var(--surface);margin-bottom:var(--s3)}
+.card h3{margin:0 0 var(--s2);font-size:15px}
+.row{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.inc-head{border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);margin-bottom:var(--s3)}
+.inc-head h3{margin:0;font-size:18px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px var(--s3);font-size:13px;margin-top:var(--s2)}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.latest{background:#F9FAFB;border-left:3px solid var(--primary);padding:var(--s2) var(--s3);margin-top:var(--s2);font-size:13px}
+.feed .item{border-top:1px solid var(--border);padding:var(--s2) 0}
+.feed .item:first-child{border-top:0}
+.feed .meta{font-size:12px;color:var(--muted)}
+label{display:block;font-weight:600;margin:var(--s3) 0 var(--s1)}
+.hint{font-size:12px;color:var(--muted);margin-top:2px}
+input[type=text],textarea,select{width:100%;font:inherit;padding:6px 8px;border:1px solid #8A93A1;border-radius:6px;background:var(--surface);color:var(--text)}
+textarea{min-height:56px}
+.invalid{border:2px solid #B42318!important}
+.err-text{color:#8A1C12;font-size:12px;font-weight:600;margin-top:2px}
+fieldset{border:1px solid var(--border);border-radius:6px;padding:var(--s2) var(--s3);margin:var(--s3) 0 0}
+legend{font-weight:600;padding:0 4px}
+.radio{display:flex;gap:var(--s2);align-items:center;font-weight:400;margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:0 5px;border-radius:4px;background:#3D4654;color:#FFFFFF;vertical-align:middle;margin-left:4px}
+.ann{background:var(--ann-b);border:1px solid var(--ann-r);border-radius:var(--radius);padding:var(--s3);font-size:12px}
+.ann h3{margin:0 0 var(--s2);font-size:13px}
+.ann ul{margin:0;padding-left:18px}.ann li{margin-bottom:4px}
+.ann code,.ann .mono{font-family:var(--mono);font-size:11px}
+.mobile{width:360px;margin:0 auto}
+.mobile .topbar{gap:var(--s2);padding:var(--s2)}
+.empty{text-align:center;padding:var(--s5);color:var(--muted);border:1px dashed var(--border);border-radius:var(--radius)}
+.sticky{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border);padding:var(--s2);display:flex;gap:var(--s2)}
+.sticky .btn{flex:1;justify-content:center}
+.thread .c{display:flex;gap:var(--s2);padding:var(--s2) 0;border-top:1px solid var(--border)}
+.mention{background:#E3EAFB;color:var(--primary-hover);border-radius:4px;padding:0 3px;font-weight:600}
+.denied{border:1px solid #F2B8B0;background:var(--err);border-radius:var(--radius);padding:var(--s4)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="page-head">
+  <h1>Communication &amp; Updates <span class="muted" style="font-weight:400">(module 07-communication)</span></h1>
+  <div class="muted">Design v1.0 — 2026-12-22 · Static mockup, no behaviour · Viewer time zone IST (UTC+5:30)</div>
+  <div class="legend" aria-label="Legend">
+    <span class="badge sev1">◆ SEV1</span><span class="badge sev2">▲ SEV2</span><span class="badge sev3">● SEV3</span><span class="badge sev4">○ SEV4</span>
+    <span class="chip">🎯 Identified</span><span class="overdue">⏰ Update overdue</span>
+    <span class="svc op">✓ Operational</span><span class="svc dg">◐ Degraded</span><span class="svc po">◑ Partial Outage</span><span class="svc mo">✕ Major Outage</span>
+    <span class="aud">👥 Stakeholder</span><span class="aud">🔒 Internal</span>
+    <span>Phase markers: <span class="tag">P1</span> v1 <span class="tag">P2</span> Later (untagged = P0 / MVP)</span>
+    <span class="ann" style="padding:2px 8px">Yellow panels = annotations (FR/AC IDs)</span>
+  </div>
+</header>
+<main>
+
+<!-- ============ SCREEN 1 ============ -->
+<section class="screen" aria-labelledby="s1">
+<h2 id="s1">Screen 1 — Incident page: Updates &amp; discussion (Comms Lead, desktop)</h2>
+<div class="layout">
+<div class="frame">
+  <div class="browserbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.internal/incidents/INC-2026-0042</span></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="main" aria-label="Main"><a href="#">Home</a><a href="#" aria-current="page">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+    <button class="btn primary">＋ Declare incident</button>
+    <button class="btn bell" aria-label="Notifications, 3 unread">🔔 3</button>
+    <span class="avatar"><b>SO</b>Sam Ortiz</span>
+  </div>
+  <div class="content">
+    <div class="banner warn" role="status"><span aria-hidden="true">⚠</span><div><strong>Email delivery is failing.</strong> Updates are still published and in-app notifications still arrive. Queued emails will be retried automatically.</div></div>
+    <div class="inc-head">
+      <div class="row between">
+        <div class="row"><span class="mono muted">INC-2026-0042</span><h3>Card payments failing at checkout</h3></div>
+        <div class="row"><button class="btn">🔔 Subscribe</button><button class="btn primary">✎ Post update</button></div>
+      </div>
+      <div class="row" style="margin-top:8px"><span class="badge sev1">◆ SEV1</span><span class="chip">🎯 Identified</span>
+        <span>Payments API <span class="svc mo">✕ Major Outage</span></span><span>Checkout Web <span class="svc dg">◐ Degraded</span></span></div>
+      <dl class="kv">
+        <dt>Incident Commander</dt><dd>Alex Chen</dd>
+        <dt>Comms Lead</dt><dd>Sam Ortiz (you)</dd>
+        <dt>Next update due</dt><dd><span class="mono">15:45 IST</span> <span class="muted mono">(10:15 UTC)</span> &nbsp;<span class="overdue">⏰ Update overdue</span> <span class="muted">— 5 min past due</span></dd>
+      </dl>
+      <div class="latest"><strong>Latest stakeholder update</strong> · <span class="mono">15:15 IST</span> · Sam Ortiz<br>
+        <b>Status:</b> Identified. <b>Impact:</b> Card payments fail for all checkout users. <b>Doing:</b> Rolling back the payments-gateway config. <b>Next update:</b> <span class="mono">15:45 IST</span>.</div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="row between"><h3>Updates</h3><span class="muted" style="font-size:12px">Newest first</span></div>
+        <div class="feed">
+          <div class="item"><div class="row"><span class="aud">👥 Stakeholder</span><span class="meta"><span class="mono">15:15 IST</span> · Sam Ortiz</span></div>
+            <div><b>Status:</b> Identified · <b>Impact:</b> Card payments fail for all checkout users. · <b>Doing:</b> Rolling back the payments-gateway config. · <b>Next:</b> <span class="mono">15:45 IST</span></div></div>
+          <div class="item"><div class="row"><span class="aud">🔒 Internal</span><span class="meta"><span class="mono">15:05 IST</span> · Alex Chen</span></div>
+            <div><b>Status:</b> Identified · <b>Impact:</b> unchanged · <b>Doing:</b> Config v41 rollback prepared. · <b>Next:</b> <span class="mono">15:35 IST</span></div></div>
+          <div class="item"><div class="row"><span class="aud">👥 Stakeholder</span><span class="meta"><span class="mono">14:50 IST</span> · Alex Chen</span></div>
+            <div><b>Status:</b> Investigating · <b>Impact:</b> Card payments failing. · <b>Doing:</b> Checking gateway errors. · <b>Next:</b> <span class="mono">15:20 IST</span></div></div>
+        </div>
+      </div>
+      <div class="card thread">
+        <h3>Discussion</h3>
+        <div class="c"><span class="avatar"><b>AC</b></span><div><div class="meta muted" style="font-size:12px">Alex Chen · <span class="mono">15:32 IST</span></div><span class="mention">@Mei Tanaka</span> can you confirm card auth rates after the rollback?</div></div>
+        <div class="c"><span class="avatar"><b>MT</b></span><div><div class="meta muted" style="font-size:12px">Mei Tanaka · <span class="mono">15:38 IST</span></div>Auth rate back to 62% and climbing.</div></div>
+        <label for="cmt1">Add a comment</label>
+        <textarea id="cmt1" placeholder="Type @ to mention someone"></textarea>
+        <div class="row" style="margin-top:6px;justify-content:flex-end"><button class="btn">Post comment</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 1">
+  <h3>Annotations</h3>
+  <ul>
+    <li>"Post update" button in the header: 1st of ≤ 3 clicks — <code>AC-01.4</code>, NFR-08</li>
+    <li>Latest stakeholder update + next update due in header — <code>AC-02.4</code> (US-2); provided to <code>04</code> header via §7</li>
+    <li>Next update due shown in viewer zone with zone and UTC — FR-DOC-05 display; <code>AC-04.2</code> <span class="tag">P1</span> default</li>
+    <li>"⏰ Update overdue" badge, text + glyph — <code>AC-04.3</code> <span class="tag">P1</span>, NFR-09</li>
+    <li>Audience label on each update (Internal / Stakeholder) — <code>AC-02.1</code>, <code>AC-02.3</code></li>
+    <li>Update parts (Status, Impact, Doing, Next) — <code>AC-01.1</code></li>
+    <li>Feed updates live, no refresh — <code>AC-01.3</code>, NFR-03</li>
+    <li>Subscribe button — <code>AC-05.1</code></li>
+    <li>Discussion thread with @mention — <code>AC-09.1</code>, <code>AC-09.2</code></li>
+    <li>Degraded-mode banner (email failing) — <code>BR-2</code>, NFR-11</li>
+    <li>Admin nav item hidden: Sam is a Responder</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 2 ============ -->
+<section class="screen" aria-labelledby="s2">
+<h2 id="s2">Screen 2 — Post update form (with validation error)</h2>
+<div class="layout">
+<div class="frame">
+  <div class="browserbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.internal/incidents/INC-2026-0042 — Post update</span></div>
+  <div class="content" style="max-width:640px">
+    <div class="row between"><h3 style="margin:0">Post update · <span class="mono">INC-2026-0042</span></h3><span class="badge sev1">◆ SEV1</span></div>
+    <div class="banner info" style="margin-top:12px"><span aria-hidden="true">ℹ</span><div>Pre-filled from the template <b>SEV1 · Identified</b>. Edit anything before publishing. <span class="tag">P1</span></div></div>
+    <div class="banner err" role="alert"><span aria-hidden="true">✕</span><div><strong>1 field needs attention.</strong> All four parts are required to publish.</div></div>
+    <fieldset>
+      <legend>Audience (required — no default, choose one)</legend>
+      <label class="radio"><input type="radio" name="aud"> 👥 Stakeholder — sent to subscribers, Slack channels <span class="tag">P1</span> and the status page</label>
+      <label class="radio"><input type="radio" name="aud"> 🔒 Internal — responders only</label>
+    </fieldset>
+    <label for="f-status">Current status (required)</label>
+    <select id="f-status"><option>🎯 Identified</option></select>
+    <label for="f-impact">Impact (required)</label>
+    <textarea id="f-impact" class="invalid" aria-invalid="true" aria-describedby="e-impact"></textarea>
+    <div class="err-text" id="e-impact">✕ Enter the impact.</div>
+    <label for="f-doing">What's being done (required)</label>
+    <textarea id="f-doing">Rolling back the payments-gateway config to v41. Card auth rate recovering.</textarea>
+    <label for="f-next">Next update time (required)</label>
+    <input type="text" id="f-next" value="16:20 IST" aria-describedby="h-next">
+    <div class="hint" id="h-next">= <span class="mono">10:50 UTC</span>. Default from SEV1 cadence: every 30 min <span class="tag">P1</span></div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn">Cancel</button><button class="btn primary">Publish update</button></div>
+    <div class="hint" style="margin-top:8px"><span class="tag">P2</span> When the approval step is on, the button reads "Submit for approval" for stakeholder updates.</div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 2">
+  <h3>Annotations</h3>
+  <ul>
+    <li>Four parts: status, impact, what's being done, next update time — <code>AC-01.1</code></li>
+    <li>Required-field error, inline + summary, field named — <code>AC-01.2</code></li>
+    <li>Audience choice, required — <code>AC-02.1</code>; fan-out explained — <code>AC-02.2</code>, <code>AC-02.3</code></li>
+    <li>Template pre-fill notice, editable — <code>AC-03.2</code> <span class="tag">P1</span></li>
+    <li>Next update default from cadence — <code>AC-04.1</code>, <code>AC-04.2</code> <span class="tag">P1</span></li>
+    <li>"Publish update" = click 3 (Post update → choose audience → Publish); status pre-set to the incident's current status — <code>AC-01.4</code></li>
+    <li>No default audience, to prevent an internal note going to stakeholders by mistake (UX-COM-02)</li>
+    <li>Approval wording — <code>AC-07.1</code> <span class="tag">P2</span></li>
+    <li>Labelled fields, error not color-only (✕ + text) — NFR-09</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 3 ============ -->
+<section class="screen" aria-labelledby="s3">
+<h2 id="s3">Screen 3 — Internal status page (Viewer: Jordan Lee)</h2>
+<div class="layout">
+<div class="frame">
+  <div class="browserbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.internal/status</span></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="main" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#" aria-current="page">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a></nav>
+    <button class="btn primary">＋ Declare incident</button>
+    <button class="btn" aria-label="Notifications, 1 unread">🔔 1</button>
+    <span class="avatar"><b>JL</b>Jordan Lee</span>
+  </div>
+  <div class="content">
+    <div class="row between"><h3 style="margin:0">System status</h3><span class="muted" style="font-size:12px">🔒 Internal — login required · Live · as of <span class="mono">15:50 IST</span></span></div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card">
+        <h3>Services</h3>
+        <table>
+          <thead><tr><th scope="col">Service</th><th scope="col">Team</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><td>Payments API</td><td>Payments</td><td><span class="svc mo">✕ Major Outage</span></td></tr>
+            <tr><td>Checkout Web</td><td>Web</td><td><span class="svc dg">◐ Degraded</span></td></tr>
+            <tr><td>Reporting Service</td><td>Web</td><td><span class="svc dg">◐ Degraded</span></td></tr>
+            <tr><td>Auth Service</td><td>Platform</td><td><span class="svc op">✓ Operational</span></td></tr>
+            <tr><td>Orders DB</td><td>Platform</td><td><span class="svc op">✓ Operational</span></td></tr>
+            <tr><td>Notifications Worker</td><td>Platform</td><td><span class="svc op">✓ Operational</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Latest stakeholder updates</h3>
+        <div class="feed">
+          <div class="item"><div class="row"><span class="badge sev1">◆ SEV1</span><span class="mono">INC-2026-0042</span><span class="chip">🎯 Identified</span></div>
+            <div><b>Card payments failing at checkout</b></div>
+            <div style="font-size:13px">Card payments fail for all checkout users. Rolling back the payments-gateway config.</div>
+            <div class="meta">Updated <span class="mono">15:15 IST</span> · Next update due <span class="mono">15:45 IST</span></div></div>
+          <div class="item"><div class="row"><span class="badge sev3">● SEV3</span><span class="mono">INC-2026-0041</span><span class="chip">🔍 Investigating</span></div>
+            <div><b>Slow report exports</b></div>
+            <div style="font-size:13px">Report exports take several minutes. Investigating query load.</div>
+            <div class="meta">Updated <span class="mono">12:10 IST</span> · Next update: on status change</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 3">
+  <h3>Annotations</h3>
+  <ul>
+    <li>Login required, internal only; no public link anywhere — <code>AC-08.1</code></li>
+    <li>All services with current status (from <code>03</code>) — <code>AC-08.2</code></li>
+    <li>Latest stakeholder update per open incident; internal updates never shown — <code>AC-08.2</code>, <code>AC-02.2</code></li>
+    <li>Private INC-2026-0040 not listed for Jordan (non-member) — <code>AC-08.3</code> <span class="tag">P1</span></li>
+    <li>"Live" — updates within 2 s — <code>AC-08.4</code>, NFR-03</li>
+    <li>Status text + glyph, never color alone — NFR-09</li>
+    <li>No "Update overdue" badge here: AC-08.2 lists only service status and latest stakeholder updates (UX-COM-07)</li>
+    <li>Viewer: no Admin nav; read-only</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 4 ============ -->
+<section class="screen" aria-labelledby="s4">
+<h2 id="s4">Screen 4 — Subscriptions (subscribe dialog and My subscriptions)</h2>
+<div class="layout">
+<div class="frame">
+  <div class="browserbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.internal/me/subscriptions</span></div>
+  <div class="content">
+    <div class="grid2">
+      <div class="card" role="dialog" aria-labelledby="sub-t">
+        <h3 id="sub-t">Subscribe to INC-2026-0042</h3>
+        <div class="muted" style="font-size:13px">You will receive stakeholder updates for this incident.</div>
+        <fieldset><legend>Send to</legend>
+          <label class="radio"><input type="checkbox" checked> In-app</label>
+          <label class="radio"><input type="checkbox" checked> Email</label>
+          <label class="radio"><input type="checkbox"> Slack DM <span class="tag">P1</span></label>
+        </fieldset>
+        <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn">Cancel</button><button class="btn primary">Subscribe</button></div>
+      </div>
+      <div class="card">
+        <h3>My subscriptions · Jordan Lee</h3>
+        <table>
+          <thead><tr><th scope="col">Subscribed to</th><th scope="col">Channels</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+          <tbody>
+            <tr><td>Incident <span class="mono">INC-2026-0042</span></td><td>In-app, Email</td><td><button class="btn small">Edit</button> <button class="btn small">Unsubscribe</button></td></tr>
+            <tr><td>Service · Payments API</td><td>Email</td><td><button class="btn small">Edit</button> <button class="btn small">Unsubscribe</button></td></tr>
+          </tbody>
+        </table>
+        <label for="newsub">Add a subscription</label>
+        <select id="newsub"><option>Choose…</option><option>A service…</option><option>All SEV1 and SEV2 incidents</option></select>
+        <div class="row" style="margin-top:8px;justify-content:flex-end"><button class="btn">Add</button></div>
+      </div>
+    </div>
+    <div class="empty" style="margin-top:12px">Empty state: "You have no subscriptions. Subscribe from an incident or service page, or to all SEV1 and SEV2 incidents."</div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 4">
+  <h3>Annotations</h3>
+  <ul>
+    <li>Targets: incident, service, all SEV1/SEV2 — <code>AC-05.1</code></li>
+    <li>Channels in-app + email (MVP), Slack <span class="tag">P1</span> — <code>AC-05.2</code>; Slack only chat platform — <code>BR-1</code></li>
+    <li>Viewer manages own subscriptions only — <code>AC-05.5</code></li>
+    <li>Unsubscribe — §3 (subscribe/unsubscribe self)</li>
+    <li>Private incidents cannot be subscribed by non-members — <code>AC-05.4</code></li>
+    <li>Reached from the avatar menu and from incident "Subscribe"</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 5 ============ -->
+<section class="screen" aria-labelledby="s5">
+<h2 id="s5">Screen 5 — Admin: update cadences, templates and Slack channels <span class="tag">P1</span></h2>
+<div class="layout">
+<div class="frame">
+  <div class="browserbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.internal/admin/updates</span></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span>
+    <nav class="main" aria-label="Main"><a href="#">Home</a><a href="#">Incidents</a><a href="#">Status</a><a href="#">On-call</a><a href="#">Services</a><a href="#">My actions</a><a href="#">Reports</a><a href="#" aria-current="page">Admin</a></nav>
+    <button class="btn primary">＋ Declare incident</button>
+    <button class="btn" aria-label="Notifications">🔔</button>
+    <span class="avatar"><b>PN</b>Priya Nair</span>
+  </div>
+  <div class="content">
+    <div class="muted" style="font-size:12px">Admin › Update cadences &amp; templates</div>
+    <div class="grid2" style="margin-top:8px">
+      <div class="card">
+        <h3>Update cadence</h3>
+        <table>
+          <thead><tr><th scope="col">Severity</th><th scope="col">Cadence</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge sev1">◆ SEV1</span></td><td><label class="sr" for="c1">SEV1 cadence</label><select id="c1" style="width:auto"><option>Every 30 min</option></select></td></tr>
+            <tr><td><span class="badge sev2">▲ SEV2</span></td><td><select aria-label="SEV2 cadence" style="width:auto"><option>Every 60 min</option></select></td></tr>
+            <tr><td><span class="badge sev3">● SEV3</span></td><td><select aria-label="SEV3 cadence" style="width:auto"><option>On status change</option></select></td></tr>
+            <tr><td><span class="badge sev4">○ SEV4</span></td><td><select aria-label="SEV4 cadence" style="width:auto"><option>On status change</option></select></td></tr>
+          </tbody>
+        </table>
+        <div class="hint">Changes are audited.</div>
+      </div>
+      <div class="card">
+        <h3>Slack broadcast channels</h3>
+        <table>
+          <thead><tr><th scope="col">Channel</th><th scope="col">Scope</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+          <tbody>
+            <tr><td class="mono">#incidents</td><td>Company-wide</td><td><button class="btn small">Remove</button></td></tr>
+            <tr><td class="mono">#team-payments</td><td>Team · Payments</td><td><button class="btn small">Remove</button></td></tr>
+          </tbody>
+        </table>
+        <div class="hint">Only stakeholder updates are broadcast. Private incidents are never broadcast.</div>
+        <div class="row" style="margin-top:8px"><button class="btn">＋ Add channel</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row between"><h3>Update templates</h3><button class="btn">＋ New template</button></div>
+      <table>
+        <thead><tr><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Impact text (start)</th><th scope="col"><span class="sr">Actions</span></th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge sev1">◆ SEV1</span></td><td><span class="chip">🎯 Identified</span></td><td>We have identified the cause of …</td><td><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+          <tr><td><span class="badge sev3">● SEV3</span></td><td><span class="chip">🔍 Investigating</span></td><td>Some users may notice …</td><td><button class="btn small">Edit</button> <button class="btn small">Delete</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="denied" role="alert" style="margin-top:12px"><strong>✕ 403 — You don't have permission.</strong> Only Admins can manage update cadences, templates and broadcast channels. <span class="muted">(State shown to Responders and Viewers who open this URL.)</span></div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 5">
+  <h3>Annotations</h3>
+  <ul>
+    <li>Lives in the Admin console shell of <code>01</code> (Admin nav visible for Priya only)</li>
+    <li>Cadence defaults SEV1 30 / SEV2 60 / SEV3-4 on change, configurable — <code>AC-04.1</code></li>
+    <li>Templates per severity and status — <code>AC-03.1</code></li>
+    <li>Slack channels config — <code>AC-06.1</code>; stakeholder only — <code>AC-06.2</code>; private never — <code>AC-06.3</code></li>
+    <li>403 state for non-Admins — §3</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 6 ============ -->
+<section class="screen" aria-labelledby="s6">
+<h2 id="s6">Screen 6 — Read-only and empty states (Viewer; new incident)</h2>
+<div class="layout">
+<div class="frame">
+  <div class="browserbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.internal/incidents/INC-2026-0042 (Viewer)</span></div>
+  <div class="content">
+    <div class="inc-head">
+      <div class="row between">
+        <div class="row"><span class="mono muted">INC-2026-0042</span><h3>Card payments failing at checkout</h3></div>
+        <div class="row"><button class="btn">🔔 Subscribed ✓</button></div>
+      </div>
+      <div class="row" style="margin-top:8px"><span class="badge sev1">◆ SEV1</span><span class="chip">🎯 Identified</span><span>IC: Alex Chen</span></div>
+      <div class="latest"><strong>Latest stakeholder update</strong> · <span class="mono">15:15 IST</span> · Next update due <span class="mono">15:45 IST</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Updates</h3>
+        <div class="banner info"><span aria-hidden="true">ℹ</span><div>You have read-only access. You can see stakeholder updates and manage your own subscriptions.</div></div>
+        <div class="feed"><div class="item"><span class="aud">👥 Stakeholder</span> <span class="meta"><span class="mono">15:15 IST</span> · Sam Ortiz</span><div>Card payments fail for all checkout users…</div></div></div>
+      </div>
+      <div class="card"><h3>Discussion</h3>
+        <div class="thread"><div class="c"><span class="avatar"><b>MT</b></span><div><div class="muted" style="font-size:12px">Mei Tanaka · <span class="mono">15:38 IST</span></div>Auth rate back to 62% and climbing.</div></div></div>
+        <div class="muted" style="font-size:13px">Read-only. Adding comments needs a Responder or Admin role.</div>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:4px">
+      <div class="empty">Empty state (new incident): "No updates yet. Post the first update so stakeholders know what's happening." <br><button class="btn primary" style="margin-top:8px">✎ Post update</button></div>
+      <div class="empty">Empty state: "No comments yet. Start the discussion; type @ to mention someone."</div>
+    </div>
+    <div class="denied" role="alert" style="margin-top:12px"><strong>✕ 403 — You can't post updates on this incident.</strong> Your role is Viewer. Ask the Incident Commander or Comms Lead.</div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 6">
+  <h3>Annotations</h3>
+  <ul>
+    <li>No "Post update" for Viewer; API returns 403 (message shown if reached) — §3, OP-1</li>
+    <li>Internal updates hidden from Viewers — <code>AC-02.3</code>, OP-2 (provisional "no")</li>
+    <li>No comment box for Viewers — §3, OP-3 (provisional "no"). Viewer read access to comments is not listed in §3; shown read-only per FR-ADM-02 (UX-COM-08)</li>
+    <li>Viewer can manage own subscription ("Subscribed ✓") — <code>AC-05.5</code></li>
+    <li>Header still shows latest stakeholder update + next due — <code>AC-02.4</code></li>
+    <li>Empty states for updates and discussion — <code>AC-01.1</code>, <code>AC-09.1</code></li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 7 ============ -->
+<section class="screen" aria-labelledby="s7">
+<h2 id="s7">Screen 7 — Mobile (360 px): incident updates for on-call</h2>
+<div class="layout">
+<div class="frame mobile">
+  <div class="browserbar"><span class="url">tracker.internal/…/0042</span></div>
+  <div class="topbar">
+    <span class="brand">System Tracker</span><span style="flex:1"></span>
+    <button class="btn primary small">＋ Declare</button>
+    <button class="btn small" aria-label="Notifications, 3 unread">🔔 3</button>
+    <button class="btn small" aria-label="Open menu: Home, Incidents, Status, On-call, Services, My actions, Reports">☰ Menu</button>
+  </div>
+  <div class="content" style="padding:12px">
+    <div class="mono muted" style="font-size:12px">INC-2026-0042 · Incidents</div>
+    <div style="font-weight:700;font-size:16px">Card payments failing at checkout</div>
+    <div class="row" style="margin:6px 0"><span class="badge sev1">◆ SEV1</span><span class="chip">🎯 Identified</span></div>
+    <div class="row" style="font-size:13px">Next update due <span class="mono">15:45 IST</span><span class="overdue">⏰ Update overdue</span></div>
+    <div class="latest" style="font-size:13px"><b>Latest stakeholder update</b> · <span class="mono">15:15 IST</span><br>Card payments fail for all checkout users. Rolling back gateway config.</div>
+    <div class="feed" style="margin-top:8px">
+      <div class="item"><span class="aud">👥 Stakeholder</span> <span class="meta"><span class="mono">15:15 IST</span> · Sam Ortiz</span><div style="font-size:13px">Rolling back the payments-gateway config.</div></div>
+      <div class="item"><span class="aud">🔒 Internal</span> <span class="meta"><span class="mono">15:05 IST</span> · Alex Chen</span><div style="font-size:13px">Config v41 rollback prepared.</div></div>
+    </div>
+  </div>
+  <div class="sticky"><button class="btn">💬 Comment</button><button class="btn primary">✎ Post update</button></div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 7">
+  <h3>Annotations</h3>
+  <ul>
+    <li>Works at 360 px; nav collapses into a labelled menu — NFR-08</li>
+    <li>Sticky "Post update" always in reach: Post update → audience → Publish = 3 clicks — <code>AC-01.4</code></li>
+    <li>Overdue badge and next due in zone — <code>AC-04.3</code> <span class="tag">P1</span>, <code>AC-04.2</code></li>
+    <li>Latest stakeholder update — <code>AC-02.4</code></li>
+    <li>Audience labels — <code>AC-02.1</code></li>
+    <li>"＋ Declare" stays visible in the mobile top bar (app chrome; UX-COM-06)</li>
+  </ul>
+</aside>
+</div>
+</section>
+
+<!-- ============ SCREEN 8 ============ -->
+<section class="screen" aria-labelledby="s8">
+<h2 id="s8">Screen 8 — Pending approval and incident Slack channel <span class="tag">P2</span></h2>
+<div class="layout">
+<div class="frame">
+  <div class="browserbar"><span class="dots"><i></i><i></i><i></i></span><span class="url">tracker.internal/incidents/INC-2026-0042</span></div>
+  <div class="content">
+    <div class="card">
+      <div class="row"><span class="aud">👥 Stakeholder</span><span class="chip">⏳ Pending approval</span><span class="meta muted" style="font-size:12px">Submitted <span class="mono">15:52 IST</span> by Sam Ortiz</span></div>
+      <div style="margin-top:6px"><b>Status:</b> Mitigated · <b>Impact:</b> Card payments recovering… · <b>Next:</b> <span class="mono">16:22 IST</span></div>
+      <div class="hint">Not yet sent to subscribers, Slack channels or the status page.</div>
+      <div class="row" style="margin-top:8px"><button class="btn primary">✓ Approve and publish</button><span class="muted" style="font-size:12px">Who may approve: open point OP-4</span></div>
+    </div>
+    <div class="card">
+      <h3>Incident Slack channel</h3>
+      <div><span class="mono">#inc-2026-0042</span> · responders invited: Alex Chen, Sam Ortiz, Mei Tanaka</div>
+      <div class="hint">Key messages from this channel are copied to the timeline. Messages already posted in Slack are outside System Tracker's 90-day retention control.</div>
+    </div>
+  </div>
+</div>
+<aside class="ann" aria-label="Annotations for screen 8">
+  <h3>Annotations</h3>
+  <ul>
+    <li>Pending approval state; nothing sent until approved — <code>AC-07.1</code> <span class="tag">P2</span></li>
+    <li>Approver role unresolved — Blocked by OP-4</li>
+    <li>Channel name stored and shown, responders invited — <code>AC-10.1</code> <span class="tag">P2</span></li>
+    <li>Mirroring to timeline — <code>AC-10.2</code>; retention note — <code>AC-10.3</code></li>
+  </ul>
+</aside>
+</div>
+</section>
+
+</main>
+</body>
+</html>
