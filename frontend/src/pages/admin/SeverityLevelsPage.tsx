@@ -87,7 +87,7 @@ export function SeverityLevelsPage() {
                       onClick={() => setSaved(null)}
                       className="touch inline-flex min-h-8 items-center justify-center rounded-lg border border-[var(--input)] px-3 text-foreground no-underline hover:bg-muted max-sm:w-full"
                     >
-                      Edit<span className="sr-only"> {l.level}</span>
+                      Edit <span className="sr-only">{l.level}</span>
                     </Link>
                   </td>
                 </tr>

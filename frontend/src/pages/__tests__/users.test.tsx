@@ -39,8 +39,8 @@ describe('Users list and user form (T-ADM-018)', () => {
     expect(calls.find((c) => c.method === 'POST' && c.path === '/api/admin/users')?.body).toEqual({
       name: 'Lena Brooks', email: 'lena.brooks@example.com', timezone: 'Europe/London', role: 'responder', teamIds: ['t-web'],
     })
-    expect(await screen.findByRole('status')).toHaveTextContent('Lena Brooks was added.')
-    const row = screen.getByText('Lena Brooks').closest('tr')!
+    const row = (await screen.findByRole('cell', { name: 'Lena Brooks' })).closest('tr')!
+    expect(screen.getByRole('status')).toHaveTextContent('Lena Brooks was added.')
     expect(row).toHaveTextContent('Responder')
     expect(row).toHaveTextContent('Europe/London')
     expect(row).toHaveTextContent('Web')
@@ -95,8 +95,8 @@ describe('Users list and user form (T-ADM-018)', () => {
     await userEvent.selectOptions(screen.getByLabelText('Time zone'), 'America/New_York')
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
     expect(calls.find((c) => c.method === 'PATCH')?.body).toMatchObject({ role: 'responder', timezone: 'America/New_York' })
-    await screen.findByRole('status')
-    const row = screen.getByText('Jordan Lee').closest('tr')!
+    const row = (await screen.findByRole('cell', { name: 'Jordan Lee' })).closest('tr')!
+    expect(screen.getByRole('status')).toHaveTextContent('Changes to Jordan Lee were saved.')
     expect(row).toHaveTextContent('Responder')
     expect(row).toHaveTextContent('America/New_York')
   })
@@ -120,9 +120,9 @@ describe('Users list and user form (T-ADM-018)', () => {
     expect(calls.some((c) => c.path.endsWith('/deactivate'))).toBe(false)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Deactivate' }))
     await waitFor(() => expect(calls.some((c) => c.path === '/api/admin/users/u-sam/deactivate')).toBe(true))
-    const row = (await screen.findByText('Sam Ortiz')).closest('tr')!
+    const row = (await screen.findByRole('cell', { name: 'Sam Ortiz' })).closest('tr')!
     expect(row).toHaveTextContent('Inactive')
-    expect(screen.getByText('Tom Reyes').closest('tr')).toHaveTextContent('Inactive')
+    expect(screen.getByRole('cell', { name: 'Tom Reyes' }).closest('tr')).toHaveTextContent('Inactive')
     view.unmount()
 
     // Sam's next sign-in attempt lands on sign-in with the deactivated message.

@@ -8,3 +8,6 @@ dist
 .idea
 .vscode/*
 !.vscode/extensions.json
+.module-builder/
+test-results/
+playwright-report/

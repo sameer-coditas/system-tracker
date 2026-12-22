@@ -44,6 +44,7 @@ describe('App shell, Admin console and 403 page (T-ADM-017)', () => {
   it('TC-ADM-035 — Admin console navigation entries', async () => {
     mockApi({ ...signedInAs(priya), 'GET /api/admin/users': () => adminUsers })
     renderApp('/admin')
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/users'))
     const adminNav = await screen.findByRole('navigation', { name: 'Admin' })
     const links = within(adminNav).getAllByRole('link')
     const names = links.map((l) => l.textContent?.replace(/\s+/g, ' ').trim())
@@ -65,7 +66,7 @@ describe('App shell, Admin console and 403 page (T-ADM-017)', () => {
       const view = renderApp('/admin/users')
       expect(await screen.findByRole('heading', { level: 1, name: "You don't have access to this page" })).toBeInTheDocument()
       expect(screen.getByText('You need the Admin role to open this page.')).toBeInTheDocument()
-      expect(screen.getByText(`Your role is ${me.role === 'viewer' ? 'Viewer' : 'Responder'}.`)).toBeInTheDocument()
+      expect(screen.getByText((_, el) => el?.tagName === 'P' && el.textContent === `Your role is ${me.role === 'viewer' ? 'Viewer' : 'Responder'}.`)).toBeInTheDocument()
       expect(within(screen.getByRole('navigation', { name: 'Main' })).queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument()
       expect(screen.queryByText('jordan.lee@example.com')).not.toBeInTheDocument()
       expect(calls.some((c) => c.path.startsWith('/api/admin'))).toBe(false)

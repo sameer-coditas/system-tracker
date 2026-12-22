@@ -38,8 +38,8 @@ describe('Teams list and team form (T-ADM-019)', () => {
     expect(calls.find((c) => c.method === 'POST' && c.path === '/api/admin/teams')?.body).toEqual({
       name: 'Data', leadId: 'u-ravi', slackChannel: '#team-data', emailList: 'data@example.com', memberIds: ['u-ravi', 'u-mei'],
     })
-    expect(await screen.findByRole('status')).toHaveTextContent('Team Data was added.')
-    const row = screen.getByText('Data').closest('tr')!
+    const row = (await screen.findByRole('cell', { name: 'Data' })).closest('tr')!
+    expect(screen.getByRole('status')).toHaveTextContent('Team Data was added.')
     for (const text of ['Ravi Kumar', 'Mei Tanaka', '#team-data', 'data@example.com']) expect(row).toHaveTextContent(text)
   })
 
@@ -50,7 +50,7 @@ describe('Teams list and team form (T-ADM-019)', () => {
       'GET /api/teams': () => [...teams, { id: 't-evil', name: evil, lead: null, slackChannel: null, emailList: null, members: [] }],
     })
     const view = renderApp('/admin/teams')
-    expect(await screen.findByText(evil)).toBeInTheDocument()
+    expect(await screen.findByRole('cell', { name: evil })).toBeInTheDocument()
     expect(view.container.querySelector('script')).toBeNull()
   })
 

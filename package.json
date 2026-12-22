@@ -10,7 +10,8 @@
     "dev:backend": "npm run dev --workspace backend",
     "build": "npm run build --workspaces",
     "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test"
   },
   "engines": {
     "node": ">=24"

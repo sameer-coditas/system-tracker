@@ -23,21 +23,21 @@ export function AppShell() {
   const { signOut } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  // Menus remember the page they were opened on, so they close on navigation.
+  const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null)
+  const [userMenuOpenOn, setUserMenuOpenOn] = useState<string | null>(null)
+  const menuOpen = menuOpenOn === location.pathname
+  const userMenuOpen = userMenuOpenOn === location.pathname
+  const setMenuOpen = (f: (o: boolean) => boolean) => setMenuOpenOn(f(menuOpen) ? location.pathname : null)
+  const setUserMenuOpen = (v: boolean | ((o: boolean) => boolean)) =>
+    setUserMenuOpenOn((typeof v === 'function' ? v(userMenuOpen) : v) ? location.pathname : null)
   const userMenuRef = useRef<HTMLDivElement>(null)
-
-  // Close menus on navigation.
-  useEffect(() => {
-    setMenuOpen(false)
-    setUserMenuOpen(false)
-  }, [location.pathname])
 
   useEffect(() => {
     if (!userMenuOpen) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setUserMenuOpen(false)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setUserMenuOpenOn(null)
     const onClick = (e: MouseEvent) => {
-      if (!userMenuRef.current?.contains(e.target as Node)) setUserMenuOpen(false)
+      if (!userMenuRef.current?.contains(e.target as Node)) setUserMenuOpenOn(null)
     }
     document.addEventListener('keydown', onKey)
     document.addEventListener('mousedown', onClick)
@@ -100,7 +100,7 @@ export function AppShell() {
         <button
           type="button"
           aria-label="Notifications"
-          className="touch inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-[var(--input)] px-2"
+          className="touch inline-flex min-h-8 min-w-8 max-sm:min-w-11 items-center justify-center rounded-lg border border-[var(--input)] px-2"
         >
           <Glyph>🔔</Glyph>
         </button>

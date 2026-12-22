@@ -26,7 +26,7 @@ Status values: **To do** / **In progress** / **Done** / **Blocked (OP-n)**.
 
 | ID | Task | Traces to | Depends on | Verify | Status | Updated |
 |---|---|---|---|---|---|---|
-| T-INT-001 | Write automated tests for the P0 cases in test-cases.md (TC-INT-001 to TC-INT-006, 009, 012, 014 to 019, 021, 053 email part, 055, 056), pending until features exist. Skip blocked TC-INT-011 and TC-INT-020. | AC-02.1 to AC-02.7 | — | Tests exist, run, and fail for the right reason | To do | — |
+| T-INT-001 | Write automated tests for the P0 cases in test-cases.md (TC-INT-001 to TC-INT-006, 009, 012, 014 to 019, 021, 053 email part, 055, 056), pending until features exist. Skip blocked TC-INT-011 and TC-INT-020. | AC-02.1 to AC-02.7 | — | Tests exist, run, and fail for the right reason | In progress | 2026-12-22 |
 | T-INT-002 | Data model: Notification (recipient, channel, subject, body, link, related incident if any, delivery state, attempts, last error, read flag, created at in UTC); integration configuration record (email settings now; Slack later), with secrets encrypted. | AC-02.1, AC-02.4, AC-02.7, BR-4 | 01-access-administration: user model available | Migrations apply and re-run cleanly; TC-INT-001 data checks pass | To do | — |
 | T-INT-003 | "Send notification" service for all modules: validate recipients and channels (in-app, email, Slack DM, Slack channel only), create one record per recipient per channel, enqueue, return at once. | AC-02.1, AC-02.6, BR-1, BR-2, BR-3 | T-INT-002 | TC-INT-001, 002, 017 pass | To do | — |
 | T-INT-004 | Queue worker for in-app delivery and live push to the browser (WebSocket/SSE) within 2 s. | AC-02.2, NFR-03 | T-INT-003 | TC-INT-003 passes | To do | — |

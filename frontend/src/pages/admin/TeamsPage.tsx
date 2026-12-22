@@ -64,7 +64,7 @@ export function TeamsPage() {
                     to={`/admin/teams/${encodeURIComponent(t.id)}`}
                     className="touch inline-flex min-h-8 items-center justify-center rounded-lg border border-[var(--input)] px-3 text-foreground no-underline hover:bg-muted max-sm:w-full"
                   >
-                    Edit<span className="sr-only"> {t.name}</span>
+                    Edit <span className="sr-only">{t.name}</span>
                   </Link>
                 </td>
               </tr>

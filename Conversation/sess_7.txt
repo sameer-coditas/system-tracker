@@ -1,0 +1,2758 @@
+▗ ▗   ▖ ▖  Claude Code v2.1.345
+           Opus 5.5 · Claude Team
+ ▘▘   ▝▝   ~/WorkLab/B36-Assignment
+
+
+❯ We have all the modules in module folder, each module has it's own design,    
+  plan, test case, specs etc. Do not assume name as given, check yourself to be 
+  sure. We also have frontend and backend scafolding available outside the      
+  module in root directory. Your job is to                                      
+                                                                                
+  - Check module-build skill, check how this skill can be used to build this    
+  module end to end (FE + BE)                                                   
+  - Write test cases for both FE and BE                                         
+  - Use plan.md to get the details of how we are going to implement this module 
+  - populate frontend code in frontend repo, backend code in backend repo       
+  - Do not deviate from plan created, plan is the source of truth for you       
+  - Run the check once implementation is complete, like lint, tests, gates etc  
+  - Update the task.md as you go.                                               
+  - Write playwright test cases and test in headless chrome, update the task    
+  tracker with issue, or success/failure of module                              
+                                                                                
+  Expectations                                                                  
+  - At the end of the session, it expected to see the module/feature in work    
+  - Start with test cases considering TDD approach for both FE and BE           
+                                                                                
+  Start with one module first time, we later decide to start all in parallel.   
+
+  Searched for 1 pattern, read 1 file, listed 2 directories, ran 1 shell command (ctrl+o to expand)
+
+⏺ I'm starting on 01-access-administration since every other module depends on
+  it. The repo uses Plan.md and tasks.md, so I'll track progress in tasks.md,
+  add Playwright headless E2E, and leave the three blocked tasks as they are
+  while I check the scaffolding and test cases. · summary
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Postgres 14 is running on the machine and Playwright's Chromium is already
+  installed, so the integration tests and the E2E tests can both run. Next I'm
+  reading the test cases, design and UX review.
+
+  Read 1 file, ran 6 shell commands (ctrl+o to expand)
+
+⏺ I've read the module 01 docs and am building the MVP scope (T-ADM-001 to 025,
+  minus three blocked tasks), with the API under /api/ and an OIDC/SAML test
+  IdP; several test cases wait on modules 04, 05 and 07, so I'll check the
+  toolchain versions next. · summary
+
+  Listed 1 directory, ran 2 shell commands (ctrl+o to expand)
+
+⏺ TypeScript 7 emits decorator metadata, but since Vitest uses oxc, I'll set
+  explicit types on each @Column instead. Next I'm checking the current docs for
+  TypeORM 1.x, openid-client, node-saml and Vitest. · summary
+
+  Called context7 7 times (ctrl+o to expand)
+
+⏺ The docs confirmed the auth setup: node-saml takes a bare PEM key, and
+  openid-client v6 needs allowInsecureRequests for the local http mock. I'm
+  installing the dependencies next. · summary
+
+⏺ Bash(cd /Users/sameerkhan/WorkLab/B36-Assignment && npm install --workspace
+      backend openid-client @node-saml/node-saml cookie-parser helmet 2>&1 |
+      grep -v "npm warn"…)
+  ⎿    run `npm fund` for details
+
+     found 0 vulnerabilities
+     … +38 lines (ctrl+o to expand)
+  ⎿  Updated frontend/package.json +7 -1
+      18      "radix-ui": "^1.9.1",
+      19      "react": "^19.3.1",
+      20      "react-dom": "^19.3.1",
+      21 +    "react-router": "^8.5.5",                                  
+      22      "shadcn": "^4.24.1",
+      23      "tailwindcss": "^4.3.5",
+      24      "tw-animate-css": "^1.5.0"
+      25    },
+      26    "devDependencies": {
+      27 +    "@testing-library/jest-dom": "^8.0.0",                     
+      28 +    "@testing-library/react": "^16.3.3",                       
+      29 +    "@testing-library/user-event": "^14.6.15",                 
+      30      "@types/node": "^26.6.12",
+      31      "@types/react": "^19.3.4",
+      32      "@types/react-dom": "^19.3.0",
+      33      "@vitejs/plugin-react": "^6.3.1",
+      34 +    "jsdom": "^31.3.0",                                        
+      35      "oxlint": "^1.98.0",
+      36      "typescript": "~7.1.2",
+      32 -    "vite": "^8.4.5"                                           
+      37 +    "vite": "^8.4.5",                                          
+      38 +    "vitest": "^5.1.2"                                         
+      39    }
+      40  }
+  ⎿  Updated backend/package.json +11 -1
+      10      "dev": "tsc && (tsc --watch --preserveWatchOutput & node --
+          env-file-if-exists=.env --watch dist/index.js)"
+      11    },
+      12    "dependencies": {
+      13 +    "@node-saml/node-saml": "^5.2.0",                          
+      14 +    "cookie-parser": "^1.4.7",                                 
+      15      "express": "^5.3.0",
+      16 +    "helmet": "^9.0.0",                                        
+      17 +    "openid-client": "^6.9.1",                                 
+      18      "pg": "^8.23.1",
+      19      "reflect-metadata": "^0.2.2",
+      20      "typeorm": "^1.1.4"
+      21    },
+      22    "devDependencies": {
+      23 +    "@types/cookie-parser": "^1.4.10",                         
+      24      "@types/express": "^5.0.6",
+      25      "@types/node": "^26.6.12",
+      21 -    "typescript": "^7.1.2"                                     
+      26 +    "@types/supertest": "^7.2.1",                              
+      27 +    "jose": "^6.3.1",                                          
+      28 +    "supertest": "^7.3.2",                                     
+      29 +    "typescript": "^7.1.2",                                    
+      30 +    "vitest": "^5.1.2",                                        
+      31 +    "xml-crypto": "^6.4.0"                                     
+      32    }
+      33  }
+  ⎿  … +1 file changed
+     package-lock.json
+  ⎿  (timeout 5m)
+
+⏺ Bash(npm install -D --include-workspace-root=false @playwright/test
+      @axe-core/playwright 2>&1 | grep -v "npm warn" | tail -3; node -p
+      "require('./node_modules/@playw…)
+  ⎿    run `npm fund` for details
+
+     found 0 vulnerabilities
+     … +9 lines (ctrl+o to expand)
+  ⎿  Updated package.json +4
+      13    },
+      14    "engines": {
+      15      "node": ">=24"
+      16 +  },                                                           
+      17 +  "devDependencies": {                                         
+      18 +    "@axe-core/playwright": "^4.14.1",                         
+      19 +    "@playwright/test": "^1.66.1"                              
+      20    }
+      21  }
+  ⎿  Updated package-lock.json +75
+       9          "frontend",
+      10          "backend"
+      11        ],
+      12 +      "devDependencies": {                                     
+      13 +        "@axe-core/playwright": "^4.14.1",                     
+      14 +        "@playwright/test": "^1.66.1"                          
+      15 +      },                                                       
+      16        "engines": {
+      17          "node": ">=24"
+      18        }
+     ...
+       79        "dev": true,
+       80        "license": "MIT"
+       81      },
+       82 +    "node_modules/@axe-core/playwright": {                    
+       83 +      "version": "4.14.1",                                    
+       84 +      "resolved": "https://registry.npmjs.org/@axe-core/playwr
+          +ight/-/playwright-4.14.1.tgz",                                
+       85 +      "integrity": "sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVy
+          +OKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==",       
+       86 +      "dev": true,                                            
+       87 +      "license": "MPL-2.0",                                   
+       88 +      "dependencies": {                                       
+       89 +        "axe-core": "~4.14.1"                                 
+       90 +      },                                                      
+       91 +      "engines": {                                            
+       92 +        "node": ">=22.12.0"                                   
+       93 +      },                                                      
+       94 +      "peerDependencies": {                                   
+       95 +        "playwright-core": ">= 1.0.0"                         
+       96 +      }                                                       
+       97 +    },                                                        
+       98      "node_modules/@babel/code-frame": {
+       99        "version": "7.29.20",
+      100        "resolved": "https://registry.npmjs.org/@babel/code-fram
+           e/-/code-frame-7.29.20.tgz",
+     ...
+      1278          "@noble/hashes": "^1.1.5"
+      1279        }
+      1280      },
+      1281 +    "node_modules/@playwright/test": {                       
+      1282 +      "version": "1.66.1",                                   
+      1283 +      "resolved": "https://registry.npmjs.org/@playwright/tes
+           +t/-/test-1.66.1.tgz",                                        
+      1284 +      "integrity": "sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9V
+           +FLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==",     
+      1285 +      "dev": true,                                           
+     … +65 lines (ctrl+o to expand)
+  ⎿  (timeout 5m)
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Dev and test databases are set up and dependencies are installed. TC-ADM-030
+  expects "IST" and "GMT" labels, but Intl usually shows Asia/Kolkata as
+  "GMT+5:30", so I'm checking what Node actually returns before writing the time
+  helper. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Node only exposes "IST" via the en-IN locale, so the time helper will try a
+  few English locales and fall back to a "GMT+9"-style label. I'm marking the
+  build as started in tasks.md, then writing the API contract so backend and
+  frontend can proceed in parallel. · summary
+
+⏺ Bash(cd
+      /Users/sameerkhan/WorkLab/B36-Assignment/modules/01-access-administration
+      && python3 - <<'EOF'
+      import re…)
+  ⎿  29:| T-ADM-001 | Write automated tests for all P0 cases in test-cases.
+     md (TC-ADM-001 to TC-ADM-042, TC-ADM-054 to TC-ADM-059), marked pendin
+     g until their feature exists. Skip blocked cases TC-ADM-004, TC-ADM-00
+     … +7 lines (ctrl+o to expand)
+  ⎿  Updated modules/01-access-administration/tasks.md +1 -1
+      26 
+      27  | ID | Task | Traces to | Depends on | Verify | Status | Update
+          d |
+      28  |---|---|---|---|---|---|---|
+      29 -| T-ADM-001 | Write automated tests for all P0 cases in test-ca
+         -ses.md (TC-ADM-001 to TC-ADM-042, TC-ADM-054 to TC-ADM-059), ma
+         -rked pending until their feature exists. Skip blocked cases TC-
+         -ADM-004, TC-ADM-008, TC-ADM-034 and P1 case TC-ADM-011. | AC-01
+         -.x to AC-04.x | — | Tests exist, run, and fail for the right re
+         -ason (feature missing) | To do | — |                           
+      29 +| T-ADM-001 | Write automated tests for all P0 cases in test-ca
+         +ses.md (TC-ADM-001 to TC-ADM-042, TC-ADM-054 to TC-ADM-059), ma
+         +rked pending until their feature exists. Skip blocked cases TC-
+         +ADM-004, TC-ADM-008, TC-ADM-034 and P1 case TC-ADM-011. | AC-01
+         +.x to AC-04.x | — | Tests exist, run, and fail for the right re
+         +ason (feature missing) | In progress | 2026-12-22 |            
+      30  | T-ADM-002 | Data model: User (id, name, email, time zone, glo
+          bal role, active flag, teams), Team (id, name, members, lead, S
+          lack channel, email list), team membership link, severity defin
+          ition (level, definition, example, paging rule, update cadence,
+           postmortem required). One global role per user, limited to Adm
+          in / Responder / Viewer. | AC-02.1, AC-03.1, AC-03.2, AC-04.1,
+          BR-1 | — | Migrations apply cleanly on an empty database and re
+          -run without change; TC-ADM-013 passes | To do | — |
+      31  | T-ADM-003 | Seed the four default severity levels from requir
+          ement.md §7, only if no levels exist. | AC-04.1 | T-ADM-002 | T
+          C-ADM-038 passes; running the seed twice leaves exactly four le
+          vels | To do | — |
+      32  | T-ADM-004 | SSO sign-in (OIDC and SAML), session creation, si
+          gn-out; reject deactivated users. | AC-01.1, AC-03.1 | T-ADM-00
+          2 | TC-ADM-001, 002, 003, 029 pass | To do | — |
+
+  Made 1 scratchpad edit +54 (ctrl+o to expand)
+
+⏺ The contract is done, and I'm handing the frontend to a background fork while
+  I build the backend and its tests. I'll update tasks.md and the module docs
+  myself, since the fork won't touch them. · summary
+
+⏺ fork(Build module 01 frontend)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+⏺ Frontend build is running in the background. Now the backend. Next I'm
+  checking Vitest 5 config details for DB-backed tests.
+
+  Called context7 (ctrl+o to expand)
+
+⏺ Vitest config is clear. I'm writing the backend now, starting with config,
+  entities and the data source.
+
+⏺ Bash(cd /Users/sameerkhan/WorkLab/B36-Assignment/backend && rm -f
+      src/*/.gitkeep && mkdir -p src/config src/entities src/migrations
+      src/services/auth src/middlewares…)
+  ⎿  ok
+  ⎿  Deleted backend/src/config/.gitkeep
+  ⎿  Deleted backend/src/controllers/.gitkeep
+  ⎿  Deleted backend/src/entities/.gitkeep
+  ⎿  Deleted backend/src/middlewares/.gitkeep
+  ⎿  Deleted backend/src/migrations/.gitkeep
+  ⎿  … +4 files changed
+     backend/src/routes/.gitkeep (deleted)
+     backend/src/services/.gitkeep (deleted)
+     backend/src/config/env.ts
+     +1 more
+  ⎿  (another command ran in this repository at the same time; a change 
+     made by either may show under either result)
+
+⏺ Bash(cd /Users/sameerkhan/WorkLab/B36-Assignment/backend/src/entities && cat >
+      roles.ts <<'EOF'
+      // BR-1 / AC-02.1: exactly three global roles. Incident roles (IC, Co…)
+  ⎿  ok
+  ⎿  Created backend/src/entities/roles.ts +7
+      1 +// BR-1 / AC-02.1: exactly three global roles. Incident roles (I
+        +C, Comms Lead, Scribe, SME) are not global roles.               
+      2 +export const GLOBAL_ROLES = ["admin", "responder", "viewer"] as 
+        +const;                                                          
+      3 +export type GlobalRole = (typeof GLOBAL_ROLES)[number];         
+      4 +                                                                
+      5 +export function isGlobalRole(value: unknown): value is GlobalRol
+        +e {                                                             
+      6 +  return typeof value === "string" && (GLOBAL_ROLES as readonly 
+        +string[]).includes(value);                                      
+      7 +}                                                               
+  ⎿  Created backend/src/entities/User.ts +36
+       1 +import { Column, CreateDateColumn, Entity, Index, OneToMany, Pr
+         +imaryGeneratedColumn, UpdateDateColumn } from "typeorm";       
+       2 +import type { GlobalRole } from "./roles";                     
+       3 +import type { TeamMembership } from "./TeamMembership";        
+       4 +                                                               
+       5 +@Entity({ name: "users" })                                     
+       6 +export class User {                                            
+       7 +  @PrimaryGeneratedColumn("uuid")                              
+       8 +  id: string;                                                  
+       9 +                                                               
+      10 +  @Column({ type: "varchar", length: 200 })                    
+      11 +  name: string;                                                
+      12 +                                                               
+      13 +  @Index({ unique: true })                                     
+      14 +  @Column({ type: "varchar", length: 320 })                    
+      15 +  email: string;                                               
+      16 +                                                               
+      17 +  /** IANA time zone, e.g. Asia/Kolkata. */                    
+      18 +  @Column({ type: "varchar", length: 64 })                     
+      19 +  timezone: string;                                            
+      20 +                                                               
+      21 +  @Index()                                                     
+      22 +  @Column({ name: "global_role", type: "varchar", length: 16 })
+      23 +  role: GlobalRole;                                            
+      24 +                                                               
+      25 +  @Column({ type: "boolean", default: true })                  
+      26 +  active: boolean;                                             
+      27 +                                                               
+      28 +  @OneToMany("TeamMembership", "user")                         
+      29 +  memberships?: TeamMembership[];                              
+      30 +                                                               
+      31 +  @CreateDateColumn({ name: "created_at", type: "timestamptz" }
+         +)                                                              
+      32 +  createdAt: Date;                                             
+      33 +                                                               
+      34 +  @UpdateDateColumn({ name: "updated_at", type: "timestamptz" }
+         +)                                                              
+      35 +  updatedAt: Date;                                             
+      36 +}                                                              
+  ⎿  Created backend/src/entities/Team.ts +35
+       1 +import { Column, CreateDateColumn, Entity, Index, JoinColumn, M
+         +anyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn }
+         + from "typeorm";                                               
+       2 +import type { User } from "./User";                            
+       3 +import type { TeamMembership } from "./TeamMembership";        
+       4 +                                                               
+       5 +@Entity({ name: "teams" })                                     
+       6 +export class Team {                                            
+       7 +  @PrimaryGeneratedColumn("uuid")                              
+       8 +  id: string;                                                  
+       9 +                                                               
+      10 +  @Index()                                                     
+      11 +  @Column({ type: "varchar", length: 200 })                    
+      12 +  name: string;                                                
+      13 +                                                               
+      14 +  @Column({ name: "lead_id", type: "uuid", nullable: true })   
+      15 +  leadId: string | null;                                       
+      16 +                                                               
+      17 +  @ManyToOne("User", { nullable: true, onDelete: "SET NULL" }) 
+      18 +  @JoinColumn({ name: "lead_id" })                             
+      19 +  lead?: User | null;                                          
+      20 +                                                               
+      21 +  @Column({ name: "slack_channel", type: "varchar", length: 200
+         +, nullable: true })                                            
+      22 +  slackChannel: string | null;                                 
+      23 +                                                               
+      24 +  @Column({ name: "email_list", type: "varchar", length: 320, n
+         +ullable: true })                                               
+      25 +  emailList: string | null;                                    
+      26 +                                                               
+      27 +  @OneToMany("TeamMembership", "team")                         
+      28 +  memberships?: TeamMembership[];                              
+      29 +                                                               
+      30 +  @CreateDateColumn({ name: "created_at", type: "timestamptz" }
+         +)                                                              
+      31 +  createdAt: Date;                                             
+      32 +                                                               
+      33 +  @UpdateDateColumn({ name: "updated_at", type: "timestamptz" }
+         +)                                                              
+      34 +  updatedAt: Date;                                             
+      35 +}                                                              
+  ⎿  Created backend/src/entities/TeamMembership.ts +21
+       1 +import { Entity, JoinColumn, ManyToOne, PrimaryColumn } from "t
+         +ypeorm";                                                       
+       2 +import type { Team } from "./Team";                            
+       3 +import type { User } from "./User";                            
+       4 +                                                               
+       5 +/** One row per team–user pair (Plan §4.1). */                 
+       6 +@Entity({ name: "team_memberships" })                          
+       7 +export class TeamMembership {                                  
+       8 +  @PrimaryColumn({ name: "team_id", type: "uuid" })            
+       9 +  teamId: string;                                              
+      10 +                                                               
+      11 +  @PrimaryColumn({ name: "user_id", type: "uuid" })            
+      12 +  userId: string;                                              
+      13 +                                                               
+      14 +  @ManyToOne("Team", "memberships", { onDelete: "CASCADE" })   
+      15 +  @JoinColumn({ name: "team_id" })                             
+      16 +  team?: Team;                                                 
+      17 +                                                               
+      18 +  @ManyToOne("User", "memberships", { onDelete: "CASCADE" })   
+      19 +  @JoinColumn({ name: "user_id" })                             
+      20 +  user?: User;                                                 
+      21 +}                                                              
+  ⎿  Created backend/src/entities/SeverityDefinition.ts +46
+       1 +import { Column, Entity, PrimaryColumn, UpdateDateColumn } from
+         + "typeorm";                                                    
+       2 +                                                               
+       3 +export const SEVERITY_LEVELS = ["SEV1", "SEV2", "SEV3", "SEV4"]
+         + as const;                                                     
+       4 +export type SeverityLevel = (typeof SEVERITY_LEVELS)[number];  
+       5 +                                                               
+       6 +// ASSUMPTION (spec silent, KI-ADM-3): allowed paging rules and
+         + cadences are the values of requirement.md §7.                 
+       7 +export const PAGING_RULES = {                                  
+       8 +  immediate_all_hours: "Primary on-call immediately, all hours"
+         +,                                                              
+       9 +  business_hours: "Business hours",                            
+      10 +  no_page: "No page",                                          
+      11 +} as const;                                                    
+      12 +export type PagingRule = keyof typeof PAGING_RULES;            
+      13 +                                                               
+      14 +export const UPDATE_CADENCES = {                               
+      15 +  every_30_min: { label: "Every 30 min", minutes: 30 },        
+      16 +  every_60_min: { label: "Every 60 min", minutes: 60 },        
+      17 +  on_status_change: { label: "On status change", minutes: null 
+         +},                                                             
+      18 +} as const;                                                    
+      19 +export type UpdateCadence = keyof typeof UPDATE_CADENCES;      
+      20 +                                                               
+      21 +@Entity({ name: "severity_definitions" })                      
+      22 +export class SeverityDefinition {                              
+      23 +  @PrimaryColumn({ type: "varchar", length: 8 })               
+      24 +  level: SeverityLevel;                                        
+      25 +                                                               
+      26 +  @Column({ type: "smallint" })                                
+      27 +  rank: number;                                                
+      28 +                                                               
+      29 +  @Column({ type: "text" })                                    
+      30 +  definition: string;                                          
+      31 +                                                               
+      32 +  @Column({ type: "text" })                                    
+      33 +  example: string;                                             
+      34 +                                                               
+      35 +  @Column({ name: "paging_rule", type: "varchar", length: 32 })
+      36 +  pagingRule: PagingRule;                                      
+      37 +                                                               
+      38 +  @Column({ name: "update_cadence", type: "varchar", length: 32
+         + })                                                            
+      39 +  updateCadence: UpdateCadence;                                
+      40 +                                                               
+     … +6 lines (ctrl+o to expand)
+  ⎿  … +3 files changed
+     backend/src/entities/PasswordCredential.ts
+     backend/src/entities/Session.ts
+     backend/src/entities/index.ts
+
+⏺ Next: migrations (idempotent DDL and the severity seed) and the data source.
+
+⏺ Bash(cd /Users/sameerkhan/WorkLab/B36-Assignment/backend/src && cat >
+      migrations/1766361600000-AccessAdministration.ts <<'EOF'
+      import type { MigrationInterface, Quer…)
+  ⎿  ok
+  ⎿  Created frontend/vitest.config.ts +17
+       1 +import path from 'path'                                        
+       2 +import react from '@vitejs/plugin-react'                       
+       3 +import { defineConfig } from 'vitest/config'                   
+       4 +                                                               
+       5 +export default defineConfig({                                  
+       6 +  plugins: [react()],                                          
+       7 +  resolve: {                                                   
+       8 +    alias: {                                                   
+       9 +      '@': path.resolve(import.meta.dirname, './src'),         
+      10 +    },                                                         
+      11 +  },                                                           
+      12 +  test: {                                                      
+      13 +    environment: 'jsdom',                                      
+      14 +    setupFiles: './src/test/setup.ts',                         
+      15 +    include: ['src/**/__tests__/**/*.test.{ts,tsx}'],          
+      16 +  },                                                           
+      17 +})                                                             
+  ⎿  Created frontend/src/test/setup.ts +9
+      1 +import '@testing-library/jest-dom/vitest'                       
+      2 +import { cleanup } from '@testing-library/react'                
+      3 +import { afterEach, vi } from 'vitest'                          
+      4 +                                                                
+      5 +afterEach(() => {                                               
+      6 +  cleanup()                                                     
+      7 +  vi.unstubAllGlobals()                                         
+      8 +  vi.restoreAllMocks()                                          
+      9 +})                                                              
+  ⎿  Created backend/src/migrations/1766361600000-AccessAdministration.ts
+     +79
+       1 +import type { MigrationInterface, QueryRunner } from "typeorm";
+       2 +                                                               
+       3 +/** T-ADM-002: users, teams, team memberships, severity definit
+         +ions, password credentials, sessions. Idempotent. */           
+       4 +export class AccessAdministration1766361600000 implements Migra
+         +tionInterface {                                                
+       5 +  name = "AccessAdministration1766361600000";                  
+       6 +                                                               
+       7 +  async up(q: QueryRunner): Promise<void> {                    
+       8 +    await q.query(`CREATE EXTENSION IF NOT EXISTS pgcrypto`);  
+       9 +    await q.query(`                                            
+      10 +      CREATE TABLE IF NOT EXISTS users (                       
+      11 +        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),         
+      12 +        name varchar(200) NOT NULL,                            
+      13 +        email varchar(320) NOT NULL,                           
+      14 +        timezone varchar(64) NOT NULL,                         
+      15 +        global_role varchar(16) NOT NULL CONSTRAINT users_globa
+         +l_role_check CHECK (global_role IN ('admin','responder','viewer
+         +')),                                                           
+      16 +        active boolean NOT NULL DEFAULT true,                  
+      17 +        created_at timestamptz NOT NULL DEFAULT now(),         
+      18 +        updated_at timestamptz NOT NULL DEFAULT now()          
+      19 +      )`);                                                     
+      20 +    await q.query(`CREATE UNIQUE INDEX IF NOT EXISTS users_emai
+         +l_uq ON users (lower(email))`);                                
+      21 +    await q.query(`CREATE INDEX IF NOT EXISTS users_global_role
+         +_idx ON users (global_role)`);                                 
+      22 +                                                               
+      23 +    await q.query(`                                            
+      24 +      CREATE TABLE IF NOT EXISTS teams (                       
+      25 +        id uuid PRIMARY KEY DEFAULT gen_random_uuid(),         
+      26 +        name varchar(200) NOT NULL,                            
+      27 +        lead_id uuid NULL REFERENCES users(id) ON DELETE SET NU
+         +LL,                                                            
+      28 +        slack_channel varchar(200) NULL,                       
+      29 +        email_list varchar(320) NULL,                          
+      30 +        created_at timestamptz NOT NULL DEFAULT now(),         
+      31 +        updated_at timestamptz NOT NULL DEFAULT now()          
+      32 +      )`);                                                     
+      33 +    await q.query(`CREATE INDEX IF NOT EXISTS teams_name_idx ON
+         + teams (name)`);                                               
+      34 +                                                               
+      35 +    await q.query(`                                            
+      36 +      CREATE TABLE IF NOT EXISTS team_memberships (            
+      37 +        team_id uuid NOT NULL REFERENCES teams(id) ON DELETE CA
+         +SCADE,                                                         
+      38 +        user_id uuid NOT NULL REFERENCES users(id) ON DELETE CA
+         +SCADE,                                                         
+      39 +        PRIMARY KEY (team_id, user_id)                         
+      40 +      )`);                                                     
+     … +39 lines (ctrl+o to expand)
+  ⎿  Created backend/src/migrations/1766361600001-SeedSeverityLevels.ts +23
+       1 +import type { MigrationInterface, QueryRunner } from "typeorm";
+       2 +import { DEFAULT_SEVERITY_LEVELS } from "../services/severity-d
+         +efaults";                                                      
+       3 +                                                               
+       4 +/** T-ADM-003: seed the four default levels of requirement.md §
+         +7, only if no levels exist. */                                 
+       5 +export class SeedSeverityLevels1766361600001 implements Migrati
+         +onInterface {                                                  
+       6 +  name = "SeedSeverityLevels1766361600001";                    
+       7 +                                                               
+       8 +  async up(q: QueryRunner): Promise<void> {                    
+       9 +    const [{ count }] = await q.query(`SELECT count(*)::int AS 
+         +count FROM severity_definitions`);                             
+      10 +    if (count > 0) return;                                     
+      11 +    for (const s of DEFAULT_SEVERITY_LEVELS) {                 
+      12 +      await q.query(                                           
+      13 +        `INSERT INTO severity_definitions (level, rank, definit
+         +ion, example, paging_rule, update_cadence, postmortem_required)
+      14 +         VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (level) DO N
+         +OTHING`,                                                       
+      15 +        [s.level, s.rank, s.definition, s.example, s.pagingRule
+         +, s.updateCadence, s.postmortemRequired],                      
+      16 +      );                                                       
+      17 +    }                                                          
+      18 +  }                                                            
+      19 +                                                               
+      20 +  async down(): Promise<void> {                                
+      21 +    // Seed data is left in place; the table itself is dropped 
+         +by the schema migration's down().                              
+      22 +  }                                                            
+      23 +}                                                              
+  ⎿  Created backend/src/services/severity-defaults.ts +39
+       1 +import type { PagingRule, SeverityLevel, UpdateCadence } from "
+         +../entities/SeverityDefinition";                               
+       2 +                                                               
+       3 +export interface SeverityDefaults {                            
+       4 +  level: SeverityLevel;                                        
+       5 +  rank: number;                                                
+       6 +  definition: string;                                          
+       7 +  example: string;                                             
+       8 +  pagingRule: PagingRule;                                      
+       9 +  updateCadence: UpdateCadence;                                
+      10 +  postmortemRequired: boolean;                                 
+      11 +}                                                              
+      12 +                                                               
+      13 +/** requirement.md §7 — default, configurable (AC-04.1). */    
+      14 +export const DEFAULT_SEVERITY_LEVELS: readonly SeverityDefaults
+         +[] = [                                                         
+      15 +  {                                                            
+      16 +    level: "SEV1", rank: 1,                                    
+      17 +    definition: "Critical: core service down or data loss/secur
+         +ity breach affecting many customers",                          
+      18 +    example: "Checkout unavailable for all users",             
+      19 +    pagingRule: "immediate_all_hours", updateCadence: "every_30
+         +_min", postmortemRequired: true,                               
+      20 +  },                                                           
+      21 +  {                                                            
+      22 +    level: "SEV2", rank: 2,                                    
+      23 +    definition: "Major: significant degradation or a key featur
+         +e down for a subset of users",                                 
+      24 +    example: "Payments failing in one region",                 
+      25 +    pagingRule: "immediate_all_hours", updateCadence: "every_60
+         +_min", postmortemRequired: true,                               
+      26 +  },                                                           
+      27 +  {                                                            
+      28 +    level: "SEV3", rank: 3,                                    
+      29 +    definition: "Minor: limited impact, workaround exists",    
+      30 +    example: "Report export slow",                             
+      31 +    pagingRule: "business_hours", updateCadence: "on_status_cha
+         +nge", postmortemRequired: false,                               
+      32 +  },                                                           
+      33 +  {                                                            
+      34 +    level: "SEV4", rank: 4,                                    
+      35 +    definition: "Low: cosmetic or internal-only, no customer im
+         +pact",                                                         
+      36 +    example: "Internal dashboard broken",                      
+      37 +    pagingRule: "no_page", updateCadence: "on_status_change", p
+         +ostmortemRequired: false,                                      
+      38 +  },                                                           
+      39 +];                                                             
+  ⎿  … +1 file changed
+     backend/src/config/data-source.ts
+  ⎿  (another command ran in this repository at the same time; a change 
+     made by either may show under either result)
+
+⏺ The schema and seed are written. The mock SSO provider comes next, since
+  TC-002/003 depend on it. I'm checking the xml-crypto v6 signing API so the
+  test SAML assertions are valid.
+
+  Called context7 (ctrl+o to expand)
+
+⏺ Write(backend/test-support/mock-idp.mts)  ⎿  Wrote 265 lines to backend/test-support/mock-idp.mts
+      1 // Test SSO provider (test-cases.md §2 "Sign-in configuration"): 
+        one HTTP server offering
+      2 // OIDC (authorization code + PKCE, form_post) and SAML 2.0 (HTTP
+        -POST binding, signed assertions).
+      3 // Used by the backend integration tests and by the Playwright E2
+        E run. Never part of the production build.
+      4 //
+      5 // Standalone:  node backend/test-support/mock-idp.mts   (env: MO
+        CK_IDP_PORT, MOCK_IDP_CLIENT_ID,
+      6 //              MOCK_IDP_CLIENT_SECRET, MOCK_IDP_SAML_ACS, MOCK_I
+     … +260 lines (~13 KB) (ctrl+o to expand)
+
+⏺ The mock SSO provider is written. Next, the backend tests go in before any
+  service code (TDD): Vitest config, shared fixtures from test-cases §2, then
+  one test per TC.
+
+⏺ Bash(cd /Users/sameerkhan/WorkLab/B36-Assignment/backend && cat >
+      vitest.config.ts <<'EOF'
+      import { existsSync } from "node:fs";…)
+  ⎿  ok
+  ⎿  Created backend/vitest.config.ts +16
+       1 +import { existsSync } from "node:fs";                          
+       2 +import { defineConfig } from "vitest/config";                  
+       3 +                                                               
+       4 +// Local, untracked test settings (e.g. TEST_DATABASE_URL) — se
+         +e .env.example.                                                
+       5 +if (existsSync(".env.test")) process.loadEnvFile(".env.test"); 
+       6 +                                                               
+       7 +export default defineConfig({                                  
+       8 +  test: {                                                      
+       9 +    environment: "node",                                       
+      10 +    include: ["src/**/__tests__/**/*.test.ts"],                
+      11 +    // Integration suites share one Postgres test database.    
+      12 +    fileParallelism: false,                                    
+      13 +    testTimeout: 20_000,                                       
+      14 +    hookTimeout: 30_000,                                       
+      15 +  },                                                           
+      16 +});                                                            
+  ⎿  Created backend/test-support/fixtures.mts +76
+       1 +// Fixtures from modules/01-access-administration/test-cases.md
+         + §2, written with plain SQL so the                             
+       2 +// same data seeds the integration-test database and the dev/E2
+         +E database.                                                    
+       3 +import { randomBytes, scryptSync } from "node:crypto";         
+       4 +                                                               
+       5 +export type Query = (sql: string, params?: unknown[]) => Promis
+         +e<any>;                                                        
+       6 +                                                               
+       7 +export const IST = "Asia/Kolkata";                             
+       8 +export const FIXTURE_PASSWORD = "Correct-Horse-7";             
+       9 +                                                               
+      10 +export const USERS = {                                         
+      11 +  priya: { name: "Priya Nair", email: "priya.nair@example.com",
+         + role: "admin" },                                              
+      12 +  alex: { name: "Alex Chen", email: "alex.chen@example.com", ro
+         +le: "responder" },                                             
+      13 +  sam: { name: "Sam Ortiz", email: "sam.ortiz@example.com", rol
+         +e: "responder" },                                              
+      14 +  mei: { name: "Mei Tanaka", email: "mei.tanaka@example.com", r
+         +ole: "responder" },                                            
+      15 +  ravi: { name: "Ravi Kumar", email: "ravi.kumar@example.com", 
+         +role: "responder" },                                           
+      16 +  jordan: { name: "Jordan Lee", email: "jordan.lee@example.com"
+         +, role: "viewer" },                                            
+      17 +} as const;                                                    
+      18 +export type FixtureUser = keyof typeof USERS;                  
+      19 +                                                               
+      20 +export const TEAMS = {                                         
+      21 +  payments: { name: "Payments", lead: "mei", members: ["mei", "
+         +alex"], slack: "#team-payments", email: "payments@example.com" 
+         +},                                                             
+      22 +  platform: { name: "Platform", lead: "ravi", members: ["ravi",
+         + "sam"], slack: "#team-platform", email: "platform@example.com"
+         + },                                                            
+      23 +  web: { name: "Web", lead: "sam", members: ["sam"], slack: "#t
+         +eam-web", email: "web@example.com" },                          
+      24 +} as const;                                                    
+      25 +export type FixtureTeam = keyof typeof TEAMS;                  
+      26 +                                                               
+      27 +/** Same format as backend/src/services/auth/password.ts: scryp
+         +t$N$r$p$salt$hash (base64url). */                              
+      28 +export function hashPassword(password: string): string {       
+      29 +  const N = 16384, r = 8, p = 1;                               
+      30 +  const salt = randomBytes(16);                                
+      31 +  const hash = scryptSync(password, salt, 32, { N, r, p });    
+      32 +  return ["scrypt", N, r, p, salt.toString("base64url"), hash.t
+         +oString("base64url")].join("$");                               
+      33 +}                                                              
+      34 +                                                               
+      35 +export interface SeededIds { users: Record<FixtureUser, string>
+         +; teams: Record<FixtureTeam, string> }                         
+      36 +                                                               
+      37 +/** Wipes module-01 data (keeps severity definitions, which are
+         + reset to the defaults by the caller if needed). */            
+      38 +export async function wipe(query: Query): Promise<void> {      
+      39 +  await query(`TRUNCATE sessions, password_credentials, team_me
+         +mberships, teams, users RESTART IDENTITY CASCADE`);            
+      40 +}                                                              
+     … +36 lines (ctrl+o to expand)
+
+⏺ Bash(cat > src/__tests__/helpers.ts <<'EOF'
+      import { describe } from "vitest";…)
+  ⎿  ok
+  ⎿  Created backend/src/__tests__/helpers.ts +69
+       1 +import { describe } from "vitest";                             
+       2 +import type { Express } from "express";                        
+       3 +import type { DataSource } from "typeorm";                     
+       4 +import { createApp, type AppContext } from "../app";           
+       5 +import { loadConfig, type AppConfig } from "../config/env";    
+       6 +import { createDataSource } from "../config/data-source";      
+       7 +import { DEFAULT_SEVERITY_LEVELS } from "../services/severity-d
+         +efaults";                                                      
+       8 +import { SESSION_COOKIE } from "../services/session.service";  
+       9 +import { seedFixtures, wipe, USERS, type FixtureUser, type Seed
+         +edIds } from "../../test-support/fixtures.mts";                
+      10 +                                                               
+      11 +export const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL;
+      12 +/** Integration suites need Postgres; without TEST_DATABASE_URL
+         + they are reported as skipped. */                              
+      13 +export const describeDb = TEST_DATABASE_URL ? describe : descri
+         +be.skip;                                                       
+      14 +                                                               
+      15 +export function testConfig(overrides: Partial<AppConfig> = {}):
+         + AppConfig {                                                   
+      16 +  const base = loadConfig({                                    
+      17 +    DATABASE_URL: TEST_DATABASE_URL,                           
+      18 +    APP_ORIGIN: "http://localhost:5173",                       
+      19 +    ENFORCE_HTTPS: "false",                                    
+      20 +    SESSION_SECRET: "test-session-secret-0123456789abcdef",    
+      21 +    PASSWORD_FALLBACK_ENABLED: "true",                         
+      22 +  } as NodeJS.ProcessEnv);                                     
+      23 +  return { ...base, ...overrides, sso: { ...base.sso, ...(overr
+         +ides.sso ?? {}) } };                                           
+      24 +}                                                              
+      25 +                                                               
+      26 +let shared: DataSource | undefined;                            
+      27 +export async function testDataSource(): Promise<DataSource> {  
+      28 +  if (shared?.isInitialized) return shared;                    
+      29 +  shared = createDataSource({ databaseUrl: TEST_DATABASE_URL, d
+         +b: loadConfig().db });                                         
+      30 +  await shared.initialize();                                   
+      31 +  await shared.runMigrations();                                
+      32 +  return shared;                                               
+      33 +}                                                              
+      34 +                                                               
+      35 +export async function resetSeverityLevels(ds: DataSource): Prom
+         +ise<void> {                                                    
+      36 +  for (const s of DEFAULT_SEVERITY_LEVELS) {                   
+      37 +    await ds.query(                                            
+      38 +      `UPDATE severity_definitions SET definition=$2, example=$
+         +3, paging_rule=$4, update_cadence=$5, postmortem_required=$6 WH
+         +ERE level=$1`,                                                 
+      39 +      [s.level, s.definition, s.example, s.pagingRule, s.update
+         +Cadence, s.postmortemRequired],                                
+      40 +    );                                                         
+     … +29 lines (ctrl+o to expand)
+
+⏺ Bash(mkdir -p src/services/__tests__ && cat >
+      src/services/__tests__/permissions.test.ts <<'EOF'
+      import { describe, expect, it } from "vitest";…)
+  ⎿  ok
+  ⎿  Created backend/src/services/__tests__/permissions.test.ts +43
+       1 +import { describe, expect, it } from "vitest";                 
+       2 +import { can, CAPABILITIES, type Actor, type Capability } from 
+         +"../permissions";                                              
+       3 +                                                               
+       4 +const admin: Actor = { id: "u-priya", role: "admin", active: tr
+         +ue };                                                          
+       5 +const responder: Actor = { id: "u-alex", role: "responder", act
+         +ive: true };                                                   
+       6 +const viewer: Actor = { id: "u-jordan", role: "viewer", active:
+         + true };                                                       
+       7 +                                                               
+       8 +describe("Permission service (Spec §3)", () => {               
+       9 +  it("TC-ADM-019 — Responder (even the IC) cannot change severi
+         +ty (permission check; 04 API part runs when 04 exists)", () => 
+         +{                                                              
+      10 +    // Being IC is an incident role (BR-1): it does not grant t
+         +he global capability.                                          
+      11 +    expect(can(responder, "incident.severity.change", { inciden
+         +tRoles: ["IC"] })).toBe(false);                                
+      12 +    expect(can(responder, "incident.severity.change")).toBe(fal
+         +se);                                                           
+      13 +  });                                                          
+      14 +                                                               
+      15 +  it("TC-ADM-020 — Viewer cannot change severity (permission ch
+         +eck; 04 API part runs when 04 exists)", () => {                
+      16 +    expect(can(viewer, "incident.severity.change")).toBe(false)
+         +;                                                              
+      17 +  });                                                          
+      18 +                                                               
+      19 +  it("TC-ADM-021 — Admin may change severity", () => {         
+      20 +    expect(can(admin, "incident.severity.change", { incidentId:
+         + "INC-2026-0042" })).toBe(true);                               
+      21 +  });                                                          
+      22 +                                                               
+      23 +  it("TC-ADM-022 — Viewer cannot declare an incident (OP-1 prov
+         +isional reading; 04 API part runs when 04 exists)", () => {    
+      24 +    expect(can(viewer, "incident.declare")).toBe(false);       
+      25 +    expect(can(viewer, "incident.severity.setInitial")).toBe(fa
+         +lse);                                                          
+      26 +  });                                                          
+      27 +                                                               
+      28 +  it("TC-ADM-023 — Admin has every Responder capability (OP-2 a
+         +ssumption)", () => {                                           
+      29 +    const responderCaps = CAPABILITIES.filter((c) => can(respon
+         +der, c));                                                      
+      30 +    expect(responderCaps).toEqual(expect.arrayContaining<Capabi
+         +lity>(["incident.declare", "incident.work", "incident.severity.
+         +request"]));                                                   
+      31 +    for (const c of responderCaps) expect(can(admin, c), c).toB
+         +e(true);                                                       
+      32 +  });                                                          
+      33 +                                                               
+      34 +  it("refuses every capability to a deactivated user", () => { 
+      35 +    for (const c of CAPABILITIES) expect(can({ ...admin, active
+         +: false }, c, { ownerId: admin.id })).toBe(false);             
+      36 +  });                                                          
+      37 +                                                               
+      38 +  it("own-subscription capability needs the subscription owner 
+         +to be the actor (AC-02.3)", () => {                            
+      39 +    expect(can(viewer, "subscription.manageOwn", { ownerId: vie
+         +wer.id })).toBe(true);                                         
+      40 +    expect(can(viewer, "subscription.manageOwn", { ownerId: res
+         +ponder.id })).toBe(false);                                     
+     … +3 lines (ctrl+o to expand)
+  ⎿  Created backend/src/services/__tests__/user-validation.test.ts +19
+       1 +import { describe, expect, it } from "vitest";                 
+       2 +import { validateUserInput } from "../user.service";           
+       3 +                                                               
+       4 +const base = { name: "Lena Brooks", email: "lena.brooks@example
+         +.com", timezone: "Europe/London" };                            
+       5 +                                                               
+       6 +describe("User validation", () => {                            
+       7 +  it("TC-ADM-013 — exactly one of three global roles", () => { 
+       8 +    for (const role of ["admin", "responder", "viewer"]) {     
+       9 +      const r = validateUserInput({ ...base, role }, { partial:
+         + false });                                                     
+      10 +      expect(r.ok, role).toBe(true);                           
+      11 +    }                                                          
+      12 +    const rejected: unknown[] = [undefined, null, "", "IC", "Co
+         +mms Lead", "Scribe", "SME", ["admin", "viewer"], "Admin "];    
+      13 +    for (const role of rejected) {                             
+      14 +      const r = validateUserInput({ ...base, role }, { partial:
+         + false });                                                     
+      15 +      expect(r.ok, JSON.stringify(role)).toBe(false);          
+      16 +      if (!r.ok) expect(r.fields.role).toBe("Choose one global 
+         +role: Admin, Responder or Viewer");                            
+      17 +    }                                                          
+      18 +  });                                                          
+      19 +});                                                            
+  ⎿  Created backend/src/services/__tests__/severity-defaults.test.ts +60
+       1 +import { describe, expect, it } from "vitest";                 
+       2 +import { DEFAULT_SEVERITY_LEVELS } from "../severity-defaults";
+       3 +import { toSeverityDto } from "../severity.service";           
+       4 +import { describeDb, testDataSource } from "../../__tests__/hel
+         +pers";                                                         
+       5 +import { SeedSeverityLevels1766361600001 } from "../../migratio
+         +ns/1766361600001-SeedSeverityLevels";                          
+       6 +                                                               
+       7 +describe("Severity defaults", () => {                          
+       8 +  it("TC-ADM-038 — default severity levels", () => {           
+       9 +    const dtos = DEFAULT_SEVERITY_LEVELS.map((d) => toSeverityD
+         +to(d));                                                        
+      10 +    expect(dtos.map((d) => d.level)).toEqual(["SEV1", "SEV2", "
+         +SEV3", "SEV4"]);                                               
+      11 +    expect(dtos.map((d) => d.definition)).toEqual([            
+      12 +      "Critical: core service down or data loss/security breach
+         + affecting many customers",                                    
+      13 +      "Major: significant degradation or a key feature down for
+         + a subset of users",                                           
+      14 +      "Minor: limited impact, workaround exists",              
+      15 +      "Low: cosmetic or internal-only, no customer impact",    
+      16 +    ]);                                                        
+      17 +    expect(dtos.map((d) => d.example)).toEqual([               
+      18 +      "Checkout unavailable for all users",                    
+      19 +      "Payments failing in one region",                        
+      20 +      "Report export slow",                                    
+      21 +      "Internal dashboard broken",                             
+      22 +    ]);                                                        
+      23 +    expect(dtos.map((d) => d.pagingRuleLabel)).toEqual([       
+      24 +      "Primary on-call immediately, all hours",                
+      25 +      "Primary on-call immediately, all hours",                
+      26 +      "Business hours",                                        
+      27 +      "No page",                                               
+      28 +    ]);                                                        
+      29 +    expect(dtos.map((d) => d.updateCadenceMinutes)).toEqual([30
+         +, 60, null, null]);                                            
+      30 +    expect(dtos.map((d) => d.updateCadenceLabel)).toEqual(["Eve
+         +ry 30 min", "Every 60 min", "On status change", "On status chan
+         +ge"]);                                                         
+      31 +    expect(dtos.map((d) => d.postmortemRequired)).toEqual([true
+         +, true, false, false]);                                        
+      32 +  });                                                          
+      33 +});                                                            
+      34 +                                                               
+      35 +describeDb("Severity seed (T-ADM-003)", () => {                
+      36 +  it("running the seed twice leaves exactly four levels", async
+         + () => {                                                       
+      37 +    const ds = await testDataSource();                         
+      38 +    const qr = ds.createQueryRunner();                         
+      39 +    try {                                                      
+      40 +      await new SeedSeverityLevels1766361600001().up(qr);      
+     … +20 lines (ctrl+o to expand)
+
+⏺ Bash(cat > src/__tests__/auth.int.test.ts <<'EOF'
+      import { afterAll, beforeAll, describe, expect, it } from "vitest";…)
+  ⎿  ok
+  ⎿  Created backend/src/__tests__/auth.int.test.ts +200
+        1 +import { afterAll, beforeAll, describe, expect, it } from "vit
+          +est";                                                         
+        2 +import request from "supertest";                              
+        3 +import { describeDb, setupTestEnv, testConfig, USERS, type Tes
+          +tEnv } from "./helpers";                                      
+        4 +import { startMockIdp, type MockIdp } from "../../test-support
+          +/mock-idp.mts";                                               
+        5 +                                                              
+        6 +const hidden = (html: string) =>                              
+        7 +  Object.fromEntries([...html.matchAll(/<input type="hidden" n
+          +ame="([^"]+)" value="([^"]*)">/g)].map((m) => [m[1], m[2].repl
+          +ace(/&amp;/g, "&").replace(/&quot;/g, '"')]));                
+        8 +const setCookies = (res: request.Response): string[] => ([] as
+          + string[]).concat(res.headers["set-cookie"] ?? []);           
+        9 +const cookiePair = (res: request.Response, name: string) => se
+          +tCookies(res).find((c) => c.startsWith(`${name}=`))?.split(";"
+          +)[0];                                                         
+       10 +                                                              
+       11 +/** Drive the mock IdP's OIDC login page like a browser would;
+          + returns the form_post fields for the app callback. */        
+       12 +async function oidcLogin(authorizeUrl: string, email: string |
+          + null): Promise<Record<string, string>> {                     
+       13 +  const page = await fetch(authorizeUrl).then((r) => r.text())
+          +;                                                             
+       14 +  const body = new URLSearchParams({ ...hidden(page), email: e
+          +mail ?? "", decision: email ? "allow" : "cancel" });          
+       15 +  const post = await fetch(new URL("/authorize/decision", auth
+          +orizeUrl), { method: "POST", body, headers: { "content-type": 
+          +"application/x-www-form-urlencoded" } });                     
+       16 +  return hidden(await post.text());                           
+       17 +}                                                             
+       18 +                                                              
+       19 +describeDb("FR-ADM-01 sign-in", () => {                       
+       20 +  let idp: MockIdp;                                           
+       21 +  let env: TestEnv;                                           
+       22 +  const callbackUrl = "http://localhost:5173/api/auth/sso/call
+          +back";                                                        
+       23 +                                                              
+       24 +  beforeAll(async () => {                                     
+       25 +    idp = await startMockIdp({ samlAcsUrl: callbackUrl, samlAu
+          +dience: "system-tracker" });                                  
+       26 +  });                                                         
+       27 +  afterAll(async () => {                                      
+       28 +    await idp?.close();                                       
+       29 +  });                                                         
+       30 +                                                              
+       31 +  const oidcEnv = (extra: Parameters<typeof testConfig>[0] = {
+          +}) =>                                                         
+       32 +    setupTestEnv({                                            
+       33 +      ...extra,                                               
+       34 +      sso: { ...testConfig().sso, protocol: "oidc", oidc: { is
+          +suer: idp.issuer, clientId: "system-tracker", clientSecret: "t
+          +est-secret", allowInsecure: true } },                         
+       35 +    });                                                       
+       36 +                                                              
+       37 +  async function signInWithOidc(e: TestEnv, email: string | nu
+          +ll, next = "/") {                                             
+       38 +    const start = await request(e.app).get(`/api/auth/sso/star
+          +t?next=${encodeURIComponent(next)}`);                         
+       39 +    expect(start.status).toBe(302);                           
+       40 +    const tx = cookiePair(start, "st_sso");                   
+     … +160 lines (ctrl+o to expand)
+
+⏺ Bash(cat > src/__tests__/rbac.int.test.ts <<'EOF'
+      import { describe, expect, it } from "vitest";…)
+  ⎿  ok
+  ⎿  Created backend/src/__tests__/rbac.int.test.ts +128
+        1 +import { describe, expect, it } from "vitest";                
+        2 +import request from "supertest";                              
+        3 +import { describeDb, setupTestEnv, type TestEnv } from "./help
+          +ers";                                                         
+        4 +import { can, type Actor, type Capability } from "../services/
+          +permissions";                                                 
+        5 +import { PUBLIC_ROUTE_ALLOWLIST, listRegisteredRoutes } from "
+          +../routes/registry";                                          
+        6 +                                                              
+        7 +// Spec §3 — expected answers per row (Admin, Responder, Viewe
+          +r). OP-1 and OP-2 provisional readings.                       
+        8 +const MATRIX: [string, Capability, [boolean, boolean, boolean]
+          +][] = [                                                       
+        9 +  ["Read non-private incidents, status, services", "incident.r
+          +ead", [true, true, true]],                                    
+       10 +  ["Declare and work incidents", "incident.declare", [true, tr
+          +ue, false]],                                                  
+       11 +  ["Work incidents", "incident.work", [true, true, false]],   
+       12 +  ["Set initial severity", "incident.severity.setInitial", [tr
+          +ue, true, false]],                                            
+       13 +  ["Request a severity change", "incident.severity.request", [
+          +true, true, false]],                                          
+       14 +  ["Change an incident's severity after declaration", "inciden
+          +t.severity.change", [true, false, false]],                    
+       15 +  ["Manage users, teams, severity definitions", "admin.manage"
+          +, [true, false, false]],                                      
+       16 +  ["Manage rotas, services, cadences, templates", "admin.manag
+          +eOtherModules", [true, false, false]],                        
+       17 +  ["View audit log", "audit.read", [true, false, false]],     
+       18 +];                                                            
+       19 +                                                              
+       20 +describe("TC-ADM-016/017/018 — cross-module permission cases",
+          + () => {                                                      
+       21 +  it.skip("TC-ADM-016 — Viewer is read-only in the UI and API 
+          +(needs 04-incident-management incident page and edit-title API
+          +)", () => {});                                                
+       22 +  it.skip("TC-ADM-017 — Viewer can manage own subscriptions (c
+          +ross-module: 07-communication subscriptions)", () => {});     
+       23 +  it.skip("TC-ADM-018 — Viewer cannot change another user's su
+          +bscriptions (cross-module: 07-communication subscriptions)", (
+          +) => {});                                                     
+       24 +});                                                           
+       25 +                                                              
+       26 +describeDb("FR-ADM-02 role-based access", () => {             
+       27 +  let env: TestEnv;                                           
+       28 +                                                              
+       29 +  it("TC-ADM-014 — permission matrix enforced server-side", as
+          +ync () => {                                                   
+       30 +    env = await setupTestEnv();                               
+       31 +    const actors: Actor[] = [                                 
+       32 +      { id: env.ids.users.priya, role: "admin", active: true }
+          +,                                                             
+       33 +      { id: env.ids.users.alex, role: "responder", active: tru
+          +e },                                                          
+       34 +      { id: env.ids.users.jordan, role: "viewer", active: true
+          + },                                                           
+       35 +    ];                                                        
+       36 +    for (const [row, cap, expected] of MATRIX) {              
+       37 +      expect(actors.map((a) => can(a, cap)), row).toEqual(expe
+          +cted);                                                        
+       38 +    }                                                         
+       39 +    // Own subscriptions: every role, own only.               
+       40 +    for (const a of actors) expect(can(a, "subscription.manage
+          +Own", { ownerId: a.id })).toBe(true);                         
+     … +88 lines (ctrl+o to expand)
+
+⏺ Bash(cat > src/__tests__/admin.int.test.ts <<'EOF'
+      import { describe, expect, it } from "vitest";…)
+  ⎿   ❯ src/services/__tests__/severity-defaults.test.ts:3:1
+           1| import { describe, expect, it } from "vitest";
+           2| import { DEFAULT_SEVERITY_LEVELS } from "../severity-defaults
+     … +26 lines (ctrl+o to expand)
+  ⎿  Created backend/src/__tests__/admin.int.test.ts +175
+        1 +import { describe, expect, it } from "vitest";                
+        2 +import request from "supertest";                              
+        3 +import { describeDb, setupTestEnv, type TestEnv } from "./help
+          +ers";                                                         
+        4 +                                                              
+        5 +const LENA = { name: "Lena Brooks", email: "lena.brooks@exampl
+          +e.com", timezone: "Europe/London", role: "responder" };       
+        6 +                                                              
+        7 +describeDb("FR-ADM-03 administration — users", () => {        
+        8 +  let env: TestEnv;                                           
+        9 +                                                              
+       10 +  it("TC-ADM-026 — Admin creates a user (API part; browser flo
+          +w in e2e/)", async () => {                                    
+       11 +    env = await setupTestEnv();                               
+       12 +    const priya = await env.cookieFor("priya");               
+       13 +    const res = await request(env.app).post("/api/admin/users"
+          +).set("Cookie", priya).send({ ...LENA, teamIds: [env.ids.teams
+          +.web] });                                                     
+       14 +    expect(res.status).toBe(201);                             
+       15 +    const list = await request(env.app).get("/api/admin/users"
+          +).set("Cookie", priya);                                       
+       16 +    const lena = list.body.find((u: { email: string }) => u.em
+          +ail === LENA.email);                                          
+       17 +    expect(lena).toMatchObject({ name: "Lena Brooks", role: "r
+          +esponder", timezone: "Europe/London", active: true });        
+       18 +    expect(lena.teams.map((t: { name: string }) => t.name)).to
+          +Equal(["Web"]);                                               
+       19 +  });                                                         
+       20 +                                                              
+       21 +  it("TC-ADM-027 — user form validation", async () => {       
+       22 +    env = await setupTestEnv();                               
+       23 +    const priya = await env.cookieFor("priya");               
+       24 +    const count = async () => (await env.ds.query(`SELECT coun
+          +t(*)::int AS n FROM users`))[0].n;                            
+       25 +    const before = await count();                             
+       26 +    const cases: [Record<string, unknown>, string, string][] =
+          + [                                                            
+       27 +      [{ ...LENA, email: "lena@" }, "email", "Enter a full ema
+          +il address, for example name@example.com"],                   
+       28 +      [{ ...LENA, timezone: "Mars/Base" }, "timezone", "Choose
+          + a valid time zone"],                                         
+       29 +      [{ ...LENA, role: undefined }, "role", "Choose one globa
+          +l role: Admin, Responder or Viewer"],                         
+       30 +    ];                                                        
+       31 +    for (const [body, field, message] of cases) {             
+       32 +      const res = await request(env.app).post("/api/admin/user
+          +s").set("Cookie", priya).send(body);                          
+       33 +      expect(res.status, field).toBe(400);                    
+       34 +      expect(res.body.fields, field).toEqual({ [field]: messag
+          +e });                                                         
+       35 +    }                                                         
+       36 +    expect(await count()).toBe(before);                       
+       37 +  });                                                         
+       38 +                                                              
+       39 +  it("TC-ADM-028 — Admin edits a user's role and time zone (AP
+          +I part; browser flow in e2e/)", async () => {                 
+       40 +    env = await setupTestEnv();                               
+     … +135 lines (ctrl+o to expand)
+  ⎿  Updated backend/package.json +2 -1
+       7    "scripts": {
+       8      "build": "tsc",
+       9      "start": "node --env-file-if-exists=.env dist/index.js",
+      10 -    "dev": "tsc && (tsc --watch --preserveWatchOutput & node --
+         -env-file-if-exists=.env --watch dist/index.js)"                
+      10 +    "dev": "tsc && (tsc --watch --preserveWatchOutput & node --
+         +env-file-if-exists=.env --watch dist/index.js)",               
+      11 +    "test": "vitest run"                                       
+      12    },
+      13    "dependencies": {
+      14      "@node-saml/node-saml": "^5.2.0",
+  ⎿  Updated package.json +2 -1
+       9      "dev:frontend": "npm run dev --workspace frontend",
+      10      "dev:backend": "npm run dev --workspace backend",
+      11      "build": "npm run build --workspaces",
+      12 -    "lint": "npm run lint --workspaces --if-present"           
+      12 +    "lint": "npm run lint --workspaces --if-present",          
+      13 +    "test": "npm run test --workspaces --if-present"           
+      14    },
+      15    "engines": {
+      16      "node": ">=24"
+
+⏺ All six backend test files fail as expected, since the feature modules don't
+  exist yet. I'm now implementing the services, starting with permissions,
+  sessions, passwords, users, teams and severity. · summary
+
+⏺ Bash(cd /Users/sameerkhan/WorkLab/B36-Assignment/backend/src && cat >
+      services/permissions.ts <<'EOF'
+      // Permission service — the single answer to "can user X do Y"…)
+  ⎿  ok
+  ⎿  Created backend/src/services/permissions.ts +55
+       1 +// Permission service — the single answer to "can user X do Y" 
+         +(Spec §3, AC-02.2, BR-2).                                      
+       2 +// The actor's role is loaded fresh from the database on every 
+         +request (AC-02.5), never cached in the session.                
+       3 +import type { GlobalRole } from "../entities/roles";           
+       4 +                                                               
+       5 +export const CAPABILITIES = [                                  
+       6 +  "incident.read",                                             
+       7 +  "incident.declare",                                          
+       8 +  "incident.work",                                             
+       9 +  "incident.severity.setInitial",                              
+      10 +  "incident.severity.request",                                 
+      11 +  "incident.severity.change",                                  
+      12 +  "subscription.manageOwn",                                    
+      13 +  "admin.manage",                                              
+      14 +  "admin.manageOtherModules",                                  
+      15 +  "audit.read",                                                
+      16 +] as const;                                                    
+      17 +export type Capability = (typeof CAPABILITIES)[number];        
+      18 +                                                               
+      19 +export interface Actor {                                       
+      20 +  id: string;                                                  
+      21 +  role: GlobalRole;                                            
+      22 +  active: boolean;                                             
+      23 +}                                                              
+      24 +                                                               
+      25 +export interface PermissionContext {                           
+      26 +  /** Owner of the object, for "own" capabilities such as subsc
+         +riptions. */                                                   
+      27 +  ownerId?: string;                                            
+      28 +  incidentId?: string;                                         
+      29 +  /** Incident roles held by the actor (IC, Comms Lead, …). The
+         +y never grant global capabilities (BR-1). */                   
+      30 +  incidentRoles?: string[];                                    
+      31 +}                                                              
+      32 +                                                               
+      33 +const RESPONDER: readonly Capability[] = [                     
+      34 +  "incident.read",                                             
+      35 +  // OP-1 (provisional, PD-2): FR-ADM-02 wins over FR-INC-01 — 
+         +Viewers cannot declare. Change only here.                      
+      36 +  "incident.declare",                                          
+      37 +  "incident.work",                                             
+      38 +  "incident.severity.setInitial",                              
+      39 +  "incident.severity.request",                                 
+      40 +  "subscription.manageOwn",                                    
+     … +15 lines (ctrl+o to expand)
+  ⎿  Created backend/src/services/auth/password.ts +27
+       1 +import { randomBytes, scrypt as scryptCb, timingSafeEqual, type
+         + ScryptOptions } from "node:crypto";                           
+       2 +                                                               
+       3 +const scrypt = (pw: string, salt: Buffer, len: number, opts: Sc
+         +ryptOptions) =>                                                
+       4 +  new Promise<Buffer>((resolve, reject) => scryptCb(pw, salt, l
+         +en, opts, (err, key) => (err ? reject(err) : resolve(key))));  
+       5 +                                                               
+       6 +/** Format: scrypt$N$r$p$salt$hash (base64url). Password rules 
+         +/ reset: OP-4, not implemented. */                             
+       7 +export async function hashPassword(password: string): Promise<s
+         +tring> {                                                       
+       8 +  const N = 16384, r = 8, p = 1;                               
+       9 +  const salt = randomBytes(16);                                
+      10 +  const hash = await scrypt(password, salt, 32, { N, r, p });  
+      11 +  return ["scrypt", N, r, p, salt.toString("base64url"), hash.t
+         +oString("base64url")].join("$");                               
+      12 +}                                                              
+      13 +                                                               
+      14 +export async function verifyPassword(password: string, stored: 
+         +string): Promise<boolean> {                                    
+      15 +  const [alg, N, r, p, salt, hash] = stored.split("$");        
+      16 +  if (alg !== "scrypt" || !salt || !hash) return false;        
+      17 +  const expected = Buffer.from(hash, "base64url");             
+      18 +  const actual = await scrypt(password, Buffer.from(salt, "base
+         +64url"), expected.length, { N: Number(N), r: Number(r), p: Numb
+         +er(p) });                                                      
+      19 +  return actual.length === expected.length && timingSafeEqual(a
+         +ctual, expected);                                              
+      20 +}                                                              
+      21 +                                                               
+      22 +/** Spend comparable time when the email is unknown, so timing 
+         +does not reveal whether an account exists. */                  
+      23 +let dummy: Promise<string> | undefined;                        
+      24 +export async function burnPasswordCheck(password: string): Prom
+         +ise<void> {                                                    
+      25 +  dummy ??= hashPassword("not-a-real-password");               
+      26 +  await verifyPassword(password, await dummy);                 
+      27 +}                                                              
+  ⎿  Created backend/src/services/session.service.ts +48
+       1 +import { createHash, randomBytes } from "node:crypto";         
+       2 +import type { DataSource } from "typeorm";                     
+       3 +import { Session } from "../entities/Session";                 
+       4 +import { User } from "../entities/User";                       
+       5 +                                                               
+       6 +export const SESSION_COOKIE = "st_session";                    
+       7 +                                                               
+       8 +const sha256 = (token: string) => createHash("sha256").update(t
+         +oken).digest("hex");                                           
+       9 +                                                               
+      10 +export class SessionService {                                  
+      11 +  constructor(private readonly ds: DataSource, private readonly
+         + ttlHours: number) {}                                          
+      12 +                                                               
+      13 +  /** Creates a session and returns the opaque token for the co
+         +okie. Only its hash is stored. */                              
+      14 +  async create(userId: string): Promise<string> {              
+      15 +    const token = randomBytes(32).toString("base64url");       
+      16 +    await this.ds.getRepository(Session).insert({              
+      17 +      tokenHash: sha256(token),                                
+      18 +      userId,                                                  
+      19 +      expiresAt: new Date(Date.now() + this.ttlHours * 3600_000
+         +),                                                             
+      20 +    });                                                        
+      21 +    return token;                                              
+      22 +  }                                                            
+      23 +                                                               
+      24 +  /**                                                          
+      25 +   * Resolves a token to its user, read fresh from the database
+         + (AC-02.5: role changes apply on the next request).            
+      26 +   * Expired sessions and sessions of deactivated users are del
+         +eted and resolve to null (AC-03.1).                            
+      27 +   */                                                          
+      28 +  async resolve(token: string | undefined): Promise<User | null
+         +> {                                                            
+      29 +    if (!token) return null;                                   
+      30 +    const tokenHash = sha256(token);                           
+      31 +    const session = await this.ds.getRepository(Session).findOn
+         +eBy({ tokenHash });                                            
+      32 +    if (!session) return null;                                 
+      33 +    const user = session.expiresAt.getTime() > Date.now() ? awa
+         +it this.ds.getRepository(User).findOneBy({ id: session.userId }
+         +) : null;                                                      
+      34 +    if (!user || !user.active) {                               
+      35 +      await this.ds.getRepository(Session).delete({ tokenHash }
+         +);                                                             
+      36 +      return null;                                             
+      37 +    }                                                          
+      38 +    return user;                                               
+      39 +  }                                                            
+      40 +                                                               
+     … +8 lines (ctrl+o to expand)
+  ⎿  Created backend/src/services/errors.ts +10
+       1 +export type FieldErrors = Record<string, string>;              
+       2 +                                                               
+       3 +export class HttpError extends Error {                         
+       4 +  constructor(readonly status: number, message: string, readonl
+         +y fields?: FieldErrors, readonly extra?: Record<string, unknown
+         +>) {                                                           
+       5 +    super(message);                                            
+       6 +  }                                                            
+       7 +}                                                              
+       8 +                                                               
+       9 +export const validationError = (fields: FieldErrors) => new Htt
+         +pError(400, "Validation failed", fields);                      
+      10 +export const notFound = () => new HttpError(404, "Not found"); 
+  ⎿  Created backend/src/services/validation.ts +19
+       1 +// Small input validators used at the API edge.                
+       2 +const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Z
+         +a-z]{2,}$/;                                                    
+       3 +                                                               
+       4 +export const isEmail = (v: unknown): v is string => typeof v ==
+         += "string" && v.length <= 320 && EMAIL.test(v);                
+       5 +                                                               
+       6 +export function isTimeZone(v: unknown): v is string {          
+       7 +  if (typeof v !== "string" || !v || v.length > 64) return fals
+         +e;                                                             
+       8 +  try {                                                        
+       9 +    new Intl.DateTimeFormat("en-US", { timeZone: v });         
+      10 +    return true;                                               
+      11 +  } catch {                                                    
+      12 +    return false;                                              
+      13 +  }                                                            
+      14 +}                                                              
+      15 +                                                               
+      16 +export const isUuid = (v: unknown): v is string =>             
+      17 +  typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4
+         +}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);                         
+      18 +                                                               
+      19 +export const trimmed = (v: unknown): string | undefined => (typ
+         +eof v === "string" ? v.trim() : undefined);                    
+
+@ 02-notifications-integrations module (FE + BE)❯
+  Hi, this is the session building module 02-notifications-integrations (MVP/P0)
+  in the same repo. I see module 01 files appearing in backend/src and
+  frontend/src. Is that you building 01-access-administration? To avoid
+  collisions: I will only ADD new files for 02 (backend: entities
+  Notification/ChannelHealth/IntegrationConfig, a new migration with a later
+  timestamp, services/notifications/, routes/notifications, frontend:
+  components/notifications/*, pages/admin/EmailSettingsPage, lib/notifications
+  api). The only shared files I'll need to touch are the wiring points: backend
+  entities/index.ts + app router registration, frontend App.tsx routes, AppShell
+  (bell slot) and AdminLayout nav (Integrations entry). Can you tell me (1)
+  which module/tasks you're on and roughly when you'll be done with the
+  app/route wiring files, and (2) the names of the auth middleware /
+  current-user / requireRole helpers you're exposing, so I build against them
+  instead of duplicating? I'll keep my edits to those shared files minimal and
+  re-read right before editing.
+  ⎿  “Reply to module 02 session on wiring” → uds:/tmp/cc-socks/41211.sock
+
+⏺ Another session is building module 02 in the same repo. I've sent it my
+  interface names and asked it to hold off on the shared wiring files. Back to
+  the backend services.
+
+⏺ Bash(cat > services/user.service.ts <<'EOF'
+      import { In, type DataSource } from "typeorm";…)
+  ⎿  ok
+  ⎿  Created backend/src/services/user.service.ts +152
+        1 +import { In, type DataSource } from "typeorm";                
+        2 +import { isGlobalRole, type GlobalRole } from "../entities/rol
+          +es";                                                          
+        3 +import { Team } from "../entities/Team";                      
+        4 +import { TeamMembership } from "../entities/TeamMembership";  
+        5 +import { User } from "../entities/User";                      
+        6 +import { HttpError, notFound, validationError, type FieldError
+          +s } from "./errors";                                          
+        7 +import { isEmail, isTimeZone, isUuid, trimmed } from "./valida
+          +tion";                                                        
+        8 +                                                              
+        9 +export const MESSAGES = {                                     
+       10 +  name: "Enter a name",                                       
+       11 +  email: "Enter a full email address, for example name@example
+          +.com",                                                        
+       12 +  emailTaken: "A user with this email already exists",        
+       13 +  timezone: "Choose a valid time zone",                       
+       14 +  role: "Choose one global role: Admin, Responder or Viewer", 
+       15 +  teamIds: "Choose teams from the list",                      
+       16 +} as const;                                                   
+       17 +                                                              
+       18 +export interface UserInput {                                  
+       19 +  name: string;                                               
+       20 +  email: string;                                              
+       21 +  timezone: string;                                           
+       22 +  role: GlobalRole;                                           
+       23 +  teamIds?: string[];                                         
+       24 +}                                                             
+       25 +                                                              
+       26 +export type ValidationResult<T> = { ok: true; value: T } | { o
+          +k: false; fields: FieldErrors };                              
+       27 +                                                              
+       28 +/** Validates create (partial=false) or edit (partial=true) in
+          +put. AC-02.1 / BR-1 / AC-03.1. */                             
+       29 +export function validateUserInput(raw: unknown, { partial }: {
+          + partial: boolean }): ValidationResult<Partial<UserInput>> {  
+       30 +  const body = (raw && typeof raw === "object" ? raw : {}) as 
+          +Record<string, unknown>;                                      
+       31 +  const fields: FieldErrors = {};                             
+       32 +  const value: Partial<UserInput> = {};                       
+       33 +  const has = (k: string) => !partial || k in body;           
+       34 +                                                              
+       35 +  if (has("name")) {                                          
+       36 +    const name = trimmed(body.name);                          
+       37 +    if (!name || name.length > 200) fields.name = MESSAGES.nam
+          +e;                                                            
+       38 +    else value.name = name;                                   
+       39 +  }                                                           
+       40 +  if (has("email")) {                                         
+     … +112 lines (ctrl+o to expand)
+  ⎿  Created backend/src/services/team.service.ts +154
+        1 +import { In, type DataSource } from "typeorm";                
+        2 +import { Team } from "../entities/Team";                      
+        3 +import { TeamMembership } from "../entities/TeamMembership";  
+        4 +import { User } from "../entities/User";                      
+        5 +import { HttpError, notFound, validationError, type FieldError
+          +s } from "./errors";                                          
+        6 +import { isEmail, isUuid, trimmed } from "./validation";      
+        7 +                                                              
+        8 +export interface TeamDto {                                    
+        9 +  id: string;                                                 
+       10 +  name: string;                                               
+       11 +  lead: { id: string; name: string } | null;                  
+       12 +  slackChannel: string | null;                                
+       13 +  emailList: string | null;                                   
+       14 +  members: { id: string; name: string }[];                    
+       15 +}                                                             
+       16 +                                                              
+       17 +/** Returns what a team owns (e.g. ["2 services"]); registered
+          + by 03-service-catalog and 06-people-oncall. */               
+       18 +export type TeamOwnershipCheck = (teamId: string) => Promise<s
+          +tring[]>;                                                     
+       19 +                                                              
+       20 +const MESSAGES = {                                            
+       21 +  name: "Enter a team name",                                  
+       22 +  emailList: "Enter a full email address, for example team@exa
+          +mple.com",                                                    
+       23 +  leadId: "Choose a lead from the list of users",             
+       24 +  memberIds: "Choose members from the list of users",         
+       25 +};                                                            
+       26 +                                                              
+       27 +interface TeamInput { name: string; leadId: string | null; sla
+          +ckChannel: string | null; emailList: string | null; memberIds:
+          + string[] }                                                   
+       28 +                                                              
+       29 +function validate(raw: unknown, partial: boolean): Partial<Tea
+          +mInput> {                                                     
+       30 +  const body = (raw && typeof raw === "object" ? raw : {}) as 
+          +Record<string, unknown>;                                      
+       31 +  const fields: FieldErrors = {};                             
+       32 +  const v: Partial<TeamInput> = {};                           
+       33 +  const has = (k: string) => !partial || k in body;           
+       34 +  const optionalText = (k: "slackChannel" | "emailList", max: 
+          +number) => {                                                  
+       35 +    if (!(k in body)) return;                                 
+       36 +    const s = body[k] === null ? "" : trimmed(body[k]);       
+       37 +    if (s === undefined || s.length > max) fields[k] = k === "
+          +emailList" ? MESSAGES.emailList : "Enter at most 200 character
+          +s";                                                           
+       38 +    else v[k] = s || null;                                    
+       39 +  };                                                          
+       40 +                                                              
+     … +114 lines (ctrl+o to expand)
+  ⎿  Created backend/src/services/severity.service.ts +80
+       1 +import type { DataSource } from "typeorm";                     
+       2 +import {                                                       
+       3 +  PAGING_RULES, SEVERITY_LEVELS, SeverityDefinition, UPDATE_CAD
+         +ENCES,                                                         
+       4 +  type PagingRule, type SeverityLevel, type UpdateCadence,     
+       5 +} from "../entities/SeverityDefinition";                       
+       6 +import { notFound, validationError, type FieldErrors } from "./
+         +errors";                                                       
+       7 +import type { SeverityDefaults } from "./severity-defaults";   
+       8 +import { trimmed } from "./validation";                        
+       9 +                                                               
+      10 +export interface SeverityDto {                                 
+      11 +  level: SeverityLevel;                                        
+      12 +  rank: number;                                                
+      13 +  definition: string;                                          
+      14 +  example: string;                                             
+      15 +  pagingRule: PagingRule;                                      
+      16 +  pagingRuleLabel: string;                                     
+      17 +  updateCadence: UpdateCadence;                                
+      18 +  updateCadenceMinutes: number | null;                         
+      19 +  updateCadenceLabel: string;                                  
+      20 +  postmortemRequired: boolean;                                 
+      21 +}                                                              
+      22 +                                                               
+      23 +export function toSeverityDto(s: SeverityDefaults | SeverityDef
+         +inition): SeverityDto {                                        
+      24 +  return {                                                     
+      25 +    level: s.level, rank: s.rank, definition: s.definition, exa
+         +mple: s.example,                                               
+      26 +    pagingRule: s.pagingRule, pagingRuleLabel: PAGING_RULES[s.p
+         +agingRule],                                                    
+      27 +    updateCadence: s.updateCadence, updateCadenceMinutes: UPDAT
+         +E_CADENCES[s.updateCadence].minutes, updateCadenceLabel: UPDATE
+         +_CADENCES[s.updateCadence].label,                              
+      28 +    postmortemRequired: s.postmortemRequired,                  
+      29 +  };                                                           
+      30 +}                                                              
+      31 +                                                               
+      32 +/** Severity definitions: read for every signed-in user and for
+         + modules 04, 06, 07, 09; edit is Admin-only (AC-04.1–04.3). */ 
+      33 +export class SeverityService {                                 
+      34 +  constructor(private readonly ds: DataSource) {}              
+      35 +                                                               
+      36 +  async list(): Promise<SeverityDto[]> {                       
+      37 +    const rows = await this.ds.getRepository(SeverityDefinition
+         +).find({ order: { rank: "ASC" } });                            
+      38 +    return rows.map(toSeverityDto);                            
+      39 +  }                                                            
+      40 +                                                               
+     … +40 lines (ctrl+o to expand)
+  ⎿  Created backend/src/services/current-user.ts +19
+       1 +import type { Request } from "express";                        
+       2 +import type { GlobalRole } from "../entities/roles";           
+       3 +import type { User } from "../entities/User";                  
+       4 +                                                               
+       5 +/** Current-user interface for every module (Spec §7): identity
+         +, global role, time zone. */                                   
+       6 +export interface CurrentUser {                                 
+       7 +  id: string;                                                  
+       8 +  name: string;                                                
+       9 +  email: string;                                               
+      10 +  role: GlobalRole;                                            
+      11 +  timezone: string;                                            
+      12 +}                                                              
+      13 +                                                               
+      14 +export const toCurrentUser = (u: User): CurrentUser => ({ id: u
+         +.id, name: u.name, email: u.email, role: u.role, timezone: u.ti
+         +mezone });                                                     
+      15 +                                                               
+      16 +/** Returns the signed-in user of this request, or null. Set by
+         + the authentication gate. */                                   
+      17 +export function getCurrentUser(req: Request): CurrentUser | nul
+         +l {                                                            
+      18 +  return req.user ? toCurrentUser(req.user) : null;            
+      19 +}                                                              
+
+  Called context7 (ctrl+o to expand)
+
+⏺ Bash(cat > services/auth/sso.service.ts <<'EOF'
+      // AC-01.1 sign-in through the organization's SSO, over OIDC
+      (authorization code + PKCE, form_post)…)
+  ⎿  ok
+  ⎿  Created backend/src/services/auth/sso.service.ts +129
+        1 +// AC-01.1 sign-in through the organization's SSO, over OIDC (
+          +authorization code + PKCE, form_post)                         
+        2 +// or SAML 2.0 (HTTP-POST binding, signed assertions). One cal
+          +lback route serves both: POST /api/auth/sso/callback.         
+        3 +import { SAML, ValidateInResponseTo } from "@node-saml/node-sa
+          +ml";                                                          
+        4 +import * as oidc from "openid-client";                        
+        5 +import type { AppConfig } from "../../config/env";            
+        6 +                                                              
+        7 +export class SsoError extends Error {}                        
+        8 +                                                              
+        9 +/** State kept between /sso/start and the callback, in a signe
+          +d, short-lived HttpOnly cookie. */                            
+       10 +export interface SsoTransaction {                             
+       11 +  verifier?: string;                                          
+       12 +  state?: string;                                             
+       13 +  nonce?: string;                                             
+       14 +  next: string;                                               
+       15 +}                                                             
+       16 +                                                              
+       17 +export interface SsoStart {                                   
+       18 +  redirectUrl: string;                                        
+       19 +  transaction?: SsoTransaction;                               
+       20 +}                                                             
+       21 +                                                              
+       22 +/** Same-origin path only: blocks open redirects such as "//ev
+          +il.example.com" (UX-ADM-05). */                               
+       23 +export function safeNext(next: unknown): string {             
+       24 +  if (typeof next !== "string" || !next.startsWith("/") || nex
+          +t.startsWith("//") || next.startsWith("/\\")) return "/";     
+       25 +  if (next.startsWith("/api/") || next.startsWith("/sign-in"))
+          + return "/";                                                  
+       26 +  return next.length > 2000 ? "/" : next;                     
+       27 +}                                                             
+       28 +                                                              
+       29 +export class SsoService {                                     
+       30 +  private oidcConfig?: Promise<oidc.Configuration>;           
+       31 +  private saml?: SAML;                                        
+       32 +  readonly callbackUrl: string;                               
+       33 +                                                              
+       34 +  constructor(private readonly cfg: AppConfig) {              
+       35 +    this.callbackUrl = new URL("/api/auth/sso/callback", cfg.a
+          +ppOrigin).href;                                               
+       36 +  }                                                           
+       37 +                                                              
+       38 +  get protocol() {                                            
+       39 +    return this.cfg.sso.protocol;                             
+       40 +  }                                                           
+     … +89 lines (ctrl+o to expand)
+  ⎿  (another command ran in this repository at the same time; a change 
+     made by either may show under either result)
+
+⏺ Now the routing layer: route registry, authentication gate, HTTPS enforcement,
+  controllers and the app factory.
+
+⏺ Bash(mkdir -p types && cat > types/express.d.ts <<'EOF'
+      import type { User } from "../entities/User";…)
+  ⎿  ok
+  ⎿  Created backend/src/types/express.d.ts +12
+       1 +import type { User } from "../entities/User";                  
+       2 +                                                               
+       3 +declare global {                                               
+       4 +  namespace Express {                                          
+       5 +    interface Request {                                        
+       6 +      /** Signed-in user, loaded fresh from the database for th
+         +is request (null when signed out). */                          
+       7 +      user?: User | null;                                      
+       8 +    }                                                          
+       9 +  }                                                            
+      10 +}                                                              
+      11 +                                                               
+      12 +export {};                                                     
+  ⎿  Created backend/src/routes/registry.ts +67
+       1 +// Every API route is declared through defineRoute() with an ac
+         +cess rule, so no endpoint can exist                            
+       2 +// without an authorization check (BR-2). TC-ADM-024 walks the 
+         +router and fails on any route that was not.                    
+       3 +import type { NextFunction, Request, RequestHandler, Response, 
+         +Router } from "express";                                       
+       4 +import { requireCapability, requireSignedIn } from "../middlewa
+         +res/authenticate";                                             
+       5 +import type { Capability } from "../services/permissions";     
+       6 +                                                               
+       7 +export type Access = { kind: "public" } | { kind: "signedIn" } 
+         +| { kind: "capability"; capability: Capability };              
+       8 +export type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE
+         +";                                                             
+       9 +                                                               
+      10 +/**                                                            
+      11 + * Routes reachable without a session: sign-in only (AC-01.3). 
+         +The inbound webhook of                                         
+      12 + * 02-notifications-integrations is added here when it exists; 
+         +it authenticates with its own token.                           
+      13 + */                                                            
+      14 +export const PUBLIC_ROUTE_ALLOWLIST: string[] = [              
+      15 +  "GET /auth/config",                                          
+      16 +  "GET /auth/sso/start",                                       
+      17 +  "POST /auth/sso/callback",                                   
+      18 +  "POST /auth/password",                                       
+      19 +];                                                             
+      20 +                                                               
+      21 +const declared = new WeakMap<Router, Map<string, Access>>();   
+      22 +                                                               
+      23 +export interface RouteDef {                                    
+      24 +  method: Method;                                              
+      25 +  path: string;                                                
+      26 +  access: Access;                                              
+      27 +  handler: (req: Request, res: Response, next: NextFunction) =>
+         + unknown;                                                      
+      28 +}                                                              
+      29 +                                                               
+      30 +export function defineRoute(router: Router, def: RouteDef): voi
+         +d {                                                            
+      31 +  const key = `${def.method} ${def.path}`;                     
+      32 +  if (def.access.kind === "public" && !PUBLIC_ROUTE_ALLOWLIST.i
+         +ncludes(key)) {                                                
+      33 +    throw new Error(`${key} is public but not on PUBLIC_ROUTE_A
+         +LLOWLIST`);                                                    
+      34 +  }                                                            
+      35 +  const guards: RequestHandler[] =                             
+      36 +    def.access.kind === "public" ? [] : def.access.kind === "si
+         +gnedIn" ? [requireSignedIn] : [requireSignedIn, requireCapabili
+         +ty(def.access.capability)];                                    
+      37 +  const map = declared.get(router) ?? new Map<string, Access>()
+         +;                                                              
+      38 +  map.set(key, def.access);                                    
+      39 +  declared.set(router, map);                                   
+      40 +  const route = router.route(def.path) as unknown as Record<str
+         +ing, (...h: RequestHandler[]) => unknown>;                     
+     … +27 lines (ctrl+o to expand)
+  ⎿  Created backend/src/middlewares/authenticate.ts +42
+       1 +import type { NextFunction, Request, RequestHandler, Response }
+         + from "express";                                               
+       2 +import { can, type Capability } from "../services/permissions";
+       3 +import { SESSION_COOKIE, type SessionService } from "../service
+         +s/session.service";                                            
+       4 +                                                               
+       5 +export const NOT_SIGNED_IN = { error: "Not signed in" } as cons
+         +t;                                                             
+       6 +                                                               
+       7 +/** Loads the session's user fresh from the database on every r
+         +equest (AC-02.5); never rejects by itself. */                  
+       8 +export function loadSession(sessions: SessionService): RequestH
+         +andler {                                                       
+       9 +  return async (req, _res, next) => {                          
+      10 +    req.user = await sessions.resolve(req.cookies?.[SESSION_COO
+         +KIE]);                                                         
+      11 +    next();                                                    
+      12 +  };                                                           
+      13 +}                                                              
+      14 +                                                               
+      15 +/**                                                            
+      16 + * Authentication gate for the API (AC-01.3): everything except
+         + the sign-in routes needs a session.                           
+      17 + * Runs before routing, so unknown paths are not revealed to si
+         +gned-out callers either.                                       
+      18 + */                                                            
+      19 +export function apiGate(isPublic: (method: string, path: string
+         +) => boolean): RequestHandler {                                
+      20 +  return (req, res, next) => {                                 
+      21 +    if (isPublic(req.method, req.path)) return next();         
+      22 +    if (!req.user) return void res.status(401).json(NOT_SIGNED_
+         +IN);                                                           
+      23 +    // Defence in depth: the whole Admin API is Admin-only (AC-
+         +03.4), including routes other modules add later.               
+      24 +    if (req.path === "/admin" || req.path.startsWith("/admin/")
+         +) {                                                            
+      25 +      if (!can(req.user, "admin.manage")) return void res.statu
+         +s(403).json({ error: "Forbidden", role: req.user.role });      
+      26 +    }                                                          
+      27 +    next();                                                    
+      28 +  };                                                           
+      29 +}                                                              
+      30 +                                                               
+      31 +export const requireSignedIn: RequestHandler = (req: Request, r
+         +es: Response, next: NextFunction) => {                         
+      32 +  if (!req.user) return void res.status(401).json(NOT_SIGNED_IN
+         +);                                                             
+      33 +  next();                                                      
+      34 +};                                                             
+      35 +                                                               
+      36 +export function requireCapability(capability: Capability): Requ
+         +estHandler {                                                   
+      37 +  return (req, res, next) => {                                 
+      38 +    if (!req.user) return void res.status(401).json(NOT_SIGNED_
+         +IN);                                                           
+      39 +    if (!can(req.user, capability)) return void res.status(403)
+         +.json({ error: "Forbidden", role: req.user.role });            
+      40 +    next();                                                    
+     … +2 lines (ctrl+o to expand)
+  ⎿  Created backend/src/middlewares/https.ts +12
+       1 +import type { RequestHandler } from "express";                 
+       2 +                                                               
+       3 +/** AC-01.4 / NFR-05: plain HTTP is never served with content. 
+         +GET/HEAD are redirected to HTTPS, anything else is refused. */ 
+       4 +export function enforceHttps(enabled: boolean): RequestHandler 
+         +{                                                              
+       5 +  return (req, res, next) => {                                 
+       6 +    if (!enabled || req.secure) return next();                 
+       7 +    if (req.method === "GET" || req.method === "HEAD") {       
+       8 +      return void res.status(308).set("Location", `https://${re
+         +q.get("host") ?? "localhost"}${req.originalUrl}`).end();       
+       9 +    }                                                          
+      10 +    res.status(403).json({ error: "HTTPS is required" });      
+      11 +  };                                                           
+      12 +}                                                              
+  ⎿  Created backend/src/middlewares/errors.ts +11
+       1 +import type { ErrorRequestHandler } from "express";            
+       2 +import { HttpError } from "../services/errors";                
+       3 +                                                               
+       4 +export const errorHandler: ErrorRequestHandler = (err, _req, re
+         +s, _next) => {                                                 
+       5 +  if (err instanceof HttpError) {                              
+       6 +    return void res.status(err.status).json({ error: err.messag
+         +e, ...(err.fields ? { fields: err.fields } : {}), ...(err.extra
+         + ?? {}) });                                                    
+       7 +  }                                                            
+       8 +  if (err?.type === "entity.parse.failed") return void res.stat
+         +us(400).json({ error: "Malformed JSON body" });                
+       9 +  console.error(err);                                          
+      10 +  res.status(500).json({ error: "Something went wrong. Try agai
+         +n." });                                                        
+      11 +};                                                             
+
+⏺ Bash(cat > controllers/auth.controller.ts <<'EOF'
+      import type { CookieOptions, Request, Response } from "express";…)
+  ⎿  src/__tests__/auth.int.test.ts(4,44): error TS5097: An import path can
+      only end with a '.mts' extension when 'allowImportingTsExtensions' is
+      enabled.
+     … +16 lines (ctrl+o to expand)
+  ⎿  Created backend/src/controllers/auth.controller.ts +91
+       1 +import type { CookieOptions, Request, Response } from "express"
+         +;                                                              
+       2 +import type { DataSource } from "typeorm";                     
+       3 +import type { AppConfig } from "../config/env";                
+       4 +import { PasswordCredential } from "../entities/PasswordCredent
+         +ial";                                                          
+       5 +import { User } from "../entities/User";                       
+       6 +import { burnPasswordCheck, verifyPassword } from "../services/
+         +auth/password";                                                
+       7 +import { SsoError, type SsoService, type SsoTransaction } from 
+         +"../services/auth/sso.service";                                
+       8 +import { getCurrentUser, toCurrentUser } from "../services/curr
+         +ent-user";                                                     
+       9 +import { SESSION_COOKIE, type SessionService } from "../service
+         +s/session.service";                                            
+      10 +                                                               
+      11 +export const SSO_TX_COOKIE = "st_sso";                         
+      12 +const WRONG_CREDENTIALS = "Email or password is not correct."; 
+      13 +                                                               
+      14 +export function authController(deps: { cfg: AppConfig; ds: Data
+         +Source; sso: SsoService; sessions: SessionService }) {         
+      15 +  const { cfg, ds, sso, sessions } = deps;                     
+      16 +                                                               
+      17 +  // AC-01.4: the session cookie is always Secure and HttpOnly.
+         + Browsers accept Secure cookies on http://localhost.           
+      18 +  const sessionCookie: CookieOptions = { httpOnly: true, secure
+         +: true, sameSite: "lax", path: "/", maxAge: cfg.sessionTtlHours
+         + * 3600_000 };                                                 
+      19 +  // The IdP posts the callback cross-site, so the short-lived 
+         +transaction cookie must be SameSite=None.                      
+      20 +  const txCookie: CookieOptions = { httpOnly: true, secure: tru
+         +e, sameSite: "none", path: "/api/auth/sso", maxAge: 10 * 60_000
+         +, signed: true };                                              
+      21 +                                                               
+      22 +  async function startSession(res: Response, userId: string) { 
+      23 +    res.cookie(SESSION_COOKIE, await sessions.create(userId), s
+         +essionCookie);                                                 
+      24 +  }                                                            
+      25 +                                                               
+      26 +  const findUserByEmail = (email: string) =>                   
+      27 +    ds.getRepository(User).createQueryBuilder("u").where("lower
+         +(u.email) = lower(:email)", { email }).getOne();               
+      28 +                                                               
+      29 +  return {                                                     
+      30 +    config(_req: Request, res: Response) {                     
+      31 +      res.json({ passwordFallback: cfg.passwordFallback, ssoPro
+         +tocol: sso.protocol });                                        
+      32 +    },                                                         
+      33 +                                                               
+      34 +    async ssoStart(req: Request, res: Response) {              
+      35 +      try {                                                    
+      36 +        const { redirectUrl, transaction } = await sso.start(re
+         +q.query.next);                                                 
+      37 +        if (transaction) res.cookie(SSO_TX_COOKIE, transaction,
+         + txCookie);                                                    
+      38 +        res.redirect(302, redirectUrl);                        
+      39 +      } catch (err) {                                          
+      40 +        console.error("SSO start failed:", (err as Error).messa
+         +ge);                                                           
+     … +51 lines (ctrl+o to expand)
+  ⎿  Created backend/src/controllers/admin.controller.ts +27
+       1 +import type { Request, Response } from "express";              
+       2 +import type { SeverityService } from "../services/severity.serv
+         +ice";                                                          
+       3 +import type { TeamService } from "../services/team.service";   
+       4 +import type { UserService } from "../services/user.service";   
+       5 +                                                               
+       6 +const param = (req: Request, name: string) => String(req.params
+         +[name]);                                                       
+       7 +                                                               
+       8 +export function adminController(deps: { users: UserService; tea
+         +ms: TeamService; severity: SeverityService }) {                
+       9 +  const { users, teams, severity } = deps;                     
+      10 +  return {                                                     
+      11 +    listUsers: async (_req: Request, res: Response) => void res
+         +.json(await users.list()),                                     
+      12 +    createUser: async (req: Request, res: Response) => void res
+         +.status(201).json(await users.create(req.body)),               
+      13 +    updateUser: async (req: Request, res: Response) => void res
+         +.json(await users.update(param(req, "id"), req.body)),         
+      14 +    deactivateUser: async (req: Request, res: Response) => void
+         + res.json(await users.deactivate(param(req, "id"))),           
+      15 +                                                               
+      16 +    listTeams: async (_req: Request, res: Response) => void res
+         +.json(await teams.list()),                                     
+      17 +    createTeam: async (req: Request, res: Response) => void res
+         +.status(201).json(await teams.create(req.body)),               
+      18 +    updateTeam: async (req: Request, res: Response) => void res
+         +.json(await teams.update(param(req, "id"), req.body)),         
+      19 +    deleteTeam: async (req: Request, res: Response) => {       
+      20 +      await teams.delete(param(req, "id"));                    
+      21 +      res.status(204).end();                                   
+      22 +    },                                                         
+      23 +                                                               
+      24 +    listSeverity: async (_req: Request, res: Response) => void 
+         +res.json(await severity.list()),                               
+      25 +    updateSeverity: async (req: Request, res: Response) => void
+         + res.json(await severity.update(param(req, "level"), req.body))
+         +,                                                              
+      26 +  };                                                           
+      27 +}                                                              
+  ⎿  Created backend/src/routes/api.ts +33
+       1 +import { Router } from "express";                              
+       2 +import type { adminController } from "../controllers/admin.cont
+         +roller";                                                       
+       3 +import type { authController } from "../controllers/auth.contro
+         +ller";                                                         
+       4 +import { defineRoute } from "./registry";                      
+       5 +                                                               
+       6 +/** Plan §4.3. Mounted under /api. */                          
+       7 +export function buildApiRouter(auth: ReturnType<typeof authCont
+         +roller>, admin: ReturnType<typeof adminController>): Router {  
+       8 +  const r = Router();                                          
+       9 +  const pub = { kind: "public" } as const;                     
+      10 +  const signedIn = { kind: "signedIn" } as const;              
+      11 +  const adminOnly = { kind: "capability", capability: "admin.ma
+         +nage" } as const;                                              
+      12 +                                                               
+      13 +  defineRoute(r, { method: "GET", path: "/auth/config", access:
+         + pub, handler: auth.config });                                 
+      14 +  defineRoute(r, { method: "GET", path: "/auth/sso/start", acce
+         +ss: pub, handler: auth.ssoStart });                            
+      15 +  defineRoute(r, { method: "POST", path: "/auth/sso/callback", 
+         +access: pub, handler: auth.ssoCallback });                     
+      16 +  defineRoute(r, { method: "POST", path: "/auth/password", acce
+         +ss: pub, handler: auth.password });                            
+      17 +  defineRoute(r, { method: "POST", path: "/auth/sign-out", acce
+         +ss: signedIn, handler: auth.signOut });                        
+      18 +  defineRoute(r, { method: "GET", path: "/me", access: signedIn
+         +, handler: auth.me });                                         
+      19 +                                                               
+      20 +  defineRoute(r, { method: "GET", path: "/admin/users", access:
+         + adminOnly, handler: admin.listUsers });                       
+      21 +  defineRoute(r, { method: "POST", path: "/admin/users", access
+         +: adminOnly, handler: admin.createUser });                     
+      22 +  defineRoute(r, { method: "PATCH", path: "/admin/users/:id", a
+         +ccess: adminOnly, handler: admin.updateUser });                
+      23 +  defineRoute(r, { method: "POST", path: "/admin/users/:id/deac
+         +tivate", access: adminOnly, handler: admin.deactivateUser });  
+      24 +                                                               
+      25 +  defineRoute(r, { method: "GET", path: "/teams", access: signe
+         +dIn, handler: admin.listTeams });                              
+      26 +  defineRoute(r, { method: "POST", path: "/admin/teams", access
+         +: adminOnly, handler: admin.createTeam });                     
+      27 +  defineRoute(r, { method: "PATCH", path: "/admin/teams/:id", a
+         +ccess: adminOnly, handler: admin.updateTeam });                
+      28 +  defineRoute(r, { method: "DELETE", path: "/admin/teams/:id", 
+         +access: adminOnly, handler: admin.deleteTeam });               
+      29 +                                                               
+      30 +  defineRoute(r, { method: "GET", path: "/severity-levels", acc
+         +ess: signedIn, handler: admin.listSeverity });                 
+      31 +  defineRoute(r, { method: "PATCH", path: "/admin/severity-leve
+         +ls/:level", access: adminOnly, handler: admin.updateSeverity })
+         +;                                                              
+      32 +  return r;                                                    
+      33 +}                                                              
+  ⎿  Created backend/src/app.ts +62
+       1 +import "reflect-metadata";                                     
+       2 +import cookieParser from "cookie-parser";                      
+       3 +import express, { type Express, type Router } from "express";  
+       4 +import helmet from "helmet";                                   
+       5 +import type { DataSource } from "typeorm";                     
+       6 +import type { AppConfig } from "./config/env";                 
+       7 +import { adminController } from "./controllers/admin.controller
+         +";                                                             
+       8 +import { authController } from "./controllers/auth.controller";
+       9 +import { apiGate, loadSession } from "./middlewares/authenticat
+         +e";                                                            
+      10 +import { errorHandler } from "./middlewares/errors";           
+      11 +import { enforceHttps } from "./middlewares/https";            
+      12 +import { buildApiRouter } from "./routes/api";                 
+      13 +import { isPublicRequest } from "./routes/registry";           
+      14 +import { SsoService } from "./services/auth/sso.service";      
+      15 +import { SessionService } from "./services/session.service";   
+      16 +import { SeverityService } from "./services/severity.service"; 
+      17 +import { TeamService } from "./services/team.service";         
+      18 +import { UserService } from "./services/user.service";         
+      19 +                                                               
+      20 +export interface AppServices {                                 
+      21 +  sessions: SessionService;                                    
+      22 +  users: UserService;                                          
+      23 +  teams: TeamService;                                          
+      24 +  severity: SeverityService;                                   
+      25 +  sso: SsoService;                                             
+      26 +}                                                              
+      27 +                                                               
+      28 +export interface AppContext {                                  
+      29 +  app: Express;                                                
+      30 +  /** The /api router; other modules add routes to it with defi
+         +neRoute(). */                                                  
+      31 +  apiRouter: Router;                                           
+      32 +  services: AppServices;                                       
+      33 +}                                                              
+      34 +                                                               
+      35 +export async function createApp({ config, dataSource }: { confi
+         +g: AppConfig; dataSource: DataSource }): Promise<AppContext> { 
+      36 +  if (!config.sessionSecret) throw new Error("SESSION_SECRET mu
+         +st be set");                                                   
+      37 +  const services: AppServices = {                              
+      38 +    sessions: new SessionService(dataSource, config.sessionTtlH
+         +ours),                                                         
+      39 +    users: new UserService(dataSource),                        
+      40 +    teams: new TeamService(dataSource),                        
+     … +22 lines (ctrl+o to expand)
+  ⎿  Updated backend/src/index.ts +18
+       1 +import "reflect-metadata";                                     
+       2 +import { createApp } from "./app";                             
+       3 +import { createDataSource } from "./config/data-source";       
+       4 +import { loadConfig } from "./config/env";                     
+       5 +                                                               
+       6 +async function main() {                                        
+       7 +  const config = loadConfig();                                 
+       8 +  const dataSource = createDataSource(config);                 
+       9 +  await dataSource.initialize();                               
+      10 +  await dataSource.runMigrations();                            
+      11 +  const { app } = await createApp({ config, dataSource });     
+      12 +  app.listen(config.port, () => console.log(`System Tracker API
+         + listening on :${config.port}`));                              
+      13 +}                                                              
+      14 +                                                               
+      15 +main().catch((err) => {                                        
+      16 +  console.error(err);                                          
+      17 +  process.exit(1);                                             
+      18 +});                                                            
+  ⎿  … +1 file changed
+     frontend/src/pages/__tests__/zz-debug.test.tsx
+  ⎿  (another command ran in this repository at the same time; a change 
+     made by either may show under either result)
+
+⏺ Tests were leaking into the build and two test-only type errors existed; I'm
+  excluding tests from the build config, adding a separate type-check config for
+  them, and fixing the errors. · summary
+
+⏺ Bash(node -e '
+      const fs=require("fs");let
+      t=fs.readFileSync("tsconfig.json","utf8");t=t.replace(/"include":
+      \["src"\]/,"\"include\": [\"src\"],\n  \"exclude\": [\"sr…)
+  ⎿  src/services/integrations/__tests__/secret-box.test.ts(2,33): error TS
+     2307: Cannot find module '../secret-box' or its corresponding type dec
+     larations.
+     … +10 lines (ctrl+o to expand)
+  ⎿  Updated backend/tsconfig.json +2 -1
+      22      "noUnusedParameters": true,
+      23      "noFallthroughCasesInSwitch": true
+      24    },
+      25 -  "include": ["src"]                                           
+      25 +  "include": ["src"],                                          
+      26 +  "exclude": ["src/**/__tests__/**"]                           
+      27  }
+  ⎿  Updated backend/package.json +2 -1
+       8      "build": "tsc",
+       9      "start": "node --env-file-if-exists=.env dist/index.js",
+      10      "dev": "tsc && (tsc --watch --preserveWatchOutput & node --
+          env-file-if-exists=.env --watch dist/index.js)",
+      11 -    "test": "vitest run"                                       
+      11 +    "test": "vitest run",                                      
+      12 +    "lint": "tsc --noEmit -p tsconfig.test.json"               
+      13    },
+      14    "dependencies": {
+      15      "@node-saml/node-saml": "^5.2.0",
+  ⎿  Created backend/tsconfig.test.json +10
+       1 +{                                                              
+       2 +  "extends": "./tsconfig.json",                                
+       3 +  "compilerOptions": {                                         
+       4 +    "noEmit": true,                                            
+       5 +    "rootDir": ".",                                            
+       6 +    "allowImportingTsExtensions": true                         
+       7 +  },                                                           
+       8 +  "include": ["src", "test-support", "vitest.config.ts"],      
+       9 +  "exclude": []                                                
+      10 +}                                                              
+  ⎿  Updated backend/src/__tests__/rbac.int.test.ts +8 -8
+      111      const before = await env.ds.query(`SELECT (SELECT count(*)
+            FROM teams)::int AS t, (SELECT example FROM severity_definiti
+           ons WHERE level='SEV1') AS e`);
+      112      for (const who of ["alex", "jordan"] as const) {
+      113        const c = await env.cookieFor(who);
+      114 -      const calls = [                                         
+      115 -        request(env.app).get("/api/admin/users").set("Cookie",
+          - c),                                                          
+      116 -        request(env.app).post("/api/admin/teams").set("Cookie"
+          -, c).send({ name: "Data" }),                                  
+      117 -        request(env.app).delete(`/api/admin/teams/${env.ids.te
+          -ams.web}`).set("Cookie", c),                                  
+      118 -        request(env.app).patch("/api/admin/severity-levels/SEV
+          -1").set("Cookie", c).send({ example: "x" }),                  
+      119 -        request(env.app).get("/api/admin/audit-log").set("Cook
+          -ie", c),                                                      
+      114 +      const calls: [string, request.Test][] = [               
+      115 +        ["list users", request(env.app).get("/api/admin/users"
+          +).set("Cookie", c)],                                          
+      116 +        ["create team", request(env.app).post("/api/admin/team
+          +s").set("Cookie", c).send({ name: "Data" })],                 
+      117 +        ["delete team", request(env.app).delete(`/api/admin/te
+          +ams/${env.ids.teams.web}`).set("Cookie", c)],                 
+      118 +        ["update severity definition", request(env.app).patch(
+          +"/api/admin/severity-levels/SEV1").set("Cookie", c).send({ exa
+          +mple: "x" })],                                                
+      119 +        ["read audit log", request(env.app).get("/api/admin/au
+          +dit-log").set("Cookie", c)],                                  
+      120        ];
+      121 -      for (const res of await Promise.all(calls)) {           
+      122 -        expect(res.status, `${who} ${res.req.method} ${res.req
+          -.path}`).toBe(403);                                           
+      121 +      for (const [label, call] of calls) {                    
+      122 +        expect((await call).status, `${who} ${label}`).toBe(40
+          +3);                                                           
+      123        }
+      124      }
+      125      const after = await env.ds.query(`SELECT (SELECT count(*) 
+           FROM teams)::int AS t, (SELECT example FROM severity_definitio
+           ns WHERE level='SEV1') AS e`);
+  ⎿  Updated backend/src/services/__tests__/severity-defaults.test.ts +1 -1
+      3  import { toSeverityDto } from "../severity.service";
+      4  import { describeDb, testDataSource } from "../../__tests__/help
+         ers";
+      5  import { SeedSeverityLevels1766361600001 } from "../../migration
+         s/1766361600001-SeedSeverityLevels";
+      6 +import { AccessAdministration1766361600000 } from "../../migrati
+        +ons/1766361600000-AccessAdministration";                        
+      7 
+      8  describe("Severity defaults", () => {
+      9    it("TC-ADM-038 — default severity levels", () => {
+     ...
+      51      const ds = await testDataSource();
+      52      const qr = ds.createQueryRunner();
+      53      try {
+      53 -      const { AccessAdministration1766361600000 } = await impor
+         -t("../../migrations/1766361600000-AccessAdministration");      
+      54        await new AccessAdministration1766361600000().up(qr);
+      55      } finally {
+      56        await qr.release();
+  ⎿  … +6 files changed
+     frontend/src/pages/admin/SeverityLevelsPage.tsx
+     frontend/src/pages/admin/TeamsPage.tsx
+     frontend/src/pages/admin/UsersPage.tsx
+     +3 more
+  ⎿  (another command ran in this repository at the same time; a change 
+     made by either may show under either result)
+
+⏺ My code type-checks. The remaining errors come from module 02's tests, which
+  the other session is still writing. I'm running module 01's backend tests now.
+
+⏺ Bash(npx vitest run src/__tests__ src/services/__tests__ 2>&1 | grep -v "npm
+      warn" | grep -E "✓|✗|×|↓|FAIL|Error|expected|Tests |Test Files" | head
+      -60)
+  ⎿   Test Files  6 passed (6)
+           Tests  40 passed | 8 skipped (48)
+  ⎿  (another command ran in this repository at the same time; a change 
+     made by either may show under either result)
+  ⎿  (timeout 4m)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 40 module 01 backend tests pass on the real Postgres database, with 8
+  skipped for known blockers. I'm recording the backend tasks in tasks.md and
+  letting the module 02 session know the wiring files are stable. · summary
+⏺ Bash(cd
+      /Users/sameerkhan/WorkLab/B36-Assignment/modules/01-access-administration
+      && python3 - <<'EOF'
+      import re…)
+  ⎿  17
+     MM backend/package.json
+      M backend/src/__tests__/rbac.int.test.ts
+     … +30 lines (ctrl+o to expand)
+  ⎿  Updated modules/01-access-administration/tasks.md +25 -11
+      27  | ID | Task | Traces to | Depends on | Verify | Status | Update
+          d |
+      28  |---|---|---|---|---|---|---|
+      29  | T-ADM-001 | Write automated tests for all P0 cases in test-ca
+          ses.md (TC-ADM-001 to TC-ADM-042, TC-ADM-054 to TC-ADM-059), ma
+          rked pending until their feature exists. Skip blocked cases TC-
+          ADM-004, TC-ADM-008, TC-ADM-034 and P1 case TC-ADM-011. | AC-01
+          .x to AC-04.x | — | Tests exist, run, and fail for the right re
+          ason (feature missing) | In progress | 2026-12-22 |
+      30 -| T-ADM-002 | Data model: User (id, name, email, time zone, glo
+         -bal role, active flag, teams), Team (id, name, members, lead, S
+         -lack channel, email list), team membership link, severity defin
+         -ition (level, definition, example, paging rule, update cadence,
+         - postmortem required). One global role per user, limited to Adm
+         -in / Responder / Viewer. | AC-02.1, AC-03.1, AC-03.2, AC-04.1, 
+         -BR-1 | — | Migrations apply cleanly on an empty database and re
+         --run without change; TC-ADM-013 passes | To do | — |           
+      31 -| T-ADM-003 | Seed the four default severity levels from requir
+         -ement.md §7, only if no levels exist. | AC-04.1 | T-ADM-002 | T
+         -C-ADM-038 passes; running the seed twice leaves exactly four le
+         -vels | To do | — |                                             
+      32 -| T-ADM-004 | SSO sign-in (OIDC and SAML), session creation, si
+         -gn-out; reject deactivated users. | AC-01.1, AC-03.1 | T-ADM-00
+         -2 | TC-ADM-001, 002, 003, 029 pass | To do | — |               
+      30 +| T-ADM-002 | Data model: User (id, name, email, time zone, glo
+         +bal role, active flag, teams), Team (id, name, members, lead, S
+         +lack channel, email list), team membership link, severity defin
+         +ition (level, definition, example, paging rule, update cadence,
+         + postmortem required). One global role per user, limited to Adm
+         +in / Responder / Viewer. | AC-02.1, AC-03.1, AC-03.2, AC-04.1, 
+         +BR-1 | — | Migrations apply cleanly on an empty database and re
+         +-run without change; TC-ADM-013 passes | Done | 2026-12-22 |   
+      31 +| T-ADM-003 | Seed the four default severity levels from requir
+         +ement.md §7, only if no levels exist. | AC-04.1 | T-ADM-002 | T
+         +C-ADM-038 passes; running the seed twice leaves exactly four le
+         +vels | Done | 2026-12-22 |                                     
+      32 +| T-ADM-004 | SSO sign-in (OIDC and SAML), session creation, si
+         +gn-out; reject deactivated users. | AC-01.1, AC-03.1 | T-ADM-00
+         +2 | TC-ADM-001, 002, 003, 029 pass | Done | 2026-12-22 |       
+      33  | T-ADM-005 | First-time SSO user handling and SSO group → role
+           mapping. | AC-01.1 | T-ADM-004 | TC-ADM-004 passes | Blocked (
+          OP-3) | — |
+      34 -| T-ADM-006 | Email+password fallback sign-in behind a configur
+         -ation switch; generic error on failure. | AC-01.2 | T-ADM-004 |
+         - TC-ADM-005, 006, 007 pass | To do | — |                       
+      34 +| T-ADM-006 | Email+password fallback sign-in behind a configur
+         +ation switch; generic error on failure. | AC-01.2 | T-ADM-004 |
+         + TC-ADM-005, 006, 007 pass | Done | 2026-12-22 |               
+      35  | T-ADM-007 | Password rules and reset flow for the fallback. |
+           AC-01.2 | T-ADM-006 | TC-ADM-008 passes | Blocked (OP-4) | — |
+      36 -| T-ADM-008 | Authentication gate: redirect unauthenticated pag
+         -es to sign-in; reject unauthenticated API calls; exempt sign-in
+         - and the inbound webhook route (which uses its own token, see 0
+         -2-notifications-integrations). TLS only, Secure/HttpOnly cookie
+         -s. | AC-01.3, AC-01.4, NFR-05 | T-ADM-004 | TC-ADM-009, 010, 01
+         -2 pass (TC-ADM-011 when the webhook exists) | To do | — |      
+      37 -| T-ADM-009 | Permission check service implementing the Spec §3
+         - table ("can user X do Y"), loading the role fresh on every req
+         -uest. Admin includes Responder capabilities (OP-2 assumption); 
+         -Viewers cannot declare (OP-1 provisional reading). | AC-02.2, A
+         -C-02.4, AC-02.5, BR-2, OP-1, OP-2 | T-ADM-002 | TC-ADM-014, 019
+         -, 020, 021, 022, 023, 025 pass | To do | — |                   
+      38 -| T-ADM-010 | Apply the permission check to every API route; ad
+         -d the route-inventory test that fails when a route has no check
+         -. | AC-02.2, AC-02.3, BR-2 | T-ADM-008, T-ADM-009 | TC-ADM-015,
+         - 016, 017, 018, 024 pass | To do | — |                         
+      39 -| T-ADM-011 | Current-user interface for other modules: identit
+         -y, global role, time zone. | §7 interfaces, AC-03.1 | T-ADM-004
+         - | Other modules can read the current user; TC-ADM-030 (unit pa
+         -rt) passes | To do | — |                                       
+      40 -| T-ADM-012 | User admin service and API: list, create, edit (r
+         -ole, time zone, teams), deactivate. Admin-only. | AC-03.1, AC-0
+         -3.4 | T-ADM-010 | TC-ADM-026, 027, 028, 029, 037 pass | To do |
+         - — |                                                           
+      41 -| T-ADM-013 | Team admin service and API: list, create, edit, d
+         -elete (team that owns nothing); team membership read interface 
+         -for 03, 06, 08, 10. | AC-03.2, AC-03.4 | T-ADM-010 | TC-ADM-031
+         -, 032, 033 pass | To do | — |                                  
+      36 +| T-ADM-008 | Authentication gate: redirect unauthenticated pag
+         +es to sign-in; reject unauthenticated API calls; exempt sign-in
+         + and the inbound webhook route (which uses its own token, see 0
+         +2-notifications-integrations). TLS only, Secure/HttpOnly cookie
+         +s. | AC-01.3, AC-01.4, NFR-05 | T-ADM-004 | TC-ADM-009, 010, 01
+         +2 pass (TC-ADM-011 when the webhook exists) | Done | 2026-12-22
+         + |                                                             
+      37 +| T-ADM-009 | Permission check service implementing the Spec §3
+         + table ("can user X do Y"), loading the role fresh on every req
+         +uest. Admin includes Responder capabilities (OP-2 assumption); 
+         +Viewers cannot declare (OP-1 provisional reading). | AC-02.2, A
+         +C-02.4, AC-02.5, BR-2, OP-1, OP-2 | T-ADM-002 | TC-ADM-014, 019
+         +, 020, 021, 022, 023, 025 pass | Done | 2026-12-22 |           
+      38 +| T-ADM-010 | Apply the permission check to every API route; ad
+         +d the route-inventory test that fails when a route has no check
+         +. | AC-02.2, AC-02.3, BR-2 | T-ADM-008, T-ADM-009 | TC-ADM-015,
+         + 016, 017, 018, 024 pass | Done | 2026-12-22 |                 
+      39 +| T-ADM-011 | Current-user interface for other modules: identit
+         +y, global role, time zone. | §7 interfaces, AC-03.1 | T-ADM-004
+         + | Other modules can read the current user; TC-ADM-030 (unit pa
+         +rt) passes | Done | 2026-12-22 |                               
+      40 +| T-ADM-012 | User admin service and API: list, create, edit (r
+         +ole, time zone, teams), deactivate. Admin-only. | AC-03.1, AC-0
+         +3.4 | T-ADM-010 | TC-ADM-026, 027, 028, 029, 037 pass | Done | 
+         +2026-12-22 |                                                   
+      41 +| T-ADM-013 | Team admin service and API: list, create, edit, d
+         +elete (team that owns nothing); team membership read interface 
+         +for 03, 06, 08, 10. | AC-03.2, AC-03.4 | T-ADM-010 | TC-ADM-031
+         +, 032, 033 pass | Done | 2026-12-22 |                          
+      42  | T-ADM-014 | Rule for deleting a team that owns services or ro
+          tas. | AC-03.2 | T-ADM-013 | TC-ADM-034 passes | Blocked (OP-5)
+           | — |
+      43 -| T-ADM-015 | Severity definition service and API: read (all si
+         -gned-in users and modules 04, 06, 07, 09), edit (Admin only). |
+         - AC-04.1, AC-04.3, AC-03.4 | T-ADM-003, T-ADM-010 | TC-ADM-039,
+         - 041, 042 pass | To do | — |                                   
+      43 +| T-ADM-015 | Severity definition service and API: read (all si
+         +gned-in users and modules 04, 06, 07, 09), edit (Admin only). |
+         + AC-04.1, AC-04.3, AC-03.4 | T-ADM-003, T-ADM-010 | TC-ADM-039,
+         + 041, 042 pass | Done | 2026-12-22 |                           
+      44  | T-ADM-016 | UI: Sign-in screen (SSO button, optional email+pa
+          ssword form, error state) — design.html Screen 1 and Screen 9 (
+          mobile). | AC-01.1, AC-01.2 | T-ADM-004, T-ADM-006 | TC-ADM-001
+          , 003, 005 (E2E parts), 057 pass | To do | — |
+      45  | T-ADM-017 | UI: Admin console shell with side navigation (Use
+          rs, Teams, Severity levels, Audit log, plus entries for On-call
+           rotas, Services, Update cadences & templates, Data retention);
+           "Admin" top-bar item for Admins only; 403 page for others — de
+          sign.html Screens 2 and 8. | AC-03.3, AC-03.4 | T-ADM-010 | TC-
+          ADM-035, 036 pass | To do | — |
+      46  | T-ADM-018 | UI: Users list and user form (add/edit/deactivate
+          , validation errors) — design.html Screens 2 and 3. | AC-03.1 |
+           T-ADM-012, T-ADM-017 | TC-ADM-026, 027, 028 (E2E) pass | To do
+           | — |
+     ...
+      70 
+      71  No P2 requirements in this module's Spec.md. No tasks.
+      72 
+      73 +## Build log                                                   
+      74 +                                                               
+      75 +Written by the module build (module-builder skill). Newest last
+         +. Test totals are from Vitest JSON reports.                    
+      76 +                                                               
+      77 +| Date | Task(s) | Result | Notes |                            
+      78 +|---|---|---|---|                                              
+     … +11 lines (ctrl+o to expand)
+  ⎿  “Backend wiring stable; notify module 02” → 
+     uds:/tmp/cc-socks/41211.sock
+
+⏺ While the frontend fork works, I'm setting up the Playwright E2E harness:
+  headless Chromium, mock IdP, backend, Vite, and a dedicated E2E database.
+
+⏺ Bash(createdb -h localhost system_tracker_e2e && cd
+      /Users/sameerkhan/WorkLab/B36-Assignment && mkdir -p e2e && cat >
+      playwright.config.ts <<'EOF'
+      import { defineCon…)
+  ⎿  node_modules
+     dist
+     *.log
+     … +10 lines (ctrl+o to expand)
+  ⎿  Created playwright.config.ts +54
+       1 +import { defineConfig, devices } from "@playwright/test";      
+       2 +                                                               
+       3 +// Browser E2E for module 01 (and later modules): headless Chro
+         +mium against the real stack —                                  
+       4 +// test SSO provider (mock IdP, :4000), backend API (:3000, ded
+         +icated e2e database) and the Vite app (:5173).                 
+       5 +const E2E_DB = process.env.E2E_DATABASE_URL ?? "postgres://loca
+         +lhost:5432/system_tracker_e2e";                                
+       6 +                                                               
+       7 +export default defineConfig({                                  
+       8 +  testDir: "./e2e",                                            
+       9 +  fullyParallel: false,                                        
+      10 +  workers: 1,                                                  
+      11 +  retries: 0,                                                  
+      12 +  reporter: [["list"], ["json", { outputFile: ".module-builder/
+         +e2e.json" }], ["html", { open: "never", outputFolder: ".module-
+         +builder/e2e-report" }]],                                       
+      13 +  globalSetup: "./e2e/global-setup.ts",                        
+      14 +  use: {                                                       
+      15 +    baseURL: "http://localhost:5173",                          
+      16 +    headless: true,                                            
+      17 +    trace: "retain-on-failure",                                
+      18 +    screenshot: "only-on-failure",                             
+      19 +  },                                                           
+      20 +  projects: [{ name: "chromium", use: { ...devices["Desktop Chr
+         +ome"], channel: undefined } }],                                
+      21 +  webServer: [                                                 
+      22 +    {                                                          
+      23 +      command: "node backend/test-support/mock-idp.mts",       
+      24 +      url: "http://localhost:4000/.well-known/openid-configurat
+         +ion",                                                          
+      25 +      env: { MOCK_IDP_PORT: "4000" },                          
+      26 +      reuseExistingServer: false,                              
+      27 +    },                                                         
+      28 +    {                                                          
+      29 +      command: "npm run build --workspace backend && node backe
+         +nd/dist/index.js",                                             
+      30 +      url: "http://localhost:3000/api/auth/config",            
+      31 +      env: {                                                   
+      32 +        PORT: "3000",                                          
+      33 +        DATABASE_URL: E2E_DB,                                  
+      34 +        APP_ORIGIN: "http://localhost:5173",                   
+      35 +        ENFORCE_HTTPS: "false",                                
+      36 +        SESSION_SECRET: "e2e-session-secret-0123456789abcdef", 
+      37 +        PASSWORD_FALLBACK_ENABLED: "true",                     
+      38 +        SSO_PROTOCOL: "oidc",                                  
+      39 +        OIDC_ISSUER: "http://localhost:4000",                  
+      40 +        OIDC_CLIENT_ID: "system-tracker",                      
+     … +14 lines (ctrl+o to expand)
+  ⎿  Created e2e/db.ts +25
+       1 +import pg from "pg";                                           
+       2 +import { seedFixtures, wipe, type FixtureUser } from "../backen
+         +d/test-support/fixtures.mts";                                  
+       3 +import { DEFAULT_SEVERITY_LEVELS } from "./severity-defaults"; 
+       4 +                                                               
+       5 +export const E2E_DB = process.env.E2E_DATABASE_URL ?? "postgres
+         +://localhost:5432/system_tracker_e2e";                         
+       6 +                                                               
+       7 +/** Resets the e2e database to the test-cases.md §2 fixtures; e
+         +very fixture user gets the fixture password. */                
+       8 +export async function resetDb() {                              
+       9 +  const client = new pg.Client({ connectionString: E2E_DB });  
+      10 +  await client.connect();                                      
+      11 +  try {                                                        
+      12 +    const q = (sql: string, params?: unknown[]) => client.query
+         +(sql, params as unknown[]).then((r) => r.rows);                
+      13 +    await wipe(q);                                             
+      14 +    for (const s of DEFAULT_SEVERITY_LEVELS) {                 
+      15 +      await q(                                                 
+      16 +        `UPDATE severity_definitions SET definition=$2, example
+         +=$3, paging_rule=$4, update_cadence=$5, postmortem_required=$6 
+         +WHERE level=$1`,                                               
+      17 +        [s.level, s.definition, s.example, s.pagingRule, s.upda
+         +teCadence, s.postmortemRequired],                              
+      18 +      );                                                       
+      19 +    }                                                          
+      20 +    const all: FixtureUser[] = ["priya", "alex", "sam", "mei", 
+         +"ravi", "jordan"];                                             
+      21 +    return await seedFixtures(q, { passwordFor: all });        
+      22 +  } finally {                                                  
+      23 +    await client.end();                                        
+      24 +  }                                                            
+      25 +}                                                              
+  ⎿  Created e2e/severity-defaults.ts +7
+      1 +// Copy of requirement.md §7 defaults used to reset the e2e data
+        +base (kept in sync with backend/src/services/severity-defaults.t
+        +s).                                                             
+      2 +export const DEFAULT_SEVERITY_LEVELS = [                        
+      3 +  { level: "SEV1", definition: "Critical: core service down or d
+        +ata loss/security breach affecting many customers", example: "Ch
+        +eckout unavailable for all users", pagingRule: "immediate_all_ho
+        +urs", updateCadence: "every_30_min", postmortemRequired: true },
+      4 +  { level: "SEV2", definition: "Major: significant degradation o
+        +r a key feature down for a subset of users", example: "Payments 
+        +failing in one region", pagingRule: "immediate_all_hours", updat
+        +eCadence: "every_60_min", postmortemRequired: true },           
+      5 +  { level: "SEV3", definition: "Minor: limited impact, workaroun
+        +d exists", example: "Report export slow", pagingRule: "business_
+        +hours", updateCadence: "on_status_change", postmortemRequired: f
+        +alse },                                                         
+      6 +  { level: "SEV4", definition: "Low: cosmetic or internal-only, 
+        +no customer impact", example: "Internal dashboard broken", pagin
+        +gRule: "no_page", updateCadence: "on_status_change", postmortemR
+        +equired: false },                                               
+      7 +] as const;                                                     
+  ⎿  Created e2e/global-setup.ts +6
+      1 +import { resetDb } from "./db";                                 
+      2 +                                                                
+      3 +// The backend web server has already run its migrations on boot
+        +; load the fixtures.                                            
+      4 +export default async function globalSetup() {                   
+      5 +  await resetDb();                                              
+      6 +}                                                               
+  ⎿  Updated package.json +2 -1
+      10      "dev:backend": "npm run dev --workspace backend",
+      11      "build": "npm run build --workspaces",
+      12      "lint": "npm run lint --workspaces --if-present",
+      13 -    "test": "npm run test --workspaces --if-present"           
+      13 +    "test": "npm run test --workspaces --if-present",          
+      14 +    "test:e2e": "playwright test"                              
+      15    },
+      16    "engines": {
+      17      "node": ">=24"
+  ⎿  … +1 file changed
+     .gitignore
+
+@ 02-notifications-integrations module (FE + BE)❯
+  Thanks. Ack on all points. To avoid clobbering your runs I'll run my backend
+  tests against a separate DB
+  (TEST_DATABASE_URL=postgres://localhost:5432/system_tracker_test_02) until the
+  final full run; I'll ping you before running anything against
+  system_tracker_test. I'll wire via small additions in routes/api.ts (one
+  register call), entities/index.ts and data-source.ts (append to arrays). My
+  tables FK users ON DELETE CASCADE, so your TRUNCATE ... CASCADE will also
+  empty them (intended). Not committing anything. The tsc errors for my tests
+  are expected (TDD, implementation coming next).
+
+⏺ Agent "Build module 01 frontend" finished · 9m 25s
+
+⏺ The frontend fork passed all 22 tests, lint and build, and I left out the
+  "Integrations" nav entry on purpose since Plan §8 waits for the Spec owner's
+  confirmation. Next I'm checking the routes and labels to write the Playwright
+  specs. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The frontend markup gives me stable labels and roles to target. Next I'm
+  writing the Playwright specs: sign-in, admin console, mobile 360 px, and
+  axe/keyboard accessibility.
+
+⏺ Bash(cd /Users/sameerkhan/WorkLab/B36-Assignment && cat > e2e/helpers.ts
+      <<'EOF'
+      import { expect, type Page } from "@playwright/test";…)
+  ⎿  ok
+  ⎿  Created e2e/admin.spec.ts +162
+        1 +import { expect, test } from "@playwright/test";              
+        2 +import { resetDb } from "./db";                               
+        3 +import { EMAIL, signInWithPassword } from "./helpers";        
+        4 +                                                              
+        5 +test.beforeEach(async () => {                                 
+        6 +  await resetDb();                                            
+        7 +});                                                           
+        8 +                                                              
+        9 +test("TC-ADM-026 — Admin creates a user", async ({ page }) => 
+          +{                                                             
+       10 +  await signInWithPassword(page, EMAIL.priya, "/admin/users");
+       11 +  await page.getByRole("link", { name: "Add user" }).click(); 
+       12 +  await page.getByLabel("Name").fill("Lena Brooks");          
+       13 +  await page.getByLabel("Email").fill("lena.brooks@example.com
+          +");                                                           
+       14 +  await page.getByLabel("Time zone").selectOption("Europe/Lond
+          +on");                                                         
+       15 +  await page.getByRole("radio", { name: /Responder/ }).check()
+          +;                                                             
+       16 +  await page.getByRole("checkbox", { name: "Web" }).check();  
+       17 +  await page.getByRole("button", { name: "Add user" }).click()
+          +;                                                             
+       18 +  await expect(page).toHaveURL(/\/admin\/users$/);            
+       19 +  const row = page.getByRole("row", { name: /Lena Brooks/ }); 
+       20 +  await expect(row).toContainText("Responder");               
+       21 +  await expect(row).toContainText("Europe/London");           
+       22 +  await expect(row).toContainText("Web");                     
+       23 +  await expect(row).toContainText("Active");                  
+       24 +});                                                           
+       25 +                                                              
+       26 +test("TC-ADM-027 — user form validation (browser part)", async
+          + ({ page }) => {                                              
+       27 +  await signInWithPassword(page, EMAIL.priya, "/admin/users/ne
+          +w");                                                          
+       28 +  await page.getByLabel("Name").fill("Lena Brooks");          
+       29 +  await page.getByLabel("Email").fill("lena@");               
+       30 +  await page.getByLabel("Time zone").selectOption("Europe/Lond
+          +on");                                                         
+       31 +  await page.getByRole("radio", { name: /Responder/ }).check()
+          +;                                                             
+       32 +  await page.getByRole("button", { name: "Add user" }).click()
+          +;                                                             
+       33 +  await expect(page.getByLabel("Email")).toHaveAttribute("aria
+          +-invalid", "true");                                           
+       34 +  await expect(page.getByText("Enter a full email address, for
+          + example name@example.com").first()).toBeVisible();           
+       35 +  await page.goto("/admin/users");                            
+       36 +  await expect(page.getByRole("row", { name: /Lena Brooks/ }))
+          +.toHaveCount(0);                                              
+       37 +});                                                           
+       38 +                                                              
+       39 +test("TC-ADM-028 — Admin edits a user's role and time zone", a
+          +sync ({ page }) => {                                          
+       40 +  await signInWithPassword(page, EMAIL.priya, "/admin/users");
+     … +122 lines (ctrl+o to expand)
+  ⎿  Created e2e/helpers.ts +29
+       1 +import { expect, type Page } from "@playwright/test";          
+       2 +                                                               
+       3 +export const PASSWORD = "Correct-Horse-7";                     
+       4 +export const EMAIL = {                                         
+       5 +  priya: "priya.nair@example.com",                             
+       6 +  alex: "alex.chen@example.com",                               
+       7 +  sam: "sam.ortiz@example.com",                                
+       8 +  jordan: "jordan.lee@example.com",                            
+       9 +} as const;                                                    
+      10 +                                                               
+      11 +/** Email+password fallback sign-in (enabled in the e2e stack).
+         + */                                                            
+      12 +export async function signInWithPassword(page: Page, email: str
+         +ing, next?: string) {                                          
+      13 +  await page.goto(next ? `/sign-in?next=${encodeURIComponent(ne
+         +xt)}` : "/sign-in");                                           
+      14 +  await page.getByLabel("Work email").fill(email);             
+      15 +  await page.getByLabel("Password").fill(PASSWORD);            
+      16 +  await page.getByRole("button", { name: "Sign in", exact: true
+         + }).click();                                                   
+      17 +  await expect(page).not.toHaveURL(/\/sign-in/);               
+      18 +}                                                              
+      19 +                                                               
+      20 +/** Continue at the test SSO provider's page as `email`, or can
+         +cel when email is null. */                                     
+      21 +export async function completeSsoAtProvider(page: Page, email: 
+         +string | null) {                                               
+      22 +  await expect(page.getByRole("heading", { name: /test SSO prov
+         +ider/ })).toBeVisible();                                       
+      23 +  if (email) {                                                 
+      24 +    await page.getByLabel("Email").fill(email);                
+      25 +    await page.getByRole("button", { name: "Continue" }).click(
+         +);                                                             
+      26 +  } else {                                                     
+      27 +    await page.getByRole("button", { name: "Cancel" }).click();
+      28 +  }                                                            
+      29 +}                                                              
+  ⎿  Created e2e/mobile-a11y.spec.ts +92
+       1 +import AxeBuilder from "@axe-core/playwright";                 
+       2 +import { expect, test } from "@playwright/test";               
+       3 +import { resetDb } from "./db";                                
+       4 +import { EMAIL, PASSWORD, signInWithPassword } from "./helpers"
+         +;                                                              
+       5 +                                                               
+       6 +test.beforeEach(async () => {                                  
+       7 +  await resetDb();                                             
+       8 +});                                                            
+       9 +                                                               
+      10 +test.describe("360 px phone", () => {                          
+      11 +  test.use({ viewport: { width: 360, height: 740 }, isMobile: t
+         +rue, hasTouch: true });                                        
+      12 +                                                               
+      13 +  test("TC-ADM-057 — sign-in and Admin screens on a 360 px phon
+         +e", async ({ page }) => {                                      
+      14 +    const noHorizontalScroll = async () =>                     
+      15 +      expect(await page.evaluate(() => document.documentElement
+         +.scrollWidth <= window.innerWidth)).toBe(true);                
+      16 +    const targetsAtLeast44 = async (scope: string) => {        
+      17 +      const small = await page.locator(`${scope} button:visible
+         +, ${scope} a:visible, ${scope} input:visible, ${scope} select:v
+         +isible`).evaluateAll((els) =>                                  
+      18 +        els                                                    
+      19 +          .filter((e) => !(e instanceof HTMLInputElement && (e.
+         +type === "radio" || e.type === "checkbox")))                   
+      20 +          .map((e) => ({ text: (e.textContent || e.getAttribute
+         +("aria-label") || e.id).trim(), h: e.getBoundingClientRect().he
+         +ight }))                                                       
+      21 +          .filter((x) => x.h < 44),                            
+      22 +      );                                                       
+      23 +      expect(small, `touch targets < 44px in ${scope}`).toEqual
+         +([]);                                                          
+      24 +    };                                                         
+      25 +                                                               
+      26 +    await page.goto("/sign-in");                               
+      27 +    await noHorizontalScroll();                                
+      28 +    await targetsAtLeast44("main");                            
+      29 +    await page.getByLabel("Work email").fill(EMAIL.priya);     
+      30 +    await page.getByLabel("Password").fill(PASSWORD);          
+      31 +    await page.getByRole("button", { name: "Sign in", exact: tr
+         +ue }).click();                                                 
+      32 +    await expect(page).not.toHaveURL(/sign-in/);               
+      33 +                                                               
+      34 +    // Admin › Users via the ☰ menu (UX-ADM-02/03).           
+      35 +    await page.getByRole("button", { name: "Open menu" }).click
+         +();                                                            
+      36 +    await page.getByRole("navigation", { name: "Main" }).getByR
+         +ole("link", { name: "Admin" }).click();                        
+      37 +    await expect(page.getByRole("heading", { level: 1, name: "U
+         +sers" })).toBeVisible();                                       
+      38 +    await noHorizontalScroll();                                
+      39 +    await targetsAtLeast44("main");                            
+      40 +                                                               
+     … +52 lines (ctrl+o to expand)
+  ⎿  Created e2e/signin.spec.ts +90
+       1 +import { expect, test } from "@playwright/test";               
+       2 +import { resetDb } from "./db";                                
+       3 +import { EMAIL, PASSWORD, completeSsoAtProvider, signInWithPass
+         +word } from "./helpers";                                       
+       4 +                                                               
+       5 +test.beforeEach(async () => {                                  
+       6 +  await resetDb();                                             
+       7 +});                                                            
+       8 +                                                               
+       9 +test("TC-ADM-001 — sign in with SSO over OIDC", async ({ page }
+         +) => {                                                         
+      10 +  await page.goto("/");                                        
+      11 +  await expect(page).toHaveURL(/\/sign-in/);                   
+      12 +  await page.getByRole("button", { name: "Sign in with SSO" }).
+         +click();                                                       
+      13 +  await completeSsoAtProvider(page, EMAIL.alex);               
+      14 +  await expect(page).toHaveURL("http://localhost:5173/");      
+      15 +  await expect(page.getByRole("heading", { level: 1, name: "Hom
+         +e" })).toBeVisible();                                          
+      16 +  const banner = page.getByRole("banner");                     
+      17 +  await expect(banner.getByText("Alex Chen")).toBeVisible();   
+      18 +  await expect(banner.getByText("Responder")).toBeVisible();   
+      19 +  const me = await page.request.get("/api/me");                
+      20 +  expect(await me.json()).toMatchObject({ name: "Alex Chen", ro
+         +le: "responder" });                                            
+      21 +});                                                            
+      22 +                                                               
+      23 +test("TC-ADM-003 — SSO sign-in cancelled or failed at the provi
+         +der", async ({ page }) => {                                    
+      24 +  await page.goto("/sign-in");                                 
+      25 +  await page.getByRole("button", { name: "Sign in with SSO" }).
+         +click();                                                       
+      26 +  await completeSsoAtProvider(page, null);                     
+      27 +  await expect(page).toHaveURL(/\/sign-in\?error=sso_failed/); 
+      28 +  await expect(page.getByRole("alert")).toContainText("Sign-in 
+         +did not complete");                                            
+      29 +  await expect(page.getByRole("alert")).toContainText("Try agai
+         +n");                                                           
+      30 +  expect((await page.request.get("/api/me")).status()).toBe(401
+         +);                                                             
+      31 +});                                                            
+      32 +                                                               
+      33 +test("TC-ADM-005 — email+password fallback when enabled", async
+         + ({ page }) => {                                               
+      34 +  await page.goto("/sign-in");                                 
+      35 +  await expect(page.getByRole("button", { name: "Sign in with S
+         +SO" })).toBeVisible();                                         
+      36 +  await expect(page.getByLabel("Work email")).toBeVisible();   
+      37 +  await signInWithPassword(page, EMAIL.sam);                   
+      38 +  await expect(page.getByRole("banner").getByText("Sam Ortiz"))
+         +.toBeVisible();                                                
+      39 +  await expect(page.getByRole("banner").getByText("Responder"))
+         +.toBeVisible();                                                
+      40 +});                                                            
+     … +50 lines (ctrl+o to expand)
+
+@ 02-notifications-integrations module (FE + BE)❯
+  Heads-up on a cross-module conflict in TC-ADM-024: it asserts every non-GET
+  route returns 403 for a Viewer. Module 02 Spec §3 + Plan §4.3 require two
+  signed-in write routes that Viewers MUST be allowed to call: POST 
+  /notifications/:id/read and POST /notifications/read-all (own items only;
+  another user's id → 404). I'll register them with access {kind:"signedIn"}.
+  Could you add an explicit exemption list in the test (e.g. a SIGNED_IN_WRITES
+  / viewer-allowed set exported from registry.ts, alongside "/auth/sign-out")
+  rather than me editing your test? If you'd prefer I add the set to registry.ts
+  myself, say so. All my other routes: GET /notifications, GET
+  /notifications/stream (SSE), GET /delivery-health (signedIn, GET) and GET/PUT
+  /admin/integrations/email (capability admin.manageOtherModules) fit your rules
+  as-is.
+
+⏺ The module 02 request is valid since TC-ADM-024 already exempts Viewer
+  self-item writes; I'm adding an exported VIEWER_WRITE_ALLOWLIST to the
+  registry and using it in the test. · summary
+
+⏺ Bash(cd /Users/sameerkhan/WorkLab/B36-Assignment/backend && python3 - <<'EOF'
+      p='src/routes/registry.ts'; s=open(p).read()…)
+  ⎿  5:import { PUBLIC_ROUTE_ALLOWLIST, VIEWER_WRITE_ALLOWLIST, listRegiste
+     redRoutes } from "../routes/registry";
+     90:      if (r.method !== "GET" && !VIEWER_WRITE_ALLOWLIST.includes(ke
+     y)) {
+  ⎿  Updated backend/src/routes/registry.ts +6
+      18    "POST /auth/password",
+      19  ];
+      20 
+      21 +/**                                                            
+      22 + * Write routes a Viewer may call (AC-02.3: Viewers edit nothin
+         +g except their own items, e.g. subscriptions).                 
+      23 + * Each must restrict itself to the caller's own records. Modul
+         +es add their own-item routes here.                             
+      24 + */                                                            
+      25 +export const VIEWER_WRITE_ALLOWLIST: string[] = ["POST /auth/si
+         +gn-out"];                                                      
+      26 +                                                               
+      27  const declared = new WeakMap<Router, Map<string, Access>>();
+      28 
+      29  export interface RouteDef {
+  ⎿  Updated backend/src/__tests__/rbac.int.test.ts +2 -2
+      2  import request from "supertest";
+      3  import { describeDb, setupTestEnv, type TestEnv } from "./helper
+         s";
+      4  import { can, type Actor, type Capability } from "../services/pe
+         rmissions";
+      5 -import { PUBLIC_ROUTE_ALLOWLIST, listRegisteredRoutes } from "..
+        -/routes/registry";                                              
+      5 +import { PUBLIC_ROUTE_ALLOWLIST, VIEWER_WRITE_ALLOWLIST, listReg
+        +isteredRoutes } from "../routes/registry";                      
+      6 
+      7  // Spec §3 — expected answers per row (Admin, Responder, Viewer)
+         . OP-1 and OP-2 provisional readings.
+      8  const MATRIX: [string, Capability, [boolean, boolean, boolean]][
+         ] = [
+     ...
+      87        const anon = await call().send({});
+      88        expect(anon.status, `${key} without credentials`).toBe(40
+          1);
+      89        expect(JSON.stringify(anon.body), key).toBe(JSON.stringif
+          y({ error: "Not signed in" }));
+      90 -      if (r.method !== "GET" && r.path !== "/auth/sign-out") { 
+      90 +      if (r.method !== "GET" && !VIEWER_WRITE_ALLOWLIST.include
+         +s(key)) {                                                      
+      91          const v = await call(viewer).send({});
+      92          expect(v.status, `${key} as Viewer`).toBe(403);
+      93        }
+  ⎿  “VIEWER_WRITE_ALLOWLIST added; frontend wiring details” → 
+     uds:/tmp/cc-socks/41211.sock
+
+⏺ Now the Playwright run. Module 02's in-progress files sit in the same
+  backend/src, so first I'm checking the backend still builds and the ports are
+  free.
+
+  Ran 1 shell command, no result recorded for 1 other call (ctrl+o to expand)
+  ⎿  $ npx playwright test 2>&1 | grep -v "npm warn" | tail -80
+  ⎿  Interrupted · What should Claude do instead?

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import request from "supertest";
 import { describeDb, setupTestEnv, type TestEnv } from "./helpers";
 import { can, type Actor, type Capability } from "../services/permissions";
-import { PUBLIC_ROUTE_ALLOWLIST, listRegisteredRoutes } from "../routes/registry";
+import { PUBLIC_ROUTE_ALLOWLIST, VIEWER_WRITE_ALLOWLIST, listRegisteredRoutes } from "../routes/registry";
 
 // Spec §3 — expected answers per row (Admin, Responder, Viewer). OP-1 and OP-2 provisional readings.
 const MATRIX: [string, Capability, [boolean, boolean, boolean]][] = [
@@ -87,7 +87,7 @@ describeDb("FR-ADM-02 role-based access", () => {
       const anon = await call().send({});
       expect(anon.status, `${key} without credentials`).toBe(401);
       expect(JSON.stringify(anon.body), key).toBe(JSON.stringify({ error: "Not signed in" }));
-      if (r.method !== "GET" && r.path !== "/auth/sign-out") {
+      if (r.method !== "GET" && !VIEWER_WRITE_ALLOWLIST.includes(key)) {
         const v = await call(viewer).send({});
         expect(v.status, `${key} as Viewer`).toBe(403);
       }
@@ -111,15 +111,15 @@ describeDb("FR-ADM-02 role-based access", () => {
     const before = await env.ds.query(`SELECT (SELECT count(*) FROM teams)::int AS t, (SELECT example FROM severity_definitions WHERE level='SEV1') AS e`);
     for (const who of ["alex", "jordan"] as const) {
       const c = await env.cookieFor(who);
-      const calls = [
-        request(env.app).get("/api/admin/users").set("Cookie", c),
-        request(env.app).post("/api/admin/teams").set("Cookie", c).send({ name: "Data" }),
-        request(env.app).delete(`/api/admin/teams/${env.ids.teams.web}`).set("Cookie", c),
-        request(env.app).patch("/api/admin/severity-levels/SEV1").set("Cookie", c).send({ example: "x" }),
-        request(env.app).get("/api/admin/audit-log").set("Cookie", c),
+      const calls: [string, request.Test][] = [
+        ["list users", request(env.app).get("/api/admin/users").set("Cookie", c)],
+        ["create team", request(env.app).post("/api/admin/teams").set("Cookie", c).send({ name: "Data" })],
+        ["delete team", request(env.app).delete(`/api/admin/teams/${env.ids.teams.web}`).set("Cookie", c)],
+        ["update severity definition", request(env.app).patch("/api/admin/severity-levels/SEV1").set("Cookie", c).send({ example: "x" })],
+        ["read audit log", request(env.app).get("/api/admin/audit-log").set("Cookie", c)],
       ];
-      for (const res of await Promise.all(calls)) {
-        expect(res.status, `${who} ${res.req.method} ${res.req.path}`).toBe(403);
+      for (const [label, call] of calls) {
+        expect((await call).status, `${who} ${label}`).toBe(403);
       }
     }
     const after = await env.ds.query(`SELECT (SELECT count(*) FROM teams)::int AS t, (SELECT example FROM severity_definitions WHERE level='SEV1') AS e`);

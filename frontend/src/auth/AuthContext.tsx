@@ -15,24 +15,29 @@ type AuthContextValue = {
   signOut: () => Promise<void>
 }
 
+async function loadMe(): Promise<AuthState> {
+  try {
+    return { status: 'signedIn', user: await api.me() }
+  } catch (e) {
+    if (e instanceof ApiError && e.status === 401) return { status: 'signedOut' }
+    return { status: 'error', message: e instanceof Error ? e.message : 'Something went wrong.' }
+  }
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: 'loading' })
 
-  const refresh = useCallback(async () => {
-    try {
-      const user = await api.me()
-      setState({ status: 'signedIn', user })
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 401) setState({ status: 'signedOut' })
-      else setState({ status: 'error', message: e instanceof Error ? e.message : 'Something went wrong.' })
-    }
-  }, [])
+  const refresh = useCallback(() => loadMe().then(setState), [])
 
   useEffect(() => {
-    void refresh()
-  }, [refresh])
+    let live = true
+    loadMe().then((s) => live && setState(s))
+    return () => {
+      live = false
+    }
+  }, [])
 
   const value = useMemo<AuthContextValue>(
     () => ({

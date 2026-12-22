@@ -3,6 +3,7 @@ import { DEFAULT_SEVERITY_LEVELS } from "../severity-defaults";
 import { toSeverityDto } from "../severity.service";
 import { describeDb, testDataSource } from "../../__tests__/helpers";
 import { SeedSeverityLevels1766361600001 } from "../../migrations/1766361600001-SeedSeverityLevels";
+import { AccessAdministration1766361600000 } from "../../migrations/1766361600000-AccessAdministration";
 
 describe("Severity defaults", () => {
   it("TC-ADM-038 — default severity levels", () => {
@@ -50,7 +51,6 @@ describeDb("Severity seed (T-ADM-003)", () => {
     const ds = await testDataSource();
     const qr = ds.createQueryRunner();
     try {
-      const { AccessAdministration1766361600000 } = await import("../../migrations/1766361600000-AccessAdministration");
       await new AccessAdministration1766361600000().up(qr);
     } finally {
       await qr.release();
